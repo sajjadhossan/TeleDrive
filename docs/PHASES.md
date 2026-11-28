@@ -14,7 +14,7 @@
 | P7 | Packaging — Android APK, macOS dmg x64 + arm64 | Artifacts downloadable/installable |
 | P8 | Hardening, security review, docs, release gate | Release checks green |
 
-**Current state: P0 in progress.**
+**Current state: P0 complete** — `pnpm check`, `pnpm test:rust` lokal ও CI-তে green (commit `aa529cb`)। Vercel/Cloudflare deploy workflows স্ক্রিপ্ট অনুযায়ী skip করেছে কারণ নতুন রেপোতে secrets এখনো দেওয়া হয়নি; সেটা সফল deploy নয়।
 
 ## Dependencies & risk
 

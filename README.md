@@ -2,7 +2,7 @@
 
 টেলিগ্রাম-ব্যাকড ব্যক্তিগত ক্লাউড ড্রাইভ — **Android APK, macOS (Intel + Apple Silicon) এবং Vercel-এর ওয়েব প্রিভিউ**-র জন্য এক কোডবেস।
 
-> **Status: P0 bootstrap.** কোনো ফিচারকে “done” বলা হবে না যদি না সেটি আসলে বানানো ও টেস্ট করা হয়। টেলিগ্রাম API ক্রেডেনশিয়াল না পাওয়া পর্যন্ত real login/storage **unverified** থাকবে।
+> **Status: P0 complete (CI green).** কোনো ফিচারকে “done” বলা হবে না যদি না সেটি আসলে বানানো ও টেস্ট করা হয়। টেলিগ্রাম API ক্রেডেনশিয়াল না পাওয়া পর্যন্ত real login/storage **unverified** থাকবে; নতুন রেপোতে deploy secrets না থাকায় preview deploy এখনো skip হচ্ছে।
 
 ## Stack
 

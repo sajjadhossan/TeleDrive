@@ -7,4 +7,5 @@
 - ** Long screenshot** = নির্বাচিত একাধিক ইমেজ উল্লম্বভাবে জোড়া; ব্রাউজার স্ক্রিন ক্যাপচার নয়।
 - ** Windows/Linux/iOS** v1-এ নেই; কোড পোর্টেবল রাখা হয়েছে।
 - ** Android host** এ Tauri CLI/workerd চলে না — APK/macOS build শুধু GitHub Actions-এ।
-- ** Secrets** Cloudflare/Vercel deploy-এর জন্য repo secrets দরকার; না থাকলে deploy skip হয়, সেটা success নয়।
+- **Secrets** Cloudflare/Vercel deploy-এর জন্য repo secrets দরকার; না থাকলে deploy skip হয়, সেটা success নয়।
+- **Icons** P0-এ CloudVault রেপো থেকে placeholder icon নেওয়া হয়েছে; ব্র্যান্ডেড icon P7-এ বদলানো হবে।
