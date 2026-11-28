@@ -16,7 +16,8 @@ Tauri CLI-র Android-host binary নেই; `pnpm desktop:dev` বা `tauri an
 | Artifact | Job | Status |
 |---|---|---|
 | Static preview | `ci.yml` build + `deploy-pages.yml` / `deploy-vercel.yml` | P0 |
-| Android APK | `release.yml` (Ubuntu + Android SDK + NDK) | P7 |
+| Android APK (ARM64 debug) | `apk.yml` — **প্রতি push-এ**, artifact হিসেবে | সক্রিয় |
+| Android APK (signed release) | `release.yml` (P7) | পরবর্তী |
 | macOS dmg x64 (Intel) | `release.yml` (`macos-13`) | P7 |
 | macOS dmg arm64 (Apple Silicon) | `release.yml` (`macos-14`) | P7 |
 

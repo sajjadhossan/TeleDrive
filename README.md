@@ -24,7 +24,7 @@ pnpm check          # frontend typecheck/build + cargo check
 pnpm test:rust      # Rust unit tests
 ```
 
-Tauri CLI/Android host binary এই Android হোস্টে নেই; APK ও macOS build GitHub Actions-এ তৈরি হয় — [`docs/BUILD.md`](docs/BUILD.md)।
+Tauri CLI/Android host binary এই Android হোস্টে নেই। **প্রতিটি push-এ `.github/workflows/apk.yml` একটি ARM64 debug APK বানিয়ে GitHub Actions artifact-এ আপলোড করে** — সেটি ডাউনলোড করে চ্যাটে লিংক দেওয়া হয়; lokal কপি `~/releases/teledrive-latest.apk`। macOS build GitHub Actions-এ — [`docs/BUILD.md`](docs/BUILD.md)।
 
 ## Preview & review
 

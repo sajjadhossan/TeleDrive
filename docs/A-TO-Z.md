@@ -124,7 +124,15 @@ gh run view <run-id> --log-failed     # failure হলে
 ```
 CI সবুজ না হলে next পর্বে যাবেন না।
 
-**ধাপ 7 — রিভিউ URL দিন**
+**ধাপ 7 — APK ও রিভিউ URL দিন**
+প্রতি push-এ `apk.yml` ARM64 debug APK বানায়। সেটি ডাউনলোড করে `~/releases/teledrive-latest.apk`-এ কপি করুন এবং চ্যাটে ফাইল লিংক দিন:
+```bash
+gh api repos/sajjadhossan/TeleDrive/actions/runs/<run-id>/artifacts \
+  --jq '.artifacts[] | select(.name|startswith("teledrive-apk-")) | .id'
+gh api repos/sajjadhossan/TeleDrive/actions/artifacts/<artifact-id>/zip > "$TMPDIR/apk.zip"
+cd "$TMPDIR" && unzip -o apk.zip
+cp teledrive-*.apk ~/releases/teledrive-latest.apk
+```
 Deploy সবুজ হলে Cloudflare Pages URL (এবং Vercel URL) চ্যাটে দিন। URL না থাকলে স্পষ্ট বলুন “secrets missing, deploy skipped” — সেটা success নয়।
 
 **ধাপ 8 — ডক্স আপডেট**
