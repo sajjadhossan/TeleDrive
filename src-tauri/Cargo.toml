@@ -1,6 +1,6 @@
 [package]
 name = "teledrive"
-version = "0.0.0"
+version = "0.0.1"
 description = "Telegram-backed personal drive"
 edition = "2021"
 rust-version = "1.77"
