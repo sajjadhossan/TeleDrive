@@ -1,0 +1,75 @@
+name: Build APK (every push)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Setup Android NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+          link-to-sdk: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Generate Android project
+        env:
+          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: pnpm exec tauri android init --ci --skip-targets-install
+
+      - name: Build debug APK (arm64)
+        env:
+          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: pnpm exec tauri android build --apk --target aarch64 --debug
+
+      - name: Locate APK
+        id: apk
+        run: |
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f | head -n 1)
+          if [ -z "$APK" ]; then echo "No APK produced" >&2; exit 1; fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          cp "$APK" "teledrive-${GITHUB_SHA::7}.apk"
+          ls -lh "teledrive-${GITHUB_SHA::7}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teledrive-apk-${{ github.sha }}
+          path: teledrive-*.apk
+          retention-days: 90
