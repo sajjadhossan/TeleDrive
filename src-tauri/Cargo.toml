@@ -1,12 +1,12 @@
 [package]
-name = "teledrive"
-version = "0.0.1"
-description = "Telegram-backed personal drive"
+name = "cloudnest"
+version = "0.1.0"
+description = "CloudNest personal backup app"
 edition = "2021"
 rust-version = "1.77"
 
 [lib]
-name = "teledrive_lib"
+name = "cloudnest_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
