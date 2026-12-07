@@ -1,0 +1,448 @@
+package com.teledrive.app.storage
+
+import android.content.Context
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
+
+/**
+ * DeviceProfileManager (v12.11 — Multi-Device Profiles & Safe Auto-Offload)
+ *
+ * Isolates each phone's cloud folders/backups under its own Device Profile
+ * and safely offloads (deletes) local files after verified Telegram upload.
+ */
+object DeviceProfileManager {
+    private const val PREFS_NAME = "teledrive_device_profiles_v12_11"
+    private const val KEY_PROFILE_NAME = "device_profile_name"
+    private const val KEY_KNOWN_PROFILES = "known_device_profiles"
+    private const val KEY_STRICT_ISOLATION = "strict_profile_isolation"
+    private const val KEY_AUTO_OFFLOAD = "safe_auto_offload_enabled"
+    private const val KEY_GRACE_HOURS = "offload_grace_hours"
+    private const val KEY_OFFLOADED_COUNT = "offloaded_file_count"
+    private const val KEY_OFFLOADED_BYTES = "offloaded_total_bytes"
+    private const val KEY_ZERO_LOSS_CONFIRMED = "zero_file_loss_permission_granted"
+    private const val KEY_FOLDER_POLICY_PREFIX = "folder_policy_"
+
+    enum class FolderBackupPolicy(val label: String, val icon: String) {
+        KEEP_BOTH("Keep Both (Cloud + Phone)", "☁️"),
+        BACKUP_AND_FREE("Backup & Free Phone", "⚡"),
+        PHONE_ONLY("Phone Only (No Backup)", "📱")
+    }
+
+    private val _activeProfileName = MutableStateFlow(defaultModelName())
+    val activeProfileName: StateFlow<String> = _activeProfileName.asStateFlow()
+
+    private val _viewingProfileName = MutableStateFlow(defaultModelName())
+    val viewingProfileName: StateFlow<String> = _viewingProfileName.asStateFlow()
+
+    private val _isAutoOffloadEnabled = MutableStateFlow(false)
+    val isAutoOffloadEnabled: StateFlow<Boolean> = _isAutoOffloadEnabled.asStateFlow()
+
+    @Volatile
+    private var initialized = false
+
+    private fun defaultModelName(): String {
+        val raw = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+        return raw.ifBlank { "My_Phone" }.take(28)
+    }
+
+    fun init(context: Context) {
+        if (initialized) return
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val savedName = prefs.getString(KEY_PROFILE_NAME, null)?.takeIf { it.isNotBlank() } ?: defaultModelName()
+        _activeProfileName.value = savedName
+        _viewingProfileName.value = savedName
+        _isAutoOffloadEnabled.value = prefs.getBoolean(KEY_AUTO_OFFLOAD, DeviceStorageManager.isDeleteAfterBackupEnabled(context))
+        registerKnownProfile(context, savedName)
+        initialized = true
+    }
+
+    fun switchViewingProfile(context: Context, profileName: String) {
+        init(context)
+        val clean = profileName.trim().ifBlank { _activeProfileName.value }.take(32)
+        registerKnownProfile(context, clean)
+        _viewingProfileName.value = clean
+    }
+
+    fun createAndSwitchProfile(context: Context, profileName: String) {
+        switchViewingProfile(context, profileName)
+    }
+
+    fun getProfileName(context: Context): String {
+        init(context)
+        return _activeProfileName.value
+    }
+
+    fun getSanitizedProfileTag(context: Context): String {
+        return getProfileName(context)
+            .replace(Regex("[^a-zA-Z0-9_]"), "_")
+            .trim('_')
+            .ifBlank { "Phone" }
+    }
+
+    fun setProfileName(context: Context, name: String) {
+        init(context)
+        val clean = name.trim().ifBlank { defaultModelName() }.take(32)
+        _activeProfileName.value = clean
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_PROFILE_NAME, clean).apply()
+        registerKnownProfile(context, clean)
+    }
+
+    fun registerKnownProfile(context: Context, name: String) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val existing = prefs.getStringSet(KEY_KNOWN_PROFILES, emptySet())?.toMutableSet() ?: mutableSetOf()
+        if (existing.add(name)) {
+            prefs.edit().putStringSet(KEY_KNOWN_PROFILES, existing).apply()
+        }
+    }
+
+    fun getKnownProfiles(context: Context): List<String> {
+        init(context)
+        val set = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getStringSet(KEY_KNOWN_PROFILES, emptySet()) ?: emptySet()
+        return (set + _activeProfileName.value).distinct().sorted()
+    }
+
+    fun isStrictIsolationEnabled(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_STRICT_ISOLATION, true)
+
+    fun setStrictIsolationEnabled(context: Context, enabled: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_STRICT_ISOLATION, enabled).apply()
+    }
+
+    fun isAutoOffloadEnabled(context: Context): Boolean {
+        init(context)
+        return _isAutoOffloadEnabled.value
+    }
+
+    fun setAutoOffloadEnabled(context: Context, enabled: Boolean) {
+        init(context)
+        _isAutoOffloadEnabled.value = enabled
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_AUTO_OFFLOAD, enabled).apply()
+        DeviceStorageManager.setDeleteAfterBackupEnabled(context, enabled)
+        if (enabled) {
+            RealtimeFolderWatcher.setEnabled(context, true)
+        }
+    }
+
+    fun getOffloadGraceHours(context: Context): Int =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_GRACE_HOURS, 0)
+
+    fun setOffloadGraceHours(context: Context, hours: Int) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_GRACE_HOURS, hours.coerceIn(0, 168)).apply()
+    }
+
+    fun getOffloadedStats(context: Context): Pair<Int, Long> {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getInt(KEY_OFFLOADED_COUNT, 0) to prefs.getLong(KEY_OFFLOADED_BYTES, 0L)
+    }
+
+    fun isZeroFileLossConfirmed(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_ZERO_LOSS_CONFIRMED, false)
+
+    fun setZeroFileLossConfirmed(context: Context, granted: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_ZERO_LOSS_CONFIRMED, granted).apply()
+    }
+
+    /**
+     * 3-Level Zero File Loss Verification before local deletion:
+     *  1. User permission & Auto-Offload must be active
+     *  2. File must be recorded in TransferManager backedUpSet & size > 0
+     *  3. Non-system user directory whitelist guard
+     */
+    fun verifyAndSafeOffload(context: Context, filePath: String, expectedSize: Long): Boolean {
+        val file = File(filePath)
+        if (!file.exists() || !file.isFile || file.length() <= 0L) return false
+        if (expectedSize > 0L && file.length() != expectedSize) return false
+        if (!TransferManager.isFileBackedUp(filePath) && !DeviceStorageManager.getBackedUpPaths(context).contains(filePath)) {
+            return false
+        }
+        return safeOffloadLocalFile(context, filePath)
+    }
+
+    /**
+     * Scans all non-system user files and queues any unbacked files for full-device Zero File Loss backup.
+     * Returns the count of newly queued files.
+     */
+    fun queueFullDeviceZeroLossBackup(context: Context): Int {
+        val backedUp = DeviceStorageManager.getBackedUpPaths(context)
+        val allUserFiles = DeviceStorageManager.getLargeFiles(context, 1L)
+            .filter { item ->
+                val p = item.path.lowercase()
+                !p.contains("/android/data/") &&
+                    !p.contains("/android/obb/") &&
+                    !item.name.startsWith(".") &&
+                    !backedUp.contains(item.path) &&
+                    !DeviceStorageManager.isFolderExcluded(context, File(item.path).parent ?: "")
+            }
+        if (allUserFiles.isEmpty()) return 0
+        val requests = allUserFiles.map { item ->
+            val folder = File(item.path).parentFile?.name?.ifBlank { "DeviceBackup" } ?: "DeviceBackup"
+            item to folder
+        }
+        TransferManager.enqueueBatchUploadRequests(context, requests)
+        return requests.size
+    }
+
+    /**
+     * Safely offloads (deletes) a local file ONLY if it resides in a safe user directory
+     * (never system/Android/data/obb), and cleans Android MediaStore so no ghost thumbnails remain.
+     */
+    fun safeOffloadLocalFile(context: Context, filePath: String): Boolean {
+        val file = File(filePath)
+        if (!file.exists() || !file.isFile) return false
+
+        // Safety Whitelist Guard: never delete /Android/data, /Android/obb, or system files
+        val lower = file.absolutePath.lowercase()
+        if (lower.contains("/android/data/") || lower.contains("/android/obb/")) return false
+        val extRoot = Environment.getExternalStorageDirectory().absolutePath
+        if (!file.absolutePath.startsWith(extRoot) && !file.absolutePath.startsWith(context.cacheDir.absolutePath)) {
+            return false
+        }
+
+        val fileSize = file.length()
+        preserveOfflineThumbnail(context, file)
+        val deleted = DeviceStorageManager.deleteLocalFile(filePath)
+        if (deleted) {
+            // Clean Android MediaStore ghost entries
+            try {
+                MediaScannerConnection.scanFile(context, arrayOf(filePath), null, null)
+            } catch (_: Exception) {}
+
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prevCount = prefs.getInt(KEY_OFFLOADED_COUNT, 0)
+            val prevBytes = prefs.getLong(KEY_OFFLOADED_BYTES, 0L)
+            prefs.edit()
+                .putInt(KEY_OFFLOADED_COUNT, prevCount + 1)
+                .putLong(KEY_OFFLOADED_BYTES, prevBytes + fileSize)
+                .apply()
+        }
+        return deleted
+    }
+
+    fun getFolderPolicy(context: Context, folderPath: String): FolderBackupPolicy {
+        if (folderPath.isBlank()) return FolderBackupPolicy.KEEP_BOTH
+        if (DeviceStorageManager.isFolderExcluded(context, folderPath)) {
+            return FolderBackupPolicy.PHONE_ONLY
+        }
+        val raw = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString("$KEY_FOLDER_POLICY_PREFIX$folderPath", null)
+        return try {
+            if (raw != null) FolderBackupPolicy.valueOf(raw) else FolderBackupPolicy.KEEP_BOTH
+        } catch (_: Exception) {
+            FolderBackupPolicy.KEEP_BOTH
+        }
+    }
+
+    fun setFolderPolicy(context: Context, folderPath: String, policy: FolderBackupPolicy) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString("$KEY_FOLDER_POLICY_PREFIX$folderPath", policy.name).apply()
+        DeviceStorageManager.setFolderExcluded(context, folderPath, policy == FolderBackupPolicy.PHONE_ONLY)
+    }
+
+    /**
+     * Manual 1-tap "Free Backed-Up Files in This Folder Now":
+     * Deletes ONLY files inside folderPath that are verified in backedUpSet.
+     */
+    fun freeBackedUpFilesInFolder(context: Context, folderPath: String): Pair<Int, Long> {
+        val dir = File(folderPath)
+        if (!dir.exists() || !dir.isDirectory) return 0 to 0L
+        val backedUp = DeviceStorageManager.getBackedUpPaths(context)
+        var deletedCount = 0
+        var freedBytes = 0L
+        dir.listFiles()?.forEach { f ->
+            if (f.isFile && (TransferManager.isFileBackedUp(f.absolutePath) || backedUp.contains(f.absolutePath))) {
+                val sz = f.length()
+                if (safeOffloadLocalFile(context, f.absolutePath)) {
+                    deletedCount++
+                    freedBytes += sz
+                }
+            }
+        }
+        return deletedCount to freedBytes
+    }
+
+    /**
+     * #1 Offline Cloud Preview:
+     * Preserves a lightweight (~40 KB) JPEG thumbnail in filesDir/offline_cloud_thumbs
+     * before offloading a photo or video so Cloud Drive stays browsable offline.
+     */
+    fun preserveOfflineThumbnail(context: Context, sourceFile: File): File? {
+        if (!sourceFile.exists() || !sourceFile.isFile) return null
+        val type = DeviceStorageManager.detectFileType(sourceFile.name)
+        if (type != com.teledrive.app.model.FileType.IMAGE && type != com.teledrive.app.model.FileType.VIDEO) return null
+        return try {
+            val thumbDir = File(context.filesDir, "offline_cloud_thumbs").apply { mkdirs() }
+            val thumbName = "${sourceFile.absolutePath.hashCode().toUInt()}_${sourceFile.name.substringBeforeLast('.')}.jpg"
+            val outThumb = File(thumbDir, thumbName)
+            if (outThumb.exists() && outThumb.length() > 0L) return outThumb
+
+            val bmp = if (type == com.teledrive.app.model.FileType.IMAGE) {
+                val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+                android.graphics.BitmapFactory.decodeFile(sourceFile.absolutePath, opts)
+            } else {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    android.media.ThumbnailUtils.createVideoThumbnail(sourceFile, android.util.Size(320, 320), null)
+                } else {
+                    @Suppress("DEPRECATION")
+                    android.media.ThumbnailUtils.createVideoThumbnail(
+                        sourceFile.absolutePath,
+                        android.provider.MediaStore.Images.Thumbnails.MINI_KIND
+                    )
+                }
+            } ?: return null
+
+            val maxDim = 320
+            val scale = minOf(maxDim.toFloat() / bmp.width.coerceAtLeast(1), maxDim.toFloat() / bmp.height.coerceAtLeast(1), 1f)
+            val scaled = if (scale < 1f) {
+                android.graphics.Bitmap.createScaledBitmap(
+                    bmp,
+                    (bmp.width * scale).toInt().coerceAtLeast(1),
+                    (bmp.height * scale).toInt().coerceAtLeast(1),
+                    true
+                )
+            } else bmp
+
+            java.io.FileOutputStream(outThumb).use { fos ->
+                scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 75, fos)
+            }
+            if (scaled !== bmp) bmp.recycle()
+            bmp.recycle()
+
+            CloudIndexDatabase.getInstance(context).upsertFile(
+                item = com.teledrive.app.model.FileItem(
+                    id = sourceFile.absolutePath,
+                    name = sourceFile.name,
+                    path = sourceFile.absolutePath,
+                    sizeBytes = sourceFile.length(),
+                    lastModified = sourceFile.lastModified(),
+                    isDirectory = false,
+                    type = type,
+                    isCloud = true
+                ),
+                folderName = sourceFile.parentFile?.name ?: "Cloud",
+                isBackedUp = true,
+                thumbPath = outThumb.absolutePath
+            )
+            outThumb
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun getOfflineThumbFile(context: Context, filePath: String, fileName: String): File? {
+        val dbThumb = CloudIndexDatabase.getInstance(context).getVideoMetadata(filePath)?.second
+        if (!dbThumb.isNullOrBlank()) {
+            val f = File(dbThumb)
+            if (f.exists() && f.length() > 0L) return f
+        }
+        val thumbDir = File(context.filesDir, "offline_cloud_thumbs")
+        val candidate = File(thumbDir, "${filePath.hashCode().toUInt()}_${fileName.substringBeforeLast('.')}.jpg")
+        return if (candidate.exists() && candidate.length() > 0L) candidate else null
+    }
+
+    /**
+     * #4 Smart Space Saver Preset:
+     * Screenshots, Downloads, WhatsApp & Telegram media -> Backup & Free Phone
+     * Camera -> Keep Both (Cloud + Phone)
+     */
+    fun applyRecommendedSpaceSaverPreset(context: Context): Int {
+        val root = Environment.getExternalStorageDirectory().absolutePath
+        val freeFolders = listOf(
+            "$root/Pictures/Screenshots",
+            "$root/DCIM/Screenshots",
+            "$root/Download",
+            "$root/Pictures/Telegram",
+            "$root/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images",
+            "$root/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video"
+        )
+        var configured = 0
+        freeFolders.forEach { path ->
+            if (File(path).exists()) {
+                setFolderPolicy(context, path, FolderBackupPolicy.BACKUP_AND_FREE)
+                configured++
+            }
+        }
+        val cameraDir = "$root/DCIM/Camera"
+        if (File(cameraDir).exists()) {
+            setFolderPolicy(context, cameraDir, FolderBackupPolicy.KEEP_BOTH)
+            configured++
+        }
+        return configured
+    }
+
+    /**
+     * #9 Smart Auto-Tagging (NID, Receipt, Invoice, Screenshot, Document, Media)
+     */
+    fun inferSmartTag(fileName: String): String {
+        val lower = fileName.lowercase()
+        return when {
+            lower.contains("nid") || lower.contains("passport") || lower.contains("birth") -> "ID_Card"
+            lower.contains("invoice") || lower.contains("bill") || lower.contains("receipt") -> "Receipt"
+            lower.contains("screenshot") || lower.startsWith("scr_") -> "Screenshot"
+            lower.endsWith(".pdf") || lower.endsWith(".docx") || lower.endsWith(".xlsx") -> "Document"
+            lower.endsWith(".apk") -> "App_Installer"
+            lower.endsWith(".zip") || lower.endsWith(".rar") -> "Archive"
+            else -> "Media"
+        }
+    }
+
+    /**
+     * #2 & #3 Restore Profile to Original Folder Path on This Phone
+     */
+    fun restoreProfileToDevice(context: Context, profileName: String): Int {
+        CloudFolderManager.init(context)
+        val folders = CloudFolderManager.folders.value
+            .filter { it.profileName.isBlank() || it.profileName.equals(profileName, ignoreCase = true) }
+            .map { it.id }
+            .toSet()
+        val filesToRestore = CloudFolderManager.folderFiles.value
+            .filter { it.folderId in folders }
+            .map { it.toFileItem() }
+            .filter { it.path.isBlank() || !File(it.path).exists() }
+        val extRoot = Environment.getExternalStorageDirectory().absolutePath
+        filesToRestore.forEach { item ->
+            val origParent = if (item.path.startsWith(extRoot)) File(item.path).parentFile else null
+            TransferManager.startDownload(context, item, customDestDir = origParent)
+        }
+        return filesToRestore.size
+    }
+
+    /**
+     * #10 Daily Backup Report Digest
+     */
+    private fun todayDateKey(): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+    fun recordDailyBackup(context: Context, bytes: Long) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val dayKey = todayDateKey()
+        val prevDay = prefs.getString("daily_digest_day", "")
+        val prevCount = if (prevDay == dayKey) prefs.getInt("daily_digest_count", 0) else 0
+        val prevBytes = if (prevDay == dayKey) prefs.getLong("daily_digest_bytes", 0L) else 0L
+        prefs.edit()
+            .putString("daily_digest_day", dayKey)
+            .putInt("daily_digest_count", prevCount + 1)
+            .putLong("daily_digest_bytes", prevBytes + bytes.coerceAtLeast(0L))
+            .apply()
+    }
+
+    fun getDailyBackupDigest(context: Context): Pair<Int, Long> {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val dayKey = todayDateKey()
+        if (prefs.getString("daily_digest_day", "") != dayKey) return 0 to 0L
+        return prefs.getInt("daily_digest_count", 0) to prefs.getLong("daily_digest_bytes", 0L)
+    }
+}

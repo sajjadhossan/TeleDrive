@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dark Gradient Circle Background -->
+    <path
+        android:fillColor="#0B132B"
+        android:pathData="M54,4 C26.39,4 4,26.39 4,54 C4,81.61 26.39,104 54,104 C81.61,104 104,81.61 104,54 C104,26.39 81.61,4 54,4 Z" />
+    
+    <!-- Outer Glow Ring -->
+    <path
+        android:strokeColor="#2563EB"
+        android:strokeWidth="2.5"
+        android:pathData="M54,6 C27.49,6 6,27.49 6,54 C6,80.51 27.49,102 54,102 C80.51,102 102,80.51 102,54 C102,27.49 80.51,6 54,6 Z" />
+
+    <!-- Stylized Cloud Silhouette -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M74,68 L32,68 C25.37,68 20,62.63 20,56 C20,49.8 24.71,44.7 30.82,44.08 C32.88,35.02 40.97,28 50.7,28 C61.94,28 71.18,36.88 71.67,48.01 C76.95,49.12 80.8,53.76 80.8,59.3 C80.8,64.1 77.8,68 74,68 Z" />
+
+    <!-- Vibrant Telegram Paper Plane Icon in Front -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M30,52 L76,34 L66,74 L52,62 L44,70 L42,60 Z" />
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M52,62 L76,34 L42,60 Z" />
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M44,70 L52,62 L42,60 Z" />
+</vector>

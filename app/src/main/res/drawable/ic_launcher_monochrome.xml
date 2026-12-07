@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pure monochrome shape for Android 13+ Material You Monet Dynamic Theming -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M70,64 L36,64 C30.48,64 26,59.52 26,54 C26,48.83 29.93,44.58 35.02,44.07 C36.73,36.52 43.48,31 51.58,31 C60.95,31 68.65,38.4 69.06,47.68 C73.46,48.6 76.67,52.47 76.67,57.08 C76.67,61.08 73.83,64 70,64 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M36,53 L68,40 L62,67 L52,59 L46,64 L45,58 Z" />
+</vector>
