@@ -238,11 +238,15 @@ fun MediaGalleryMainContent(
     }
 
     var mediaStoreTick by remember { mutableIntStateOf(0) }
+    var pendingMediaTick by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) {
         val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
                 super.onChange(selfChange)
-                mediaStoreTick++
+                // Ignore the churn caused by our own upload/offload/delete while transfers run.
+                val busy = com.teledrive.app.storage.TransferManager.activeUploads.value.isNotEmpty() ||
+                    com.teledrive.app.storage.TransferManager.activeDownloads.value.isNotEmpty()
+                if (!busy) pendingMediaTick++
             }
         }
         try {
@@ -252,6 +256,15 @@ fun MediaGalleryMainContent(
         onDispose {
             try { context.contentResolver.unregisterContentObserver(observer) } catch (_: Exception) {}
         }
+    }
+
+    // Debounce MediaStore bursts into one reload, and never reload while a transfer is active.
+    LaunchedEffect(pendingMediaTick) {
+        if (pendingMediaTick == 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(900)
+        val busy = com.teledrive.app.storage.TransferManager.activeUploads.value.isNotEmpty() ||
+            com.teledrive.app.storage.TransferManager.activeDownloads.value.isNotEmpty()
+        if (!busy) mediaStoreTick = pendingMediaTick
     }
 
     LaunchedEffect(hasPermission, mediaStoreTick) {
