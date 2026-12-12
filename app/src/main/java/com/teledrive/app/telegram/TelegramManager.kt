@@ -814,9 +814,10 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                         }
                     }
 
-                    // Paginate: if 100 were returned, fetch the next page!
-                    if (res.messages.size >= 100) {
-                        val lastId = res.messages.last().id
+                    // TDLib may return fewer messages than requested even when more exist,
+                    // so keep paging until a page comes back empty or stops making progress.
+                    val lastId = res.messages.last().id
+                    if (fromMsgId == 0L || lastId < fromMsgId) {
                         fetchBatch(lastId)
                     } else {
                         fetchNextChat()
@@ -889,6 +890,10 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
             .putInt("backed_up_db_ver", 3)
             .apply()
 
+        // Name matching alone misses renamed/compressed files - merge the SQLite index too.
+        val reconciled = DeviceStorageManager.reconcileBackedUpRecords(context)
+        val finalCount = reconciled?.size ?: merged.size
+
         // Files that exist only in the vault (offloaded / after reinstall) must still show in Cloud Gallery.
         try {
             val localNames = (allLocal + allVideos).map {
@@ -910,8 +915,8 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
         }
 
         TransferManager.init(context)
-        Log.d(TAG, "Synced from Telegram vault: ${uploadedNames.size} telegram files matched. Total backed up: ${merged.size}")
-        onComplete?.invoke(merged.size)
+        Log.d(TAG, "Synced from Telegram vault: ${uploadedNames.size} telegram files matched. Total backed up: $finalCount")
+        onComplete?.invoke(finalCount)
     }
 
     fun uploadFileToFolder(
