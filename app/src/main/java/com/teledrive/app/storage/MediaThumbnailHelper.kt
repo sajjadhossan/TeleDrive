@@ -50,6 +50,28 @@ object MediaThumbnailHelper {
         return scaled
     }
 
+    private fun diskCacheFile(context: Context, key: String): File {
+        val dir = File(context.cacheDir, "media_thumb_cache").apply { mkdirs() }
+        return File(dir, "${key.hashCode().toUInt().toString(16)}.jpg")
+    }
+
+    private fun readDiskCache(context: Context, key: String): Bitmap? {
+        return try {
+            val f = diskCacheFile(context, key)
+            if (f.exists() && f.length() > 0L) BitmapFactory.decodeFile(f.absolutePath) else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun writeDiskCache(context: Context, key: String, bmp: Bitmap) {
+        try {
+            java.io.FileOutputStream(diskCacheFile(context, key)).use { out ->
+                bmp.compress(Bitmap.CompressFormat.JPEG, 82, out)
+            }
+        } catch (_: Exception) {}
+    }
+
     suspend fun getVideoThumbnail(context: Context, pathOrUri: String): Bitmap? {
         if (pathOrUri.isBlank()) return null
         val key = "vid_$pathOrUri"
@@ -58,6 +80,7 @@ object MediaThumbnailHelper {
         return decodeSemaphore.withPermit {
             cache.get(key)?.let { return@withPermit it }
             withContext(Dispatchers.IO) {
+                readDiskCache(context, key)?.let { cache.put(key, it); return@withContext it }
                 var bmp: Bitmap? = null
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -122,6 +145,7 @@ object MediaThumbnailHelper {
                 val finalBmp = bmp?.let { downscaleBitmap(it, 320) }
                 if (finalBmp != null) {
                     cache.put(key, finalBmp)
+                    writeDiskCache(context, key, finalBmp)
                 }
                 finalBmp
             }
@@ -136,6 +160,7 @@ object MediaThumbnailHelper {
         return decodeSemaphore.withPermit {
             cache.get(key)?.let { return@withPermit it }
             withContext(Dispatchers.IO) {
+                readDiskCache(context, key)?.let { cache.put(key, it); return@withContext it }
                 var bmp: Bitmap? = null
                 val retriever = MediaMetadataRetriever()
                 try {
@@ -168,6 +193,7 @@ object MediaThumbnailHelper {
                 val finalBmp = bmp?.let { downscaleBitmap(it, 320) }
                 if (finalBmp != null) {
                     cache.put(key, finalBmp)
+                    writeDiskCache(context, key, finalBmp)
                 }
                 finalBmp
             }

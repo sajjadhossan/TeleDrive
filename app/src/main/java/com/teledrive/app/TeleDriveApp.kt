@@ -62,6 +62,7 @@ class TeleDriveApp : Application(), ImageLoaderFactory {
     }
 
     override fun newImageLoader(): ImageLoader {
+        val lowRam = (getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true
         return ImageLoader.Builder(this)
             .components {
                 if (Build.VERSION.SDK_INT >= 28) {
@@ -74,7 +75,7 @@ class TeleDriveApp : Application(), ImageLoaderFactory {
             }
             .memoryCache {
                 MemoryCache.Builder(this)
-                    .maxSizePercent(0.20) // Cap at 20% of available app memory for smooth 10k+ photo scrolling
+                    .maxSizePercent(if (lowRam) 0.10 else 0.20) // Lower cap on low-RAM devices
                     .build()
             }
             .diskCache {
@@ -87,6 +88,9 @@ class TeleDriveApp : Application(), ImageLoaderFactory {
             .diskCachePolicy(coil.request.CachePolicy.ENABLED)
             .crossfade(true)
             .respectCacheHeaders(false)
+            .apply {
+                if (lowRam) bitmapConfig(android.graphics.Bitmap.Config.RGB_565)
+            }
             .build()
     }
 }

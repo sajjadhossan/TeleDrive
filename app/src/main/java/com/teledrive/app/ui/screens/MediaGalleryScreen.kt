@@ -237,7 +237,24 @@ fun MediaGalleryMainContent(
         }
     }
 
-    LaunchedEffect(hasPermission) {
+    var mediaStoreTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) {
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                super.onChange(selfChange)
+                mediaStoreTick++
+            }
+        }
+        try {
+            context.contentResolver.registerContentObserver(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer)
+            context.contentResolver.registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, observer)
+        } catch (_: Exception) {}
+        onDispose {
+            try { context.contentResolver.unregisterContentObserver(observer) } catch (_: Exception) {}
+        }
+    }
+
+    LaunchedEffect(hasPermission, mediaStoreTick) {
         if (hasPermission) {
             val (realTimeline, realAlbums, realVideos) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 Triple(
@@ -873,7 +890,7 @@ fun MediaGalleryMainContent(
                                             }
                                         }
                                     }
-                                items(itemsList) { item ->
+                                items(itemsList, key = { it.id }) { item ->
                                     val isSelected = selectedMediaMap.containsKey(item.id)
                                     PhotoGridItem(
                                         item = item,
@@ -2531,20 +2548,13 @@ private fun PhotoGridItem(
         ) {
             val itemCtx = LocalContext.current
             val isCloudOnly = remember(item.path) { item.path.isNotBlank() && !File(item.path).exists() }
-            val resolvedThumbData = remember(item.path, item.uriString, item.name, isCloudOnly) {
-                if (isCloudOnly) {
+            com.teledrive.app.ui.components.SmartMediaThumb(
+                uriString = item.uriString,
+                filePath = item.path,
+                fallbackThumbPath = if (isCloudOnly) {
                     com.teledrive.app.storage.DeviceProfileManager.getOfflineThumbFile(itemCtx, item.path, item.name)?.absolutePath
-                        ?: item.uriString.ifBlank { item.path }
-                } else {
-                    item.uriString.ifBlank { item.path }
-                }
-            }
-            AsyncImage(
-                model = ImageRequest.Builder(itemCtx)
-                    .data(resolvedThumbData)
-                    .size(320)
-                    .crossfade(true)
-                    .build(),
+                } else null,
+                requestedSizePx = 320,
                 contentDescription = item.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -2777,11 +2787,11 @@ fun FullscreenMediaViewer(
                     )
                 } else {
                     with(sharedTransitionScope) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
-                                .data(pageItem.uriString.ifBlank { pageItem.path })
-                                .crossfade(true)
-                                .build(),
+                        com.teledrive.app.ui.components.SmartMediaThumb(
+                            uriString = pageItem.uriString,
+                            filePath = pageItem.path,
+                            fallbackThumbPath = com.teledrive.app.storage.DeviceProfileManager
+                                .getOfflineThumbFile(LocalContext.current, pageItem.path, pageItem.name)?.absolutePath,
                             contentDescription = pageItem.name,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
@@ -3015,11 +3025,10 @@ fun FullscreenMediaViewer(
                                         }
                                     }
                             ) {
-                                AsyncImage(
-                                    model = ImageRequest.Builder(LocalContext.current)
-                                        .data(thumbItem.uriString.ifBlank { thumbItem.path })
-                                        .crossfade(true)
-                                        .build(),
+                                com.teledrive.app.ui.components.SmartMediaThumb(
+                                    uriString = thumbItem.uriString,
+                                    filePath = thumbItem.path,
+                                    requestedSizePx = 88,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
