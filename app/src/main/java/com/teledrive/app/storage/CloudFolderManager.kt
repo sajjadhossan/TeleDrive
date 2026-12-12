@@ -407,6 +407,49 @@ object CloudFolderManager {
         }
     }
 
+    /** A file that exists only in the Telegram vault (no local copy on this phone). */
+    data class CloudOnlyEntry(val name: String, val sizeBytes: Long, val type: FileType)
+
+    /**
+     * Rebuilds gallery entries for files that live only in the Telegram vault, so the
+     * Cloud Gallery still lists them after a reinstall / data wipe / local offload.
+     * Skips names that are already indexed (or sitting in the cloud trash) to avoid duplicates.
+     */
+    @Synchronized
+    fun addCloudOnlyEntries(context: Context, entries: List<CloudOnlyEntry>): Int {
+        if (entries.isEmpty()) return 0
+        init(context)
+        val activeProf = DeviceProfileManager.viewingProfileName.value.ifBlank { DeviceProfileManager.getProfileName(context) }
+        val folderName = "Telegram Cloud"
+        val folder = _folders.value.firstOrNull {
+            it.name.equals(folderName, ignoreCase = true) &&
+                (it.profileName.isBlank() || it.profileName.equals(activeProf, ignoreCase = true))
+        } ?: createFolder(context, folderName)
+        val existingNames = _folderFiles.value.map { it.name.lowercase() }.toMutableSet()
+        _trashItems.value.forEach { existingNames.add(it.fileRef.name.lowercase()) }
+        val now = System.currentTimeMillis()
+        val additions = ArrayList<CloudFolderFileRef>()
+        for (entry in entries) {
+            val clean = entry.name.trim()
+            if (clean.isBlank() || !existingNames.add(clean.lowercase())) continue
+            additions.add(
+                CloudFolderFileRef(
+                    id = "tg_" + UUID.nameUUIDFromBytes(clean.toByteArray()).toString().take(8),
+                    name = clean,
+                    path = "",
+                    sizeBytes = entry.sizeBytes,
+                    lastModified = now,
+                    type = entry.type,
+                    folderId = folder.id
+                )
+            )
+        }
+        if (additions.isEmpty()) return 0
+        _folderFiles.value = _folderFiles.value + additions
+        saveFiles(context, _folderFiles.value)
+        return additions.size
+    }
+
     private fun saveFolders(context: Context, list: List<NestedCloudFolder>) {
         val arr = JSONArray()
         list.forEach { f ->

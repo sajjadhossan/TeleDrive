@@ -748,6 +748,13 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
         }
 
         val allUploadedNames = mutableSetOf<String>()
+        // name -> (sizeBytes, type) so files that exist only in the vault can still be listed in the gallery
+        val allUploadedMeta = mutableMapOf<String, Pair<Long, com.teledrive.app.model.FileType>>()
+        fun recordVaultFile(name: String, sizeBytes: Long, type: com.teledrive.app.model.FileType) {
+            if (name.isBlank()) return
+            allUploadedNames.add(name)
+            allUploadedMeta.putIfAbsent(name, sizeBytes to type)
+        }
         fun fetchBatch(fromMsgId: Long) {
             client?.send(TdApi.GetChatHistory(vaultId, fromMsgId, 0, 100, false)) { res ->
                 if (res is TdApi.Messages && res.messages.isNotEmpty()) {
@@ -756,7 +763,8 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                             is TdApi.MessageDocument -> {
                                 val fn = content.document.fileName
                                 if (!fn.isNullOrBlank()) {
-                                    allUploadedNames.add(fn.replace(Regex("^up_[0-9]+_"), "").replace(Regex("\\.tdpart[0-9]+$"), "").trim())
+                                    val clean = fn.replace(Regex("^up_[0-9]+_"), "").replace(Regex("\\.tdpart[0-9]+$"), "").trim()
+                                    recordVaultFile(clean, content.document.document.size, DeviceStorageManager.detectFileType(clean))
                                 }
                             }
                             is TdApi.MessagePhoto -> {
@@ -764,13 +772,21 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                                 val lines = caption.split("\n")
                                 lines.firstOrNull { it.contains("📄") }?.let { line ->
                                     val clean = line.replace("📄", "").replace(Regex("^up_[0-9]+_"), "").trim()
-                                    if (clean.isNotBlank()) allUploadedNames.add(clean)
+                                    recordVaultFile(clean, content.photo.sizes.lastOrNull()?.photo?.size ?: 0L, com.teledrive.app.model.FileType.IMAGE)
                                 }
                             }
                             is TdApi.MessageVideo -> {
                                 val fn = content.video.fileName
                                 if (!fn.isNullOrBlank()) {
-                                    allUploadedNames.add(fn.replace(Regex("^up_[0-9]+_"), "").replace(Regex("\\.tdpart[0-9]+$"), "").trim())
+                                    val clean = fn.replace(Regex("^up_[0-9]+_"), "").replace(Regex("\\.tdpart[0-9]+$"), "").trim()
+                                    recordVaultFile(clean, content.video.video.size, com.teledrive.app.model.FileType.VIDEO)
+                                }
+                            }
+                            is TdApi.MessageAudio -> {
+                                val fn = content.audio.fileName
+                                if (!fn.isNullOrBlank()) {
+                                    val clean = fn.replace(Regex("^up_[0-9]+_"), "").trim()
+                                    recordVaultFile(clean, content.audio.audio.size, com.teledrive.app.model.FileType.AUDIO)
                                 }
                             }
                         }
@@ -781,10 +797,10 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                         val lastId = res.messages.last().id
                         fetchBatch(lastId)
                     } else {
-                        finishSync(context, allUploadedNames, onComplete)
+                        finishSync(context, allUploadedNames, allUploadedMeta, onComplete)
                     }
                 } else {
-                    finishSync(context, allUploadedNames, onComplete)
+                    finishSync(context, allUploadedNames, allUploadedMeta, onComplete)
                 }
             }
         }
@@ -792,7 +808,12 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
         fetchBatch(0L)
     }
 
-    private fun finishSync(context: Context, uploadedNames: Set<String>, onComplete: ((Int) -> Unit)?) {
+    private fun finishSync(
+        context: Context,
+        uploadedNames: Set<String>,
+        uploadedMeta: Map<String, Pair<Long, com.teledrive.app.model.FileType>>,
+        onComplete: ((Int) -> Unit)?
+    ) {
         val allLocal = DeviceStorageManager.getTimelinePhotos(context).values.flatten()
         val allVideos = DeviceStorageManager.getVideos(context)
         val docRoot = com.teledrive.app.storage.CamScannerEngine.getScannerRootDir(context)
@@ -841,6 +862,26 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
             .putStringSet("backed_up_set", merged)
             .putInt("backed_up_db_ver", 3)
             .apply()
+
+        // Files that exist only in the vault (offloaded / after reinstall) must still show in Cloud Gallery.
+        try {
+            val localNames = (allLocal + allVideos).map {
+                it.name.replace(Regex("^up_[0-9]+_"), "").trim().lowercase()
+            }.toHashSet()
+            val cloudOnly = uploadedMeta.entries
+                .filter { it.key.lowercase() !in localNames }
+                .map {
+                    com.teledrive.app.storage.CloudFolderManager.CloudOnlyEntry(
+                        name = it.key,
+                        sizeBytes = it.value.first,
+                        type = it.value.second
+                    )
+                }
+            val added = com.teledrive.app.storage.CloudFolderManager.addCloudOnlyEntries(context, cloudOnly)
+            if (added > 0) Log.d(TAG, "Added $added vault-only files to the cloud gallery index")
+        } catch (e: Exception) {
+            Log.w(TAG, "Vault-only gallery index failed: ${e.message}")
+        }
 
         TransferManager.init(context)
         Log.d(TAG, "Synced from Telegram vault: ${uploadedNames.size} telegram files matched. Total backed up: ${merged.size}")
