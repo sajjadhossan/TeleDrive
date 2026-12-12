@@ -366,6 +366,17 @@ fun HomeScreen(
                         mutableStateOf(com.teledrive.app.storage.DeviceProfileManager.getKnownProfiles(context))
                     }
                     var newProfileInput by remember { mutableStateOf("") }
+                    var showProfileSheet by remember { mutableStateOf(false) }
+                    val devProfiles = remember(knownProfiles, activeDevProf, viewingDevProf) {
+                        com.teledrive.app.storage.DeviceProfileManager.getProfiles(context)
+                    }
+                    var unlockProfile by remember { mutableStateOf<String?>(null) }
+                    val visibleDevProfiles = remember(knownProfiles, activeDevProf, viewingDevProf) {
+                        knownProfiles.filter { p ->
+                            !com.teledrive.app.storage.ProfileSecurityManager.isHidden(context, p) ||
+                                p == activeDevProf || p == viewingDevProf
+                        }
+                    }
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -375,12 +386,24 @@ fun HomeScreen(
                             modifier = Modifier.padding(MaterialTheme.spacing.md),
                             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                         ) {
-                            Text(
-                                text = "📱 Device Profile Switcher",
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "📱 Device Profiles",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                TextButton(
+                                    onClick = { showProfileSheet = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                ) {
+                                    Text("Manage", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                            }
                             Text(
                                 text = "Current Phone: $activeDevProf • Viewing: $viewingDevProf",
                                 style = MaterialTheme.typography.labelSmall,
@@ -390,18 +413,24 @@ fun HomeScreen(
                             androidx.compose.foundation.lazy.LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                items(knownProfiles.size) { idx ->
-                                    val pName = knownProfiles[idx]
+                                items(visibleDevProfiles.size) { idx ->
+                                    val pName = visibleDevProfiles[idx]
                                     val isSel = pName == viewingDevProf
                                     Surface(
                                         shape = MaterialTheme.shapes.small,
                                         color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                                         modifier = Modifier.clickable {
-                                            com.teledrive.app.storage.DeviceProfileManager.switchViewingProfile(context, pName)
+                                            if (com.teledrive.app.storage.ProfileSecurityManager.isLocked(context, pName)) {
+                                                unlockProfile = pName
+                                            } else {
+                                                com.teledrive.app.storage.DeviceProfileManager.switchViewingProfile(context, pName)
+                                                com.teledrive.app.ui.components.applyProfileTheme(context, pName)
+                                            }
                                         }
                                     ) {
+                                        val profEmoji = devProfiles.firstOrNull { it.name == pName }?.emoji ?: "📱"
                                         Text(
-                                            text = if (pName == activeDevProf) "📱 $pName" else "💻 $pName",
+                                            text = "$profEmoji $pName",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
                                             color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -435,6 +464,26 @@ fun HomeScreen(
                                 }
                             }
                         }
+                    }
+
+                    if (showProfileSheet) {
+                        com.teledrive.app.ui.components.ProfileManagerSheet(
+                            onDismiss = {
+                                showProfileSheet = false
+                                knownProfiles = com.teledrive.app.storage.DeviceProfileManager.getKnownProfiles(context)
+                            }
+                        )
+                    }
+
+                    unlockProfile?.let { lockedName ->
+                        com.teledrive.app.ui.components.ProfileUnlockDialog(
+                            profileName = lockedName,
+                            onDismiss = { unlockProfile = null },
+                            onUnlocked = {
+                                unlockProfile = null
+                                knownProfiles = com.teledrive.app.storage.DeviceProfileManager.getKnownProfiles(context)
+                            }
+                        )
                     }
 
                     // Storage summary

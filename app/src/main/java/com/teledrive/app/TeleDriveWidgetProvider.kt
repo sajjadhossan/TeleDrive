@@ -15,11 +15,12 @@ class TeleDriveWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val (offCount, offBytes) = DeviceProfileManager.getOffloadedStats(context)
         val profileName = DeviceProfileManager.getProfileName(context)
+        val profileEmoji = DeviceProfileManager.getProfiles(context).firstOrNull { it.name == profileName }?.emoji ?: "☁️"
         val freedMb = String.format("%.1f MB freed", offBytes / (1024.0 * 1024.0))
 
         for (widgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.teledrive_widget)
-            views.setTextViewText(R.id.widget_title, "☁️ TeleDrive • $profileName")
+            views.setTextViewText(R.id.widget_title, "$profileEmoji TeleDrive • $profileName")
             views.setTextViewText(R.id.widget_subtitle, "$offCount offloaded • $freedMb • Tap to open")
 
             val intent = Intent(context, MainActivity::class.java)

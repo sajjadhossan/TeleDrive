@@ -198,6 +198,18 @@ object CloudFolderManager {
         saveFolders(context, updated)
     }
 
+    fun renameProfile(context: Context, oldName: String, newName: String) {
+        init(context)
+        if (oldName.isBlank() || newName.isBlank() || oldName == newName) return
+        val updated = _folders.value.map {
+            if (it.profileName.equals(oldName, ignoreCase = true)) it.copy(profileName = newName) else it
+        }
+        if (updated != _folders.value) {
+            _folders.value = updated
+            saveFolders(context, updated)
+        }
+    }
+
     fun deleteFolder(context: Context, folderId: String) {
         init(context)
         val idsToRemove = mutableSetOf<String>()

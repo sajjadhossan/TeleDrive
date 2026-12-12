@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
+import org.json.JSONObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,16 @@ object DeviceProfileManager {
     private const val KEY_OFFLOADED_BYTES = "offloaded_total_bytes"
     private const val KEY_ZERO_LOSS_CONFIRMED = "zero_file_loss_permission_granted"
     private const val KEY_FOLDER_POLICY_PREFIX = "folder_policy_"
+    private const val KEY_PROFILE_META = "device_profile_meta_json"
+
+    data class DeviceProfile(
+        val name: String,
+        val emoji: String = "📱",
+        val createdAtMs: Long = 0L,
+        val lastBackupAtMs: Long = 0L,
+        val accentColor: Long = 0L,
+        val themePreset: String = ""
+    )
 
     enum class FolderBackupPolicy(val label: String, val icon: String) {
         KEEP_BOTH("Keep Both (Cloud + Phone)", "☁️"),
@@ -56,7 +67,18 @@ object DeviceProfileManager {
         val savedName = prefs.getString(KEY_PROFILE_NAME, null)?.takeIf { it.isNotBlank() } ?: defaultModelName()
         _activeProfileName.value = savedName
         _viewingProfileName.value = savedName
-        _isAutoOffloadEnabled.value = prefs.getBoolean(KEY_AUTO_OFFLOAD, DeviceStorageManager.isDeleteAfterBackupEnabled(context))
+        if (!ProfileSettingsStore.contains(context, savedName, "auto_offload")) {
+            ProfileSettingsStore.putBoolean(
+                context, savedName, "auto_offload",
+                prefs.getBoolean(KEY_AUTO_OFFLOAD, DeviceStorageManager.isDeleteAfterBackupEnabled(context))
+            )
+        }
+        if (!ProfileSettingsStore.contains(context, savedName, "offload_grace_hours")) {
+            ProfileSettingsStore.putInt(context, savedName, "offload_grace_hours", prefs.getInt(KEY_GRACE_HOURS, 0))
+        }
+        _isAutoOffloadEnabled.value = ProfileSettingsStore.getBoolean(
+            context, savedName, "auto_offload", DeviceStorageManager.isDeleteAfterBackupEnabled(context)
+        )
         registerKnownProfile(context, savedName)
         initialized = true
     }
@@ -65,6 +87,11 @@ object DeviceProfileManager {
         init(context)
         val clean = profileName.trim().ifBlank { _activeProfileName.value }.take(32)
         registerKnownProfile(context, clean)
+        val meta = readProfileMeta(context)
+        if (!meta.containsKey(clean)) {
+            meta[clean] = DeviceProfile(name = clean, createdAtMs = System.currentTimeMillis())
+            saveProfileMeta(context, meta)
+        }
         _viewingProfileName.value = clean
     }
 
@@ -108,6 +135,145 @@ object DeviceProfileManager {
         return (set + _activeProfileName.value).distinct().sorted()
     }
 
+    private fun readProfileMeta(context: Context): MutableMap<String, DeviceProfile> {
+        val raw = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_PROFILE_META, null)
+        val map = linkedMapOf<String, DeviceProfile>()
+        if (!raw.isNullOrBlank()) {
+            try {
+                val obj = JSONObject(raw)
+                obj.keys().forEach { key ->
+                    val o = obj.optJSONObject(key) ?: return@forEach
+                    map[key] = DeviceProfile(
+                        name = key,
+                        emoji = o.optString("emoji", "📱"),
+                        createdAtMs = o.optLong("createdAtMs", 0L),
+                        lastBackupAtMs = o.optLong("lastBackupAtMs", 0L),
+                        accentColor = o.optLong("accentColor", 0L),
+                        themePreset = o.optString("themePreset", "")
+                    )
+                }
+            } catch (_: Exception) {}
+        }
+        return map
+    }
+
+    private fun saveProfileMeta(context: Context, meta: Map<String, DeviceProfile>) {
+        val obj = JSONObject()
+        meta.values.forEach { p ->
+            obj.put(p.name, JSONObject().apply {
+                put("emoji", p.emoji)
+                put("createdAtMs", p.createdAtMs)
+                put("lastBackupAtMs", p.lastBackupAtMs)
+                put("accentColor", p.accentColor)
+                put("themePreset", p.themePreset)
+            })
+        }
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_PROFILE_META, obj.toString()).apply()
+    }
+
+    fun getProfiles(context: Context): List<DeviceProfile> {
+        init(context)
+        val meta = readProfileMeta(context)
+        val active = _activeProfileName.value
+        return getKnownProfiles(context).map { name ->
+            meta[name] ?: DeviceProfile(name = name)
+        }.sortedWith(compareByDescending<DeviceProfile> { it.name == active }.thenBy { it.name.lowercase() })
+    }
+
+    fun setProfileEmoji(context: Context, name: String, emoji: String) {
+        init(context)
+        val meta = readProfileMeta(context)
+        val existing = meta[name] ?: DeviceProfile(name = name)
+        meta[name] = existing.copy(emoji = emoji.take(4))
+        saveProfileMeta(context, meta)
+    }
+
+    fun setProfileAccent(context: Context, name: String, argb: Long) {
+        init(context)
+        val meta = readProfileMeta(context)
+        val existing = meta[name] ?: DeviceProfile(name = name)
+        meta[name] = existing.copy(accentColor = argb)
+        saveProfileMeta(context, meta)
+    }
+
+    fun setProfileTheme(context: Context, name: String, presetName: String) {
+        init(context)
+        val meta = readProfileMeta(context)
+        val existing = meta[name] ?: DeviceProfile(name = name)
+        meta[name] = existing.copy(themePreset = presetName)
+        saveProfileMeta(context, meta)
+    }
+
+    fun getProfileTheme(context: Context, name: String): String =
+        readProfileMeta(context)[name]?.themePreset.orEmpty()
+
+    fun renameProfile(context: Context, oldName: String, newName: String): Boolean {
+        init(context)
+        val clean = newName.trim().take(32)
+        if (clean.isBlank() || clean == oldName) return false
+        if (getKnownProfiles(context).any { it.equals(clean, ignoreCase = true) }) return false
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val known = prefs.getStringSet(KEY_KNOWN_PROFILES, emptySet())?.toMutableSet() ?: mutableSetOf()
+        known.remove(oldName)
+        known.add(clean)
+        prefs.edit().putStringSet(KEY_KNOWN_PROFILES, known).apply()
+        val meta = readProfileMeta(context)
+        meta.remove(oldName)?.let { meta[clean] = it.copy(name = clean) }
+        saveProfileMeta(context, meta)
+        if (_activeProfileName.value == oldName) {
+            _activeProfileName.value = clean
+            prefs.edit().putString(KEY_PROFILE_NAME, clean).apply()
+        }
+        if (_viewingProfileName.value == oldName) _viewingProfileName.value = clean
+        ProfileSettingsStore.renameProfile(context, oldName, clean)
+        ProfileSecurityManager.renameProfile(context, oldName, clean)
+        CloudFolderManager.renameProfile(context, oldName, clean)
+        return true
+    }
+
+    fun duplicateProfile(context: Context, name: String): String? {
+        init(context)
+        val base = "$name Copy"
+        var candidate = base.take(32)
+        var i = 2
+        while (getKnownProfiles(context).any { it.equals(candidate, ignoreCase = true) }) {
+            candidate = "$base $i".take(32)
+            i++
+        }
+        registerKnownProfile(context, candidate)
+        val meta = readProfileMeta(context)
+        val src = meta[name] ?: DeviceProfile(name = name)
+        meta[candidate] = src.copy(name = candidate, createdAtMs = System.currentTimeMillis(), lastBackupAtMs = 0L)
+        saveProfileMeta(context, meta)
+        return candidate
+    }
+
+    fun deleteProfile(context: Context, name: String): Boolean {
+        init(context)
+        if (name == _activeProfileName.value) return false
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val known = prefs.getStringSet(KEY_KNOWN_PROFILES, emptySet())?.toMutableSet() ?: mutableSetOf()
+        known.remove(name)
+        prefs.edit().putStringSet(KEY_KNOWN_PROFILES, known).apply()
+        val meta = readProfileMeta(context)
+        meta.remove(name)
+        saveProfileMeta(context, meta)
+        if (_viewingProfileName.value == name) _viewingProfileName.value = _activeProfileName.value
+        ProfileSettingsStore.clearProfile(context, name)
+        ProfileSecurityManager.clearProfile(context, name)
+        return true
+    }
+
+    fun recordProfileBackup(context: Context, name: String = getProfileName(context)) {
+        init(context)
+        val meta = readProfileMeta(context)
+        val existing = meta[name] ?: DeviceProfile(name = name, createdAtMs = System.currentTimeMillis())
+        meta[name] = existing.copy(lastBackupAtMs = System.currentTimeMillis())
+        saveProfileMeta(context, meta)
+    }
+
     fun isStrictIsolationEnabled(context: Context): Boolean =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_STRICT_ISOLATION, true)
@@ -125,26 +291,47 @@ object DeviceProfileManager {
     fun setAutoOffloadEnabled(context: Context, enabled: Boolean) {
         init(context)
         _isAutoOffloadEnabled.value = enabled
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_AUTO_OFFLOAD, enabled).apply()
+        ProfileSettingsStore.putBoolean(context, _activeProfileName.value, "auto_offload", enabled)
         DeviceStorageManager.setDeleteAfterBackupEnabled(context, enabled)
         if (enabled) {
             RealtimeFolderWatcher.setEnabled(context, true)
         }
     }
 
-    fun getOffloadGraceHours(context: Context): Int =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_GRACE_HOURS, 0)
+    fun getOffloadGraceHours(context: Context): Int {
+        init(context)
+        return ProfileSettingsStore.getInt(context, _activeProfileName.value, "offload_grace_hours", 0)
+    }
 
     fun setOffloadGraceHours(context: Context, hours: Int) {
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putInt(KEY_GRACE_HOURS, hours.coerceIn(0, 168)).apply()
+        init(context)
+        ProfileSettingsStore.putInt(context, _activeProfileName.value, "offload_grace_hours", hours.coerceIn(0, 168))
     }
 
     fun getOffloadedStats(context: Context): Pair<Int, Long> {
+        init(context)
+        val profile = _activeProfileName.value
+        if (ProfileSettingsStore.contains(context, profile, "offloaded_count")) {
+            return ProfileSettingsStore.getInt(context, profile, "offloaded_count", 0) to
+                ProfileSettingsStore.getLong(context, profile, "offloaded_bytes", 0L)
+        }
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getInt(KEY_OFFLOADED_COUNT, 0) to prefs.getLong(KEY_OFFLOADED_BYTES, 0L)
+        val legacy = prefs.getInt(KEY_OFFLOADED_COUNT, 0) to prefs.getLong(KEY_OFFLOADED_BYTES, 0L)
+        if (legacy.first > 0 || legacy.second > 0L) {
+            ProfileSettingsStore.putInt(context, profile, "offloaded_count", legacy.first)
+            ProfileSettingsStore.putLong(context, profile, "offloaded_bytes", legacy.second)
+        }
+        return legacy
+    }
+
+    fun getProfileQuotaMb(context: Context, name: String = getProfileName(context)): Int {
+        init(context)
+        return ProfileSettingsStore.getInt(context, name, "quota_mb", 0)
+    }
+
+    fun setProfileQuotaMb(context: Context, name: String, mb: Int) {
+        init(context)
+        ProfileSettingsStore.putInt(context, name, "quota_mb", mb.coerceAtLeast(0))
     }
 
     fun isZeroFileLossConfirmed(context: Context): Boolean =
@@ -221,13 +408,15 @@ object DeviceProfileManager {
                 MediaScannerConnection.scanFile(context, arrayOf(filePath), null, null)
             } catch (_: Exception) {}
 
-            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val prevCount = prefs.getInt(KEY_OFFLOADED_COUNT, 0)
-            val prevBytes = prefs.getLong(KEY_OFFLOADED_BYTES, 0L)
-            prefs.edit()
-                .putInt(KEY_OFFLOADED_COUNT, prevCount + 1)
-                .putLong(KEY_OFFLOADED_BYTES, prevBytes + fileSize)
-                .apply()
+            val profile = getProfileName(context)
+            ProfileSettingsStore.putInt(
+                context, profile, "offloaded_count",
+                ProfileSettingsStore.getInt(context, profile, "offloaded_count", 0) + 1
+            )
+            ProfileSettingsStore.putLong(
+                context, profile, "offloaded_bytes",
+                ProfileSettingsStore.getLong(context, profile, "offloaded_bytes", 0L) + fileSize
+            )
         }
         return deleted
     }
@@ -237,8 +426,10 @@ object DeviceProfileManager {
         if (DeviceStorageManager.isFolderExcluded(context, folderPath)) {
             return FolderBackupPolicy.PHONE_ONLY
         }
-        val raw = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString("$KEY_FOLDER_POLICY_PREFIX$folderPath", null)
+        init(context)
+        val raw = ProfileSettingsStore.getString(
+            context, _activeProfileName.value, "$KEY_FOLDER_POLICY_PREFIX$folderPath"
+        )
         return try {
             if (raw != null) FolderBackupPolicy.valueOf(raw) else FolderBackupPolicy.KEEP_BOTH
         } catch (_: Exception) {
@@ -247,8 +438,10 @@ object DeviceProfileManager {
     }
 
     fun setFolderPolicy(context: Context, folderPath: String, policy: FolderBackupPolicy) {
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString("$KEY_FOLDER_POLICY_PREFIX$folderPath", policy.name).apply()
+        init(context)
+        ProfileSettingsStore.putString(
+            context, _activeProfileName.value, "$KEY_FOLDER_POLICY_PREFIX$folderPath", policy.name
+        )
         DeviceStorageManager.setFolderExcluded(context, folderPath, policy == FolderBackupPolicy.PHONE_ONLY)
     }
 

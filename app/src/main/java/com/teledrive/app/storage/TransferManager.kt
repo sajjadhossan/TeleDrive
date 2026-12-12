@@ -551,6 +551,7 @@ object TransferManager {
             if (success) {
                 DeviceStorageManager.markFileBackedUp(context, path)
                 DeviceStorageManager.setLastBackupTimestampMs(context)
+                DeviceProfileManager.recordProfileBackup(context)
                 val limitKbps = DeviceStorageManager.getUploadSpeedLimitKbps(context)
                 if (limitKbps > 0 && task.totalBytes > 0) {
                     val targetMs = (task.totalBytes / (limitKbps * 1024.0) * 1000.0).toLong().coerceAtMost(4000L)
