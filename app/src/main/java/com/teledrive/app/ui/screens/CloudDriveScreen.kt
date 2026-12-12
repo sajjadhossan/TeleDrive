@@ -1668,6 +1668,18 @@ fun CloudDriveScreen(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text(
+                                text = "☁️ Cloud files: ${backedUpFiles.size} • Folders: ${nestedFolders.size}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (authState !is com.teledrive.app.telegram.TelegramAuthState.Authenticated) {
+                                Text(
+                                    text = "⚠️ Telegram কানেক্টেড নেই — Settings → Telegram লগইন করুন",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.telefyColors.danger
+                                )
+                            }
                         }
 
                         // Multi-Style View Switcher: 1x Large, 2x Medium, 3x Compact

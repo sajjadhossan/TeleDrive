@@ -76,6 +76,9 @@ object TransferManager {
     private const val MAX_CONCURRENT_UPLOADS = 4
     private const val MAX_CONCURRENT_DOWNLOADS = 4
 
+    /** No upload progress for this long means the TDLib callback is lost - free the worker. */
+    private const val UPLOAD_STALL_TIMEOUT_MS = 8 * 60_000L
+
     private val _activeUploads = MutableStateFlow<Map<String, Float>>(emptyMap())
     val activeUploads: StateFlow<Map<String, Float>> = _activeUploads.asStateFlow()
 
@@ -452,10 +455,33 @@ object TransferManager {
         val telegramManager = TelegramManager.getInstance(context)
         val startTime = System.currentTimeMillis()
 
+        // Watchdog: TDLib can silently drop a request callback (connection loss, flood wait,
+        // crashed send). Without this the worker slot leaks and the whole queue freezes forever.
+        val uploadFinished = java.util.concurrent.atomic.AtomicBoolean(false)
+        val lastProgressAt = java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis())
+        fun completeOnce(success: Boolean, channelName: String) {
+            if (!uploadFinished.compareAndSet(false, true)) return
+            finishUpload(context, nextTask, path, success, channelName) {
+                activeUploadWorkers.decrementAndGet()
+                processNextInQueue(context)
+            }
+        }
+        CoroutineScope(Dispatchers.IO).launch {
+            while (!uploadFinished.get()) {
+                delay(30_000)
+                if (!uploadFinished.get() && System.currentTimeMillis() - lastProgressAt.get() > UPLOAD_STALL_TIMEOUT_MS) {
+                    android.util.Log.w("TransferManager", "Upload stalled: ${nextTask.fileItem.name} - freeing worker slot")
+                    completeOnce(false, "আপলোড স্টল হয়েছে (timeout)")
+                }
+            }
+        }
+
+        try {
         telegramManager.uploadFileToFolder(
             filePath = uploadPath,
             folderName = nextTask.targetFolderName,
             onProgress = { progress ->
+                lastProgressAt.set(System.currentTimeMillis())
                 val elapsedSec = ((System.currentTimeMillis() - startTime) / 1000.0).coerceAtLeast(0.1)
                 val currentBytes = (progress * nextTask.totalBytes).toLong()
                 val speed = (currentBytes / elapsedSec).toLong()
@@ -490,12 +516,12 @@ object TransferManager {
                 if (path.contains("${File.separator}e2e_staging${File.separator}")) {
                     File(path).delete()
                 }
-                finishUpload(context, nextTask, path, success, channelName) {
-                    activeUploadWorkers.decrementAndGet()
-                    processNextInQueue(context)
-                }
+                completeOnce(success, channelName)
             }
         )
+        } catch (e: Exception) {
+            completeOnce(false, e.message ?: "upload error")
+        }
     }
 
     private fun formatSpeed(bytesPerSec: Long): String {
