@@ -73,7 +73,7 @@ fun RecycleBinDialog(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Cloud Recycle Bin", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+                            Text("Recycle Bin", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
                             Text("Auto-deleted after 30 days", fontSize = 11.sp, color = Color.Gray)
                         }
                     }
@@ -115,7 +115,7 @@ fun RecycleBinDialog(
                             Text("♻️", fontSize = 48.sp)
                             Spacer(modifier = Modifier.height(12.dp))
                             Text("Recycle Bin is Empty", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-                            Text("Deleted cloud files will stay here for 30 days before permanent wipe.", fontSize = 12.sp, color = Color.Gray)
+                            Text("Deleted files stay here for 30 days before permanent wipe.", fontSize = 12.sp, color = Color.Gray)
                         }
                     }
                 } else {
@@ -144,9 +144,13 @@ fun RecycleBinDialog(
                                     IconButton(
                                         onClick = {
                                             val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                                            RecycleBinManager.restoreItem(context, File(item.path), downloads)
+                                            val restored = RecycleBinManager.restoreItem(context, File(item.path), downloads)
                                             trashedItems = RecycleBinManager.listTrash(context)
-                                            Toast.makeText(context, "Restored to Downloads folder 📥", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(
+                                                context,
+                                                if (restored) "Restored to its original location 📥" else "Could not restore item",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
                                         }
                                     ) {
                                         Icon(Icons.Rounded.Restore, contentDescription = "Restore", tint = SuccessGreen)

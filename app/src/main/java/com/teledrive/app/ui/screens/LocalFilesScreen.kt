@@ -42,6 +42,7 @@ import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
 import com.teledrive.app.storage.DeviceStorageManager
 import com.teledrive.app.storage.FullDeviceBackupAudit
+import com.teledrive.app.storage.RecycleBinManager
 import com.teledrive.app.storage.TransferManager
 import com.teledrive.app.storage.UniversalBackupAuditor
 import com.teledrive.app.ui.components.FileListItem
@@ -820,6 +821,30 @@ fun LocalFilesScreen(
                                                 Toast.makeText(context, "✅ '${folder.name}' ফোল্ডারের সব ফাইল আগেই ব্যাকআপ করা!", Toast.LENGTH_SHORT).show()
                                             }
                                         }
+                                    },
+                                    autoUploadEnabled = DeviceStorageManager.isRecursiveAutoBackupPathEnabled(context, folder.path),
+                                    deleteAfterUploadEnabled = DeviceStorageManager.isRecursiveDeleteAfterBackupPathEnabled(context, folder.path),
+                                    onToggleAutoUpload = {
+                                        val next = !DeviceStorageManager.isRecursiveAutoBackupPathEnabled(context, folder.path)
+                                        DeviceStorageManager.setRecursiveAutoBackupPath(context, folder.path, next)
+                                        com.teledrive.app.storage.RealtimeFolderWatcher.refreshWatchers(context)
+                                        com.teledrive.app.storage.AutoSyncEngine.triggerImmediateSync(context)
+                                        Toast.makeText(
+                                            context,
+                                            if (next) "☁️ '${folder.name}' অটো আপলোড চালু হয়েছে" else "⏸️ '${folder.name}' অটো আপলোড বন্ধ",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                    onToggleDeleteAfterUpload = {
+                                        val next = !DeviceStorageManager.isRecursiveDeleteAfterBackupPathEnabled(context, folder.path)
+                                        DeviceStorageManager.setRecursiveDeleteAfterBackupPath(context, folder.path, next)
+                                        com.teledrive.app.storage.RealtimeFolderWatcher.refreshWatchers(context)
+                                        com.teledrive.app.storage.AutoSyncEngine.triggerImmediateSync(context)
+                                        Toast.makeText(
+                                            context,
+                                            if (next) "🗑️ '${folder.name}' আপলোডের পর ফোন থেকে ডিলিট চালু" else "⏸️ '${folder.name}' আপলোডের পর ডিলিট বন্ধ",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
                                 )
                             }
@@ -1004,16 +1029,20 @@ fun LocalFilesScreen(
                         // Delete Local
                         IconButton(
                             onClick = {
-                                val count = selectedFilesMap.size
-                                selectedFilesMap.values.forEach { fileItem ->
-                                    try {
-                                        if (fileItem.path.isNotBlank()) File(fileItem.path).delete()
-                                    } catch (_: Exception) {}
+                                val items = selectedFilesMap.values.toList()
+                                var moved = 0
+                                items.forEach { fileItem ->
+                                    if (fileItem.path.isNotBlank() && RecycleBinManager.moveToTrash(context, File(fileItem.path))) moved++
                                 }
                                 selectedFilesMap.clear()
                                 filesList = DeviceStorageManager.listDirectory(currentPath, includeHidden = showHiddenFolders)
                                 storageStats = DeviceStorageManager.getStorageStats()
-                                Toast.makeText(context, "Freed space for $count file(s) 🗑️", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    if (moved > 0) "$moved file(s) moved to Bin (kept ${RecycleBinManager.RETENTION_DAYS} days) 🗑️"
+                                    else "Could not move the selected file(s) to Bin",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             },
                             modifier = Modifier
                                 .size(38.dp)
@@ -1172,10 +1201,17 @@ private fun DriveFolderCard(
     stats: DeviceStorageManager.FolderBackupStats? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    autoUploadEnabled: Boolean = false,
+    deleteAfterUploadEnabled: Boolean = false,
+    onToggleAutoUpload: (() -> Unit)? = null,
+    onToggleDeleteAfterUpload: (() -> Unit)? = null
 ) {
     val isAllDone = stats != null && stats.totalFiles > 0 && stats.backedUpFiles == stats.totalFiles
     val accentColor = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.primary
+    var menuExpanded by remember { mutableStateOf(false) }
+    var autoUploadOn by remember(folder.path) { mutableStateOf(autoUploadEnabled) }
+    var deleteAfterUploadOn by remember(folder.path) { mutableStateOf(deleteAfterUploadEnabled) }
 
     Card(
         modifier = modifier
@@ -1231,6 +1267,56 @@ private fun DriveFolderCard(
                         color = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
+                }
+                Box {
+                    IconButton(
+                        onClick = { menuExpanded = true },
+                        modifier = Modifier.size(26.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = "Folder options",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("অটো আপলোড", style = MaterialTheme.typography.labelMedium) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (autoUploadOn) Icons.Rounded.Check else Icons.Rounded.CloudUpload,
+                                    contentDescription = null,
+                                    tint = if (autoUploadOn) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                autoUploadOn = !autoUploadOn
+                                onToggleAutoUpload?.invoke()
+                                menuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("আপলোডের পর ডিলিট", style = MaterialTheme.typography.labelMedium) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (deleteAfterUploadOn) Icons.Rounded.Check else Icons.Rounded.DeleteOutline,
+                                    contentDescription = null,
+                                    tint = if (deleteAfterUploadOn) MaterialTheme.telefyColors.danger else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            onClick = {
+                                deleteAfterUploadOn = !deleteAfterUploadOn
+                                onToggleDeleteAfterUpload?.invoke()
+                                menuExpanded = false
+                            }
+                        )
+                    }
                 }
             }
             if (stats != null && stats.totalFiles > 0) {

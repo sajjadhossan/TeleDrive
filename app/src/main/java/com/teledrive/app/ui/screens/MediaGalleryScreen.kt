@@ -1796,13 +1796,17 @@ fun MediaGalleryMainContent(
                     IconButton(
                         onClick = {
                             val count = selectedMediaMap.size
+                            var moved = 0
                             selectedMediaMap.values.forEach { media ->
-                                try {
-                                    if (media.path.isNotBlank()) File(media.path).delete()
-                                } catch (_: Exception) {}
+                                if (media.path.isNotBlank() && RecycleBinManager.moveToTrash(context, File(media.path))) moved++
                             }
                             selectedMediaMap.clear()
-                            Toast.makeText(context, "Freed space for $count local item(s) 🗑️", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                if (moved > 0) "$moved item(s) moved to Bin (kept ${RecycleBinManager.RETENTION_DAYS} days) 🗑️"
+                                else "Could not move the selected item(s) to Bin",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         },
                         modifier = Modifier
                             .size(38.dp)
