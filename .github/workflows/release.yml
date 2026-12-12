@@ -1,0 +1,47 @@
+name: Release APK
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Tune Gradle memory for release build
+        run: sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' gradle.properties
+
+      - name: Decode keystore
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "${{ secrets.TD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/keys/teledrive-release.jks"
+
+      - name: Build release APK
+        env:
+          TD_RELEASE_STORE_FILE: ${{ runner.temp }}/keys/teledrive-release.jks
+          TD_RELEASE_STORE_PASSWORD: ${{ secrets.TD_STORE_PASSWORD }}
+          TD_RELEASE_KEY_ALIAS: ${{ secrets.TD_KEY_ALIAS }}
+          TD_RELEASE_KEY_PASSWORD: ${{ secrets.TD_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease -x lintVitalAnalyzeRelease
+
+      - name: Upload APK to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/release/app-release.apk
