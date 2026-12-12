@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -16,9 +15,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.NavDestination
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 
 enum class TeleScanTab {
     HOME,
@@ -67,11 +67,11 @@ fun TeleScanSuiteScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF191B1F),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             // Elegant TeleDrive Return Banner
             Surface(
-                color = Color(0xFF121417),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -87,22 +87,22 @@ fun TeleScanSuiteScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFF26282E))
+                            .clip(MaterialTheme.shapes.large)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onBack() }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Return to TeleDrive",
-                            tint = Color(0xFF38BDF8),
+                            tint = MaterialTheme.telefyColors.cloud,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "TeleDrive",
-                            color = Color.White,
-                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -110,14 +110,14 @@ fun TeleScanSuiteScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF10B981).copy(alpha = 0.18f))
+                                .clip(MaterialTheme.shapes.small)
+                                .background(MaterialTheme.telefyColors.success.copy(alpha = 0.18f))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "TeleScan Pro",
-                                color = Color(0xFF10B981),
-                                fontSize = 11.sp,
+                                color = MaterialTheme.telefyColors.success,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -131,14 +131,14 @@ fun TeleScanSuiteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                color = Color(0xFF1F2228),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 8.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp)
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = MaterialTheme.spacing.sm),
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -153,14 +153,14 @@ fun TeleScanSuiteScreen(
                         Icon(
                             imageVector = Icons.Rounded.Home,
                             contentDescription = "Home",
-                            tint = if (isHome) Color(0xFF10B981) else Color(0xFF9CA3AF),
+                            tint = if (isHome) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Home",
-                            color = if (isHome) Color(0xFF10B981) else Color(0xFF9CA3AF),
-                            fontSize = 11.sp,
+                            color = if (isHome) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isHome) FontWeight.Bold else FontWeight.Normal
                         )
                     }
@@ -176,14 +176,14 @@ fun TeleScanSuiteScreen(
                         Icon(
                             imageVector = Icons.Rounded.Folder,
                             contentDescription = "Files",
-                            tint = if (isFiles) Color(0xFF10B981) else Color(0xFF9CA3AF),
+                            tint = if (isFiles) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Files",
-                            color = if (isFiles) Color(0xFF10B981) else Color(0xFF9CA3AF),
-                            fontSize = 11.sp,
+                            color = if (isFiles) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isFiles) FontWeight.Bold else FontWeight.Normal
                         )
                     }
@@ -199,14 +199,14 @@ fun TeleScanSuiteScreen(
                         Icon(
                             imageVector = Icons.Rounded.GridView,
                             contentDescription = "Tools",
-                            tint = if (isTools) Color(0xFF10B981) else Color(0xFF9CA3AF),
+                            tint = if (isTools) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Tools",
-                            color = if (isTools) Color(0xFF10B981) else Color(0xFF9CA3AF),
-                            fontSize = 11.sp,
+                            color = if (isTools) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isTools) FontWeight.Bold else FontWeight.Normal
                         )
                     }
@@ -223,25 +223,25 @@ fun TeleScanSuiteScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Person,
                                 contentDescription = "Me",
-                                tint = if (isMe) Color(0xFF10B981) else Color(0xFF9CA3AF),
+                                tint = if (isMe) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(24.dp)
                             )
                             // Red EDU Badge
                             Box(
                                 modifier = Modifier
                                     .offset(x = 6.dp, y = (-4).dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(Color(0xFFEF4444))
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(MaterialTheme.telefyColors.danger)
                                     .padding(horizontal = 3.dp, vertical = 1.dp)
                             ) {
-                                Text("EDU", color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                                Text("EDU", color = MaterialTheme.telefyColors.onDanger, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Me",
-                            color = if (isMe) Color(0xFF10B981) else Color(0xFF9CA3AF),
-                            fontSize = 11.sp,
+                            color = if (isMe) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isMe) FontWeight.Bold else FontWeight.Normal
                         )
                     }

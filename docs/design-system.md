@@ -50,7 +50,7 @@ Dark/light values are chosen from the active scheme's background luminance, and
 - [ ] `ToolsScreen.kt`
 - [ ] `SettingsScreen.kt`
 - [ ] `DocumentVaultScreen.kt`
-- [ ] `TeleScan*Screen.kt`
+- [x] `TeleScan*Screen.kt` (`TeleScanHomeScreen`, `TeleScanMeScreen`, `TeleScanSuiteScreen`, `TeleScanToolsScreen`; only exception: emoji `fontSize`)
 - [ ] Remaining dialog components
 
 ## Finding leftovers

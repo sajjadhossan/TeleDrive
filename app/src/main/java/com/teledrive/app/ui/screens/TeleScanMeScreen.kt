@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -28,6 +27,8 @@ import com.teledrive.app.model.NavDestination
 import com.teledrive.app.storage.CamScannerEngine
 import com.teledrive.app.storage.DeviceStorageManager
 import com.teledrive.app.storage.VaultLockManager
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import java.io.File
 
 /**
@@ -67,7 +68,7 @@ fun TeleScanMeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF131720))
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -82,9 +83,9 @@ fun TeleScanMeScreen(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF1E3A8A),
-                                Color(0xFF0F172A),
-                                Color(0xFF131720)
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                                MaterialTheme.colorScheme.background
                             )
                         )
                     )
@@ -100,7 +101,7 @@ fun TeleScanMeScreen(
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF38BDF8)),
+                                .background(MaterialTheme.telefyColors.cloud),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("📱", fontSize = 28.sp)
@@ -112,26 +113,26 @@ fun TeleScanMeScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = "TeleScan Pro Suite",
-                                    color = Color.White,
-                                    fontSize = 17.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(Color(0xFF10B981).copy(alpha = 0.25f))
+                                        .clip(MaterialTheme.shapes.extraSmall)
+                                        .background(MaterialTheme.telefyColors.success.copy(alpha = 0.25f))
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("🟢 Active", color = Color(0xFF34D399), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text("🟢 Active", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Unlimited Telegram Cloud Storage • No Watermark",
-                                color = Color.White.copy(alpha = 0.7f),
-                                fontSize = 11.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                     }
@@ -148,7 +149,7 @@ fun TeleScanMeScreen(
                             value = "$docCount",
                             subtitle = "Items",
                             icon = Icons.Rounded.DocumentScanner,
-                            color = Color(0xFF38BDF8),
+                            color = MaterialTheme.telefyColors.cloud,
                             modifier = Modifier.weight(1f)
                         )
                         MetricCard(
@@ -156,7 +157,7 @@ fun TeleScanMeScreen(
                             value = "$pdfCount",
                             subtitle = "Compiled",
                             icon = Icons.Rounded.PictureAsPdf,
-                            color = Color(0xFFEC4899),
+                            color = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.weight(1f)
                         )
                         MetricCard(
@@ -164,7 +165,7 @@ fun TeleScanMeScreen(
                             value = "∞",
                             subtitle = "Unlimited",
                             icon = Icons.Rounded.CloudDone,
-                            color = Color(0xFF10B981),
+                            color = MaterialTheme.telefyColors.success,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -173,27 +174,27 @@ fun TeleScanMeScreen(
 
             // 2. Scan Engine Preferences Card
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2230)),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .padding(horizontal = MaterialTheme.spacing.lg, vertical = 6.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(MaterialTheme.spacing.lg)) {
                     Text(
                         text = "⚙️ স্ক্যানার ইঞ্জিন কনফিগারেশন",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
 
                     // Default Filter Selector
-                    Text("ডিফল্ট স্ক্যান ফিল্টার:", color = Color.Gray, fontSize = 11.sp)
+                    Text("ডিফল্ট স্ক্যান ফিল্টার:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                     ) {
                         listOf("Magic Color", "B&W", "Lighten").forEach { filter ->
                             val isSelected = selectedDefaultFilter == filter
@@ -203,16 +204,16 @@ fun TeleScanMeScreen(
                                     selectedDefaultFilter = filter
                                     Toast.makeText(context, "ডিফল্ট ফিল্টার: $filter সেট হয়েছে", Toast.LENGTH_SHORT).show()
                                 },
-                                label = { Text(filter, fontSize = 12.sp) },
+                                label = { Text(filter, style = MaterialTheme.typography.labelMedium) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF2563EB),
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
                     }
 
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.08f), modifier = Modifier.padding(vertical = 10.dp))
+                    HorizontalDivider(color = MaterialTheme.telefyColors.glassBorder, modifier = Modifier.padding(vertical = 10.dp))
 
                     // Auto Save to Gallery Switch
                     Row(
@@ -221,8 +222,8 @@ fun TeleScanMeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("গ্যালারিতে অটো-সেভ", fontWeight = FontWeight.SemiBold, color = Color.White, fontSize = 13.sp)
-                            Text("স্ক্যান করার সাথে সাথে ফোনের গ্যালারিতে কপি সেভ হবে", color = Color.Gray, fontSize = 11.sp)
+                            Text("গ্যালারিতে অটো-সেভ", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                            Text("স্ক্যান করার সাথে সাথে ফোনের গ্যালারিতে কপি সেভ হবে", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isAutoSaveToGallery,
@@ -234,24 +235,24 @@ fun TeleScanMeScreen(
 
             // 3. Vault & Privacy Security Card
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2230)),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .padding(horizontal = MaterialTheme.spacing.lg, vertical = 6.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(MaterialTheme.spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("🔒 ডকুমেন্ট ভল্ট সিকিউরিটি", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                            Text("🔒 ডকুমেন্ট ভল্ট সিকিউরিটি", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 text = if (isVaultLocked) "পিন কোড সক্রিয় রয়েছে (সুরক্ষিত)" else "ভল্ট লক বন্ধ আছে",
-                                color = if (isVaultLocked) Color(0xFF10B981) else Color.Gray,
-                                fontSize = 11.sp
+                                color = if (isVaultLocked) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                         Switch(
@@ -274,24 +275,24 @@ fun TeleScanMeScreen(
 
             // 4. Cache & Storage Cleaner Utility Card
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2230)),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .padding(horizontal = MaterialTheme.spacing.lg, vertical = 6.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(MaterialTheme.spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("🧹 স্ক্যান ক্যাশে ও ড্রাফট মেমোরি", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                            Text("🧹 স্ক্যান ক্যাশে ও ড্রাফট মেমোরি", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 text = "বর্তমানে ব্যবহৃত: ${String.format("%.1f", cacheSizeMb)} MB",
-                                color = Color.Gray,
-                                fontSize = 11.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                         Button(
@@ -302,13 +303,13 @@ fun TeleScanMeScreen(
                                     Toast.makeText(context, "ক্যাশে মেমোরি সম্পূর্ণ পরিষ্কার করা হয়েছে! 🚀", Toast.LENGTH_SHORT).show()
                                 } catch (_: Exception) {}
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.danger),
+                            shape = MaterialTheme.shapes.extraSmall,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("ক্লিন করুন", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                            Text("ক্লিন করুন", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -316,21 +317,21 @@ fun TeleScanMeScreen(
 
             // 5. Quick Navigation Utilities
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2230)),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .padding(horizontal = MaterialTheme.spacing.lg, vertical = 6.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     MeUtilityItem(Icons.Rounded.CloudUpload, "ক্লাউড ড্রাইভ ও ব্যাকআপ সেটিংস") {
                         onNavigate(NavDestination.CLOUD)
                     }
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                    HorizontalDivider(color = MaterialTheme.telefyColors.glassBorder)
                     MeUtilityItem(Icons.Rounded.FolderSpecial, "ডকুমেন্ট ভল্ট ও স্ক্যান ফোল্ডার") {
                         onNavigate(NavDestination.DOCUMENTS)
                     }
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                    HorizontalDivider(color = MaterialTheme.telefyColors.glassBorder)
                     MeUtilityItem(Icons.Rounded.Share, "TeleScan বন্ধু ও সহকর্মীদের সাথে শেয়ার") {
                         val sendIntent = Intent().apply {
                             action = Intent.ACTION_SEND
@@ -355,19 +356,19 @@ private fun MetricCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E2433)),
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.md),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.height(6.dp))
-            Text(value, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
-            Text(title, fontSize = 10.sp, color = Color.Gray)
-            Text(subtitle, fontSize = 9.sp, color = color, fontWeight = FontWeight.SemiBold)
+            Text(value, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -382,15 +383,15 @@ private fun MeUtilityItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = MaterialTheme.spacing.lg, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = title, tint = Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = title, tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(14.dp))
-            Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }

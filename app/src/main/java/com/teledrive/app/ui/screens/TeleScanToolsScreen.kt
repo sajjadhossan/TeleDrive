@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -33,6 +32,8 @@ import com.teledrive.app.model.NavDestination
 import com.teledrive.app.storage.CamScannerEngine
 import com.teledrive.app.storage.VaultLockManager
 import com.teledrive.app.ui.components.*
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import java.io.File
 
 /**
@@ -178,7 +179,7 @@ fun TeleScanToolsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF191B1F)) // TeleScan Dark Theme
+            .background(MaterialTheme.colorScheme.background) // TeleScan Dark Theme
     ) {
         Column(
             modifier = Modifier
@@ -194,131 +195,131 @@ fun TeleScanToolsScreen(
             // Category 1: Scan (All 9 items fully active)
             TeleScanSectionHeader("Scan", 9)
             val scanTools = listOf(
-                TeleScanToolItem("ID Cards", Icons.Rounded.Badge, Color(0xFF10B981)) { showIdCardDialog = true },
-                TeleScanToolItem("Extract Text", Icons.Rounded.TextFields, Color(0xFF10B981)) {
+                TeleScanToolItem("ID Cards", Icons.Rounded.Badge, MaterialTheme.telefyColors.success) { showIdCardDialog = true },
+                TeleScanToolItem("Extract Text", Icons.Rounded.TextFields, MaterialTheme.telefyColors.success) {
                     isTranslateMode = false
                     showTextExtractor = true
                 },
-                TeleScanToolItem("ID Photo Maker", Icons.Rounded.AccountBox, Color(0xFF3B82F6)) { showIdPhotoMaker = true },
-                TeleScanToolItem("Formula", Icons.Rounded.Functions, Color(0xFF10B981)) {
+                TeleScanToolItem("ID Photo Maker", Icons.Rounded.AccountBox, MaterialTheme.colorScheme.primary) { showIdPhotoMaker = true },
+                TeleScanToolItem("Formula", Icons.Rounded.Functions, MaterialTheme.telefyColors.success) {
                     aiTargetMode = AiMode.FORMULA
                     showAiDialog = true
                 },
-                TeleScanToolItem("photo translation", Icons.Rounded.Translate, Color(0xFF6366F1)) {
+                TeleScanToolItem("photo translation", Icons.Rounded.Translate, MaterialTheme.colorScheme.primary) {
                     isTranslateMode = true
                     showTextExtractor = true
                 },
-                TeleScanToolItem("Book", Icons.Rounded.MenuBook, Color(0xFF06B6D4)) {
+                TeleScanToolItem("Book", Icons.Rounded.MenuBook, MaterialTheme.telefyColors.info) {
                     specialScanMode = SpecialScanMode.BOOK
                     showSpecialScan = true
                 },
-                TeleScanToolItem("Slides", Icons.Rounded.CoPresent, Color(0xFFF97316)) {
+                TeleScanToolItem("Slides", Icons.Rounded.CoPresent, MaterialTheme.telefyColors.warning) {
                     specialScanMode = SpecialScanMode.SLIDES
                     showSpecialScan = true
                 },
-                TeleScanToolItem("Whiteboard", Icons.Rounded.Draw, Color(0xFF0EA5E9)) {
+                TeleScanToolItem("Whiteboard", Icons.Rounded.Draw, MaterialTheme.telefyColors.cloud) {
                     specialScanMode = SpecialScanMode.WHITEBOARD
                     showSpecialScan = true
                 },
-                TeleScanToolItem("Timestamp", Icons.Rounded.Schedule, Color(0xFF3B82F6)) { showTimestampDialog = true }
+                TeleScanToolItem("Timestamp", Icons.Rounded.Schedule, MaterialTheme.colorScheme.primary) { showTimestampDialog = true }
             )
             TeleScanToolGrid(scanTools)
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.lg))
 
             // Category 2: Import (Both items fully active)
             TeleScanSectionHeader("Import", 2)
             val importTools = listOf(
-                TeleScanToolItem("Import Images", Icons.Rounded.AddPhotoAlternate, Color(0xFF10B981)) {
+                TeleScanToolItem("Import Images", Icons.Rounded.AddPhotoAlternate, MaterialTheme.telefyColors.success) {
                     imagePickerLauncher.launch("image/*")
                 },
-                TeleScanToolItem("Import Files", Icons.Rounded.FolderOpen, Color(0xFF3B82F6)) {
+                TeleScanToolItem("Import Files", Icons.Rounded.FolderOpen, MaterialTheme.colorScheme.primary) {
                     filePickerLauncher.launch("*/*")
                 }
             )
             TeleScanToolGrid(importTools)
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.lg))
 
             // Category 3: Convert (All 5 items fully active)
             TeleScanSectionHeader("Convert", 5)
             val convertTools = listOf(
-                TeleScanToolItem("To Word", Icons.Rounded.Description, Color(0xFF2563EB)) {
+                TeleScanToolItem("To Word", Icons.Rounded.Description, MaterialTheme.colorScheme.primary) {
                     convertTargetFormat = ConvertFormat.WORD
                     showConvertDialog = true
                 },
-                TeleScanToolItem("To Excel", Icons.Rounded.TableChart, Color(0xFF16A34A)) {
+                TeleScanToolItem("To Excel", Icons.Rounded.TableChart, MaterialTheme.telefyColors.success) {
                     convertTargetFormat = ConvertFormat.EXCEL
                     showConvertDialog = true
                 },
-                TeleScanToolItem("To PPT", Icons.Rounded.Slideshow, Color(0xFFEA580C)) {
+                TeleScanToolItem("To PPT", Icons.Rounded.Slideshow, MaterialTheme.telefyColors.warning) {
                     convertTargetFormat = ConvertFormat.PPT
                     showConvertDialog = true
                 },
-                TeleScanToolItem("PDF to Images", Icons.Rounded.Collections, Color(0xFF10B981)) {
+                TeleScanToolItem("PDF to Images", Icons.Rounded.Collections, MaterialTheme.telefyColors.success) {
                     showPdfTools = true
                 },
-                TeleScanToolItem("PDF to Long Image", Icons.Rounded.ViewDay, Color(0xFF06B6D4)) {
+                TeleScanToolItem("PDF to Long Image", Icons.Rounded.ViewDay, MaterialTheme.telefyColors.info) {
                     showPdfTools = true
                 }
             )
             TeleScanToolGrid(convertTools)
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.lg))
 
             // Category 4: Edit (All 10 items fully active)
             TeleScanSectionHeader("Edit", 10)
             val editTools = listOf(
-                TeleScanToolItem("Sign", Icons.Rounded.Edit, Color(0xFF10B981)) {
+                TeleScanToolItem("Sign", Icons.Rounded.Edit, MaterialTheme.telefyColors.success) {
                     onNavigate(NavDestination.DOCUMENTS)
                 },
-                TeleScanToolItem("Add Watermark", Icons.Rounded.Security, Color(0xFF3B82F6)) {
+                TeleScanToolItem("Add Watermark", Icons.Rounded.Security, MaterialTheme.colorScheme.primary) {
                     showPdfTools = true
                 },
-                TeleScanToolItem("Smart Erase", Icons.Rounded.AutoFixNormal, Color(0xFF10B981)) {
+                TeleScanToolItem("Smart Erase", Icons.Rounded.AutoFixNormal, MaterialTheme.telefyColors.success) {
                     showSmartErase = true
                 },
-                TeleScanToolItem("Erase Marks", Icons.Rounded.CleaningServices, Color(0xFF3B82F6)) {
+                TeleScanToolItem("Erase Marks", Icons.Rounded.CleaningServices, MaterialTheme.colorScheme.primary) {
                     showSmartErase = true
                 },
-                TeleScanToolItem("Restore Photo", Icons.Rounded.Portrait, Color(0xFFF97316)) {
+                TeleScanToolItem("Restore Photo", Icons.Rounded.Portrait, MaterialTheme.telefyColors.warning) {
                     showPhotoRestore = true
                 },
-                TeleScanToolItem("Merge Files", Icons.Rounded.CallMerge, Color(0xFF06B6D4)) {
+                TeleScanToolItem("Merge Files", Icons.Rounded.CallMerge, MaterialTheme.telefyColors.info) {
                     showPdfTools = true
                 },
-                TeleScanToolItem("Extract PDF Pages", Icons.Rounded.ContentCut, Color(0xFF3B82F6)) {
+                TeleScanToolItem("Extract PDF Pages", Icons.Rounded.ContentCut, MaterialTheme.colorScheme.primary) {
                     showPdfTools = true
                 },
-                TeleScanToolItem("Reorder Pages", Icons.Rounded.SwapVert, Color(0xFF6366F1)) {
+                TeleScanToolItem("Reorder Pages", Icons.Rounded.SwapVert, MaterialTheme.colorScheme.primary) {
                     showPdfTools = true
                 },
-                TeleScanToolItem("Lock", Icons.Rounded.Lock, Color(0xFF10B981)) {
+                TeleScanToolItem("Lock", Icons.Rounded.Lock, MaterialTheme.telefyColors.success) {
                     showVaultLockDialog = true
                 },
-                TeleScanToolItem("Compress", Icons.Rounded.Compress, Color(0xFF3B82F6)) {
+                TeleScanToolItem("Compress", Icons.Rounded.Compress, MaterialTheme.colorScheme.primary) {
                     showPdfTools = true
                 }
             )
             TeleScanToolGrid(editTools)
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.lg))
 
             // Category 5: Utilities (All 5 items fully active)
             TeleScanSectionHeader("Utilities", 5)
             val utilityTools = listOf(
-                TeleScanToolItem("AI Chat", Icons.Rounded.AutoAwesome, Color(0xFF10B981)) {
+                TeleScanToolItem("AI Chat", Icons.Rounded.AutoAwesome, MaterialTheme.telefyColors.success) {
                     aiTargetMode = AiMode.CHAT
                     showAiDialog = true
                 },
-                TeleScanToolItem("Solver AI", Icons.Rounded.Psychology, Color(0xFF10B981)) {
+                TeleScanToolItem("Solver AI", Icons.Rounded.Psychology, MaterialTheme.telefyColors.success) {
                     aiTargetMode = AiMode.SOLVER
                     showAiDialog = true
                 },
-                TeleScanToolItem("CountCam", Icons.Rounded.Pin, Color(0xFF06B6D4)) {
+                TeleScanToolItem("CountCam", Icons.Rounded.Pin, MaterialTheme.telefyColors.info) {
                     showCountCam = true
                 },
-                TeleScanToolItem("Print", Icons.Rounded.Print, Color(0xFF10B981)) {
+                TeleScanToolItem("Print", Icons.Rounded.Print, MaterialTheme.telefyColors.success) {
                     val root = CamScannerEngine.getScannerRootDir(context)
                     val recents = root.listFiles()?.filter { it.isFile && it.extension == "pdf" }
                     if (!recents.isNullOrEmpty()) {
@@ -327,7 +328,7 @@ fun TeleScanToolsScreen(
                         Toast.makeText(context, "প্রিন্ট করার মতো কোনো PDF নেই, আগে স্ক্যান করুন", Toast.LENGTH_SHORT).show()
                     }
                 },
-                TeleScanToolItem("Scan Code", Icons.Rounded.QrCodeScanner, Color(0xFF06B6D4)) {
+                TeleScanToolItem("Scan Code", Icons.Rounded.QrCodeScanner, MaterialTheme.telefyColors.info) {
                     showQrDialog = true
                 }
             )
@@ -350,23 +351,23 @@ private fun TeleScanSectionHeader(title: String, count: Int = 0) {
                 modifier = Modifier
                     .width(3.5.dp)
                     .height(14.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0xFF10B981))
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.telefyColors.success)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
             Text(
                 text = title,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.titleMedium,
                 letterSpacing = 0.3.sp
             )
         }
         if (count > 0) {
             Text(
                 text = "$count tools",
-                color = Color.White.copy(alpha = 0.4f),
-                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -385,9 +386,9 @@ data class TeleScanToolItem(
 private fun TeleScanToolGrid(items: List<TeleScanToolItem>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = Color(0xFF20232A),
-        border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.08f)),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(0.6.dp, MaterialTheme.telefyColors.glassBorder),
         tonalElevation = 2.dp
     ) {
         val rows = items.chunked(4)
@@ -395,7 +396,7 @@ private fun TeleScanToolGrid(items: List<TeleScanToolItem>) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)
         ) {
             rows.forEach { rowItems ->
                 Row(
@@ -408,7 +409,7 @@ private fun TeleScanToolGrid(items: List<TeleScanToolItem>) {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .clickable { item.onClick() }
                                     .padding(vertical = 4.dp, horizontal = 2.dp)
                             ) {
@@ -416,16 +417,16 @@ private fun TeleScanToolGrid(items: List<TeleScanToolItem>) {
                                     Box(
                                         modifier = Modifier
                                             .size(48.dp)
-                                            .clip(RoundedCornerShape(16.dp))
+                                            .clip(MaterialTheme.shapes.medium)
                                             .background(
                                                 androidx.compose.ui.graphics.Brush.radialGradient(
                                                     colors = listOf(
                                                         item.tint.copy(alpha = 0.22f),
-                                                        Color(0xFF292D36)
+                                                        MaterialTheme.colorScheme.surfaceVariant
                                                     )
                                                 )
                                             )
-                                            .border(0.8.dp, item.tint.copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
+                                            .border(0.8.dp, item.tint.copy(alpha = 0.35f), MaterialTheme.shapes.medium),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -440,19 +441,19 @@ private fun TeleScanToolGrid(items: List<TeleScanToolItem>) {
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
                                                 .offset(x = 4.dp, y = (-3).dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(Color(0xFFF59E0B))
+                                                .clip(MaterialTheme.shapes.extraSmall)
+                                                .background(MaterialTheme.telefyColors.warning)
                                                 .padding(horizontal = 3.dp, vertical = 1.dp)
                                         ) {
-                                            Text("PRO", color = Color.Black, fontSize = 7.sp, fontWeight = FontWeight.ExtraBold)
+                                            Text("PRO", color = MaterialTheme.telefyColors.onWarning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
                                         }
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = item.title,
-                                    color = Color(0xFFE2E8F0),
-                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Medium,
                                     textAlign = TextAlign.Center,
                                     lineHeight = 14.sp,
