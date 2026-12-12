@@ -11,8 +11,8 @@ android {
         applicationId = "com.teledrive.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 176
-        versionName = "12.55.1"
+        versionCode = 177
+        versionName = "12.55.2"
         ndk {
             abiFilters.clear()
             abiFilters += listOf("arm64-v8a")
@@ -25,6 +25,18 @@ android {
         }
     }
 
+    signingConfigs {
+        val releaseStorePath = System.getenv("TD_RELEASE_STORE_FILE")
+        if (!releaseStorePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseStorePath)
+                storePassword = System.getenv("TD_RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("TD_RELEASE_KEY_ALIAS") ?: "teledrive"
+                keyPassword = System.getenv("TD_RELEASE_KEY_PASSWORD") ?: storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -33,8 +45,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Signed with the debug key so the release APK installs too; use your own key to publish
-            signingConfig = signingConfigs.getByName("debug")
+            // Production key when TD_RELEASE_STORE_FILE is set; debug key otherwise
+            signingConfig = if (!System.getenv("TD_RELEASE_STORE_FILE").isNullOrBlank()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {
