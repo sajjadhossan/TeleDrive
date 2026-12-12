@@ -1,6 +1,7 @@
 package com.teledrive.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -89,5 +90,6 @@ data class TelefySemanticColors(
 val LocalTelefySemanticColors = staticCompositionLocalOf { TelefySemanticColors.light() }
 
 val MaterialTheme.telefyColors: TelefySemanticColors
+    @Composable
     @ReadOnlyComposable
     get() = LocalTelefySemanticColors.current
