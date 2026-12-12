@@ -112,10 +112,19 @@ object TransferManager {
     private var bundleJob: Job? = null
 
     private var networkCallbackRegistered = false
+    private val backedUpReconcileStarted = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun init(context: Context) {
         val appCtx = context.applicationContext
         _backedUpSet.value = DeviceStorageManager.getBackedUpPaths(appCtx)
+        // Merge the persistent SQLite cloud index back into the backed-up set once per process,
+        // so a wiped/moved-records database does not make every file look pending.
+        if (backedUpReconcileStarted.compareAndSet(false, true)) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val merged = DeviceStorageManager.reconcileBackedUpRecords(appCtx)
+                if (merged != null) _backedUpSet.value = merged
+            }
+        }
         val bundlePrefs = appCtx.getSharedPreferences("teledrive_bundle_history", Context.MODE_PRIVATE)
         _bundledFileKeys.value = bundlePrefs.getStringSet("bundled_keys", emptySet()) ?: emptySet()
         registerNetworkRecoveryCallback(appCtx)

@@ -2,6 +2,7 @@ package com.teledrive.app.storage
 
 import android.content.ContentUris
 import android.content.Context
+import android.os.Environment
 import android.provider.MediaStore
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
@@ -47,6 +48,35 @@ object UniversalBackupAuditor {
         val backedUpSet = DeviceStorageManager.getBackedUpPaths(context)
         val seenPaths = mutableSetOf<String>()
 
+        // Backup scope: only watched folders / enabled auto-backup folders / recursive roots.
+        // Counting every APK, zip or random download as "pending" forever makes the audit
+        // meaningless, so files outside the scope are skipped unless they are backed up.
+        val scopeRoots = mutableListOf<String>()
+        val scopeFolderNames = mutableSetOf<String>()
+        try {
+            fun addRoot(dir: File?) {
+                if (dir != null && dir.exists()) scopeRoots.add(dir.absolutePath)
+            }
+            addRoot(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Camera"))
+            addRoot(File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Screenshots"))
+            addRoot(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))
+            DeviceStorageManager.getAutoBackupFolders(context)
+                .filterValues { it }
+                .keys
+                .forEach { scopeFolderNames.add(it) }
+            for (prefsName in listOf("teledrive_recursive_backup_paths", "teledrive_recursive_delete_paths")) {
+                context.getSharedPreferences(prefsName, Context.MODE_PRIVATE).all
+                    .filterValues { it == true }
+                    .keys
+                    .forEach { addRoot(File(it)) }
+            }
+        } catch (_: Exception) {}
+        fun inBackupScope(path: String?): Boolean {
+            if (path.isNullOrBlank()) return false
+            if (scopeRoots.any { path == it || path.startsWith("$it/") }) return true
+            return scopeFolderNames.any { name -> path.contains("/$name/", ignoreCase = true) }
+        }
+
         val buckets = linkedMapOf<FileType, MutableList<Pair<FileItem, Boolean>>>(
             FileType.IMAGE to mutableListOf(),
             FileType.VIDEO to mutableListOf(),
@@ -69,6 +99,7 @@ object UniversalBackupAuditor {
             for (p in photos) {
                 if (p.path.isNotBlank() && !seenPaths.add(p.path)) continue
                 val backed = isItemBackedUp(p.path, p.uriString)
+                if (!backed && !inBackupScope(p.path.ifBlank { p.uriString })) continue
                 val item = FileItem(
                     id = p.id,
                     name = p.name,
@@ -88,6 +119,7 @@ object UniversalBackupAuditor {
             for (v in videos) {
                 if (v.path.isNotBlank() && !seenPaths.add(v.path)) continue
                 val backed = isItemBackedUp(v.path, v.uriString)
+                if (!backed && !inBackupScope(v.path.ifBlank { v.uriString })) continue
                 val item = FileItem(
                     id = v.id,
                     name = v.name,
@@ -110,6 +142,7 @@ object UniversalBackupAuditor {
                 .forEach { doc ->
                     if (seenPaths.add(doc.absolutePath)) {
                         val backed = isItemBackedUp(doc.absolutePath)
+                        if (!backed && !inBackupScope(doc.absolutePath)) return@forEach
                         val item = FileItem(
                             id = doc.absolutePath,
                             name = doc.name,
@@ -161,6 +194,7 @@ object UniversalBackupAuditor {
                     // Skip images/videos if they were already missed or thumbnails; allow docs, audio, archives, apks, others
                     val uriStr = ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id).toString()
                     val backed = isItemBackedUp(path, uriStr)
+                    if (!backed && !inBackupScope(path)) continue
 
                     val item = FileItem(
                         id = path,

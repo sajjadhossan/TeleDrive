@@ -16,6 +16,15 @@ import com.teledrive.app.model.FileType
 class CloudIndexDatabase private constructor(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
 
+    /** One row of the persistent cloud index. Survives app updates, unlike SharedPreferences. */
+    data class IndexedEntry(
+        val path: String,
+        val name: String,
+        val sizeBytes: Long,
+        val type: FileType,
+        val isBackedUp: Boolean
+    )
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -98,6 +107,31 @@ class CloudIndexDatabase private constructor(context: Context) :
                             isDirectory = false,
                             type = type,
                             isCloud = c.getInt(5) == 1
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {}
+        return out
+    }
+
+    fun getAllEntries(onlyBackedUp: Boolean = false): List<IndexedEntry> {
+        val out = mutableListOf<IndexedEntry>()
+        try {
+            val where = if (onlyBackedUp) " WHERE is_backed_up = 1" else ""
+            readableDatabase.rawQuery(
+                "SELECT path, name, size_bytes, file_type, is_backed_up FROM cloud_index$where",
+                null
+            ).use { c ->
+                while (c.moveToNext()) {
+                    val type = try { FileType.valueOf(c.getString(3)) } catch (_: Exception) { FileType.OTHER }
+                    out.add(
+                        IndexedEntry(
+                            path = c.getString(0) ?: "",
+                            name = c.getString(1) ?: "",
+                            sizeBytes = c.getLong(2),
+                            type = type,
+                            isBackedUp = c.getInt(4) == 1
                         )
                     )
                 }

@@ -2101,18 +2101,14 @@ fun CloudDriveScreen(
                                         Box(modifier = Modifier.fillMaxSize()) {
                                             when (cloudGalleryTab) {
                                                 0 -> {
-                                                    val thumbPath = remember(mediaItem.path, mediaItem.name) {
-                                                        val f = java.io.File(mediaItem.path)
-                                                        if (f.exists()) mediaItem.path
-                                                        else com.teledrive.app.storage.DeviceProfileManager.getOfflineThumbFile(context, mediaItem.path, mediaItem.name)?.absolutePath
-                                                            ?: mediaItem.path
+                                                    val offlineThumb = remember(mediaItem.path, mediaItem.name) {
+                                                        com.teledrive.app.storage.DeviceProfileManager.getOfflineThumbFile(context, mediaItem.path, mediaItem.name)?.absolutePath
                                                     }
-                                                    AsyncImage(
-                                                        model = ImageRequest.Builder(context)
-                                                            .data(thumbPath)
-                                                            .size(if (cols == 1) 720 else 320)
-                                                            .crossfade(true)
-                                                            .build(),
+                                                    com.teledrive.app.ui.components.SmartMediaThumb(
+                                                        uriString = "",
+                                                        filePath = mediaItem.path,
+                                                        fallbackThumbPath = offlineThumb,
+                                                        requestedSizePx = if (cols == 1) 720 else 320,
                                                         contentDescription = mediaItem.name,
                                                         contentScale = ContentScale.Crop,
                                                         modifier = Modifier.fillMaxSize()

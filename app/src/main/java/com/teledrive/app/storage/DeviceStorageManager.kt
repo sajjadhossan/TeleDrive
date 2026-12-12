@@ -277,6 +277,60 @@ object DeviceStorageManager {
         editor.apply()
     }
 
+    /**
+     * The "backed up" database in SharedPreferences is the only source the gallery and the
+     * backup audit trust, but it can be wiped by version migrations or lose entries when a
+     * file is moved/renamed. The SQLite cloud index survives those events, so merge it back:
+     *  - every indexed path is restored as-is
+     *  - for every indexed name, the matching local media item (same name, same size preferred)
+     *    gets its current path and content URI added, so moved files match again
+     * Returns the merged set, or null when there was nothing to reconcile.
+     */
+    fun reconcileBackedUpRecords(context: Context): Set<String>? {
+        return try {
+            val indexed = CloudIndexDatabase.getInstance(context).getAllEntries(onlyBackedUp = true)
+            if (indexed.isEmpty()) return null
+            val current = getBackedUpPaths(context).toMutableSet()
+            val before = current.size
+
+            val localByName = HashMap<String, MutableList<Triple<Long, String, String>>>()
+            fun indexLocal(name: String, size: Long, path: String, uri: String) {
+                if (name.isBlank()) return
+                localByName.getOrPut(name.lowercase(Locale.ROOT)) { mutableListOf() }
+                    .add(Triple(size, path, uri))
+            }
+            fun scanMedia(uri: Uri, idCol: String, nameCol: String, dataCol: String, sizeCol: String) {
+                context.contentResolver.query(uri, arrayOf(idCol, nameCol, dataCol, sizeCol), null, null, null)?.use { c ->
+                    while (c.moveToNext()) {
+                        val name = c.getString(1) ?: continue
+                        indexLocal(name, c.getLong(3), c.getString(2) ?: "", ContentUris.withAppendedId(uri, c.getLong(0)).toString())
+                    }
+                }
+            }
+            try {
+                scanMedia(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.DATA, MediaStore.Images.Media.SIZE)
+                scanMedia(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DATA, MediaStore.Video.Media.SIZE)
+                scanMedia(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.SIZE)
+            } catch (_: Exception) {}
+
+            for (entry in indexed) {
+                if (entry.path.isNotBlank()) current.add(entry.path)
+                val candidates = localByName[entry.name.lowercase(Locale.ROOT)] ?: continue
+                val best = candidates.firstOrNull { entry.sizeBytes > 0L && it.first == entry.sizeBytes } ?: candidates.first()
+                if (best.second.isNotBlank()) current.add(best.second)
+                if (best.third.isNotBlank()) current.add(best.third)
+            }
+
+            if (current.size != before) {
+                context.getSharedPreferences("teledrive_backed_up_files", Context.MODE_PRIVATE)
+                    .edit().putStringSet("backed_up_set", current).putInt("backed_up_db_ver", 3).apply()
+            }
+            current
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun computeQuickFileFingerprint(filePath: String): String? {
         return try {
             val f = File(filePath)
