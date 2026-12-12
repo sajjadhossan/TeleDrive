@@ -741,8 +741,23 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
     }
 
     fun syncBackedUpFilesFromTelegram(context: Context, onComplete: ((Int) -> Unit)? = null) {
-        val vaultId = prefs.getLong("teledrive_master_vault_id", 0L)
-        if (vaultId == 0L || client == null) {
+        if (client == null) {
+            onComplete?.invoke(0)
+            return
+        }
+        // Uploads may live in the master vault, in per-category vaults (separate vaults mode)
+        // or in Saved Messages (upload fallback) - scan all of them.
+        val chatIds = LinkedHashSet<Long>()
+        prefs.getLong("teledrive_master_vault_id", 0L).takeIf { it != 0L }?.let { chatIds.add(it) }
+        prefs.all.forEach { (key, value) ->
+            if (key.startsWith("teledrive_vault_cat_") && value is Long && value != 0L) chatIds.add(value)
+        }
+        getBalancedChannelPoolCsv().split(',', ';', ' ', '\n')
+            .mapNotNull { it.trim().toLongOrNull() }
+            .filter { it != 0L }
+            .forEach { chatIds.add(it) }
+        (_savedMessagesChatId.value ?: 0L).takeIf { it != 0L }?.let { chatIds.add(it) }
+        if (chatIds.isEmpty()) {
             onComplete?.invoke(0)
             return
         }
@@ -755,8 +770,15 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
             allUploadedNames.add(name)
             allUploadedMeta.putIfAbsent(name, sizeBytes to type)
         }
-        fun fetchBatch(fromMsgId: Long) {
-            client?.send(TdApi.GetChatHistory(vaultId, fromMsgId, 0, 100, false)) { res ->
+        val pendingChats = ArrayDeque(chatIds)
+        fun fetchNextChat() {
+            val chatId = pendingChats.removeFirstOrNull()
+            if (chatId == null) {
+                finishSync(context, allUploadedNames, allUploadedMeta, onComplete)
+                return
+            }
+            fun fetchBatch(fromMsgId: Long) {
+                client?.send(TdApi.GetChatHistory(chatId, fromMsgId, 0, 100, false)) { res ->
                 if (res is TdApi.Messages && res.messages.isNotEmpty()) {
                     for (msg in res.messages) {
                         when (val content = msg.content) {
@@ -797,15 +819,15 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                         val lastId = res.messages.last().id
                         fetchBatch(lastId)
                     } else {
-                        finishSync(context, allUploadedNames, allUploadedMeta, onComplete)
+                        fetchNextChat()
                     }
                 } else {
-                    finishSync(context, allUploadedNames, allUploadedMeta, onComplete)
+                    fetchNextChat()
                 }
             }
+            }
         }
-
-        fetchBatch(0L)
+        fetchNextChat()
     }
 
     private fun finishSync(
@@ -816,8 +838,12 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
     ) {
         val allLocal = DeviceStorageManager.getTimelinePhotos(context).values.flatten()
         val allVideos = DeviceStorageManager.getVideos(context)
-        val docRoot = com.teledrive.app.storage.CamScannerEngine.getScannerRootDir(context)
-        val allDocs = docRoot.walkTopDown().filter { it.isFile && (it.extension.equals("pdf", ignoreCase = true) || it.extension.equals("jpg", ignoreCase = true)) }.toList()
+        val allDocs = try {
+            val docRoot = com.teledrive.app.storage.CamScannerEngine.getScannerRootDir(context)
+            docRoot.walkTopDown().filter { it.isFile && (it.extension.equals("pdf", ignoreCase = true) || it.extension.equals("jpg", ignoreCase = true)) }.toList()
+        } catch (_: Exception) {
+            emptyList<File>()
+        }
 
         val matchedUrisAndPaths = mutableSetOf<String>()
 

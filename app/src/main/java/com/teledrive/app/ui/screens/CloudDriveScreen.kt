@@ -223,9 +223,10 @@ fun CloudDriveScreen(
         runAllFilesAudit()
         if (authState is TelegramAuthState.Authenticated) {
             telegramManager.provisionCloudVault {
-                telegramManager.syncBackedUpFilesFromTelegram(context) {
+                telegramManager.syncBackedUpFilesFromTelegram(context) { indexed ->
                     refreshCloudData()
                     runAllFilesAudit()
+                    Toast.makeText(context, "☁️ Cloud index: $indexed files", Toast.LENGTH_LONG).show()
                 }
             }
         }
