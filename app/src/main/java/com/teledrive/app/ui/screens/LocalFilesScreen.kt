@@ -15,11 +15,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import com.teledrive.app.ui.theme.ThemeManager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -40,7 +38,6 @@ import coil.request.ImageRequest
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
 import com.teledrive.app.storage.DeviceStorageManager
@@ -53,8 +50,8 @@ import com.teledrive.app.ui.components.StoragePermissionCard
 import com.teledrive.app.ui.components.UniversalBackupAuditDialog
 import com.teledrive.app.ui.components.bounceClick
 import kotlinx.coroutines.launch
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import java.io.File
 
 @Composable
@@ -226,11 +223,11 @@ fun LocalFilesScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                         Text(
                             text = "${selectedFilesMap.size} selected",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -244,7 +241,7 @@ fun LocalFilesScreen(
                             }
                         }
                     ) {
-                        Text("Select All", color = BrandAccent, fontWeight = FontWeight.Bold)
+                        Text("Select All", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
@@ -259,25 +256,25 @@ fun LocalFilesScreen(
                     Column {
                         Text(
                             text = "Phone Storage",
-                            fontSize = 22.sp,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (driveTab == 0) "Internal Storage • Browse & Backup" else "Telegram Cloud Storage (Unlimited ∞)",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                     ) {
                         // Universal All-Files Backup Status Pill
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (deviceAudit?.isAllBackedUp == true) SuccessGreen.copy(alpha = 0.16f) else Color(0xFFF59E0B).copy(alpha = 0.16f),
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (deviceAudit?.isAllBackedUp == true) MaterialTheme.telefyColors.success.copy(alpha = 0.16f) else MaterialTheme.telefyColors.warning.copy(alpha = 0.16f),
                             modifier = Modifier.clickable {
                                 if (deviceAudit != null) {
                                     showAuditDialog = true
@@ -296,19 +293,19 @@ fun LocalFilesScreen(
                                 Icon(
                                     imageVector = if (deviceAudit?.isAllBackedUp == true) Icons.Rounded.Verified else Icons.AutoMirrored.Rounded.FactCheck,
                                     contentDescription = "Backup Audit",
-                                    tint = if (deviceAudit?.isAllBackedUp == true) SuccessGreen else Color(0xFFF59E0B),
+                                    tint = if (deviceAudit?.isAllBackedUp == true) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
                                 Text(
                                     text = when {
                                         deviceAudit == null -> "Audit"
                                         deviceAudit!!.isAllBackedUp -> "All Synced"
                                         else -> "${deviceAudit!!.pendingFiles} Pending"
                                     },
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (deviceAudit?.isAllBackedUp == true) SuccessGreen else Color(0xFFF59E0B)
+                                    color = if (deviceAudit?.isAllBackedUp == true) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning
                                 )
                             }
                         }
@@ -336,7 +333,7 @@ fun LocalFilesScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 8.dp)
                 .height(44.dp),
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
@@ -346,14 +343,14 @@ fun LocalFilesScreen(
                         .fillMaxHeight()
                         .bounceClick()
                         .clickable { driveTab = 0 },
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = if (driveTab == 0) MaterialTheme.colorScheme.surface else Color.Transparent,
                     shadowElevation = if (driveTab == 0) 2.dp else 0.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "📱 On Device",
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (driveTab == 0) FontWeight.Bold else FontWeight.Medium,
                             color = if (driveTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -366,16 +363,16 @@ fun LocalFilesScreen(
                         .fillMaxHeight()
                         .bounceClick()
                         .clickable { driveTab = 1 },
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = if (driveTab == 1) MaterialTheme.colorScheme.surface else Color.Transparent,
                     shadowElevation = if (driveTab == 1) 2.dp else 0.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "☁️ Telegram Cloud",
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (driveTab == 1) FontWeight.Bold else FontWeight.Medium,
-                            color = if (driveTab == 1) BrandAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (driveTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -431,7 +428,7 @@ fun LocalFilesScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                     val relSegments = currentPath.removePrefix(activeRootPath).trim('/').split('/').filter { it.isNotBlank() }
                     androidx.compose.foundation.lazy.LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -440,15 +437,15 @@ fun LocalFilesScreen(
                     ) {
                         item {
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = BrandAccent.copy(alpha = 0.14f),
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                 modifier = Modifier.clickable { currentPath = activeRootPath }
                             ) {
                                 Text(
                                     text = "Root",
-                                    fontSize = 11.5.sp,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = BrandAccent,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -457,15 +454,15 @@ fun LocalFilesScreen(
                             val seg = relSegments[idx]
                             val segPath = "$activeRootPath/${relSegments.take(idx + 1).joinToString("/")}"
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("›", color = Color.Gray, fontSize = 13.sp, modifier = Modifier.padding(end = 4.dp))
+                                Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 4.dp))
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = MaterialTheme.shapes.extraSmall,
                                     color = if (idx == relSegments.lastIndex) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable { currentPath = segPath }
                                 ) {
                                     Text(
                                         text = seg,
-                                        fontSize = 11.5.sp,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (idx == relSegments.lastIndex) FontWeight.Bold else FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
@@ -499,19 +496,19 @@ fun LocalFilesScreen(
                     item {
                         val uploadingTasks = taskQueue.filter { it.state == com.teledrive.app.storage.TransferState.UPLOADING }
                         Card(
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF0EA5E9).copy(alpha = 0.12f)),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.telefyColors.cloud.copy(alpha = 0.12f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.md),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
                                     text = "🚀 লাইভ আপলোড চলছে (${activeUploads.size}টি ফাইল)",
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = Color(0xFF0EA5E9)
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.telefyColors.cloud
                                 )
                                 if (uploadingTasks.isNotEmpty()) {
                                     uploadingTasks.take(4).forEach { task ->
@@ -523,23 +520,23 @@ fun LocalFilesScreen(
                                         ) {
                                             Text(
                                                 text = task.fileItem.name,
-                                                fontSize = 11.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                                             Text(
                                                 text = "$pct% ${task.formattedSpeed}",
-                                                fontSize = 11.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = BrandAccent
+                                                color = MaterialTheme.colorScheme.primary
                                             )
                                         }
                                         LinearProgressIndicator(
                                             progress = { task.progress.coerceIn(0f, 1f) },
-                                            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                                            color = Color(0xFF0EA5E9)
+                                            modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall),
+                                            color = MaterialTheme.telefyColors.cloud
                                         )
                                     }
                                 } else {
@@ -551,12 +548,12 @@ fun LocalFilesScreen(
                                         ) {
                                             Text(
                                                 text = p.substringAfterLast('/'),
-                                                fontSize = 11.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            Text("$pct%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandAccent)
+                                            Text("$pct%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                 }
@@ -570,14 +567,14 @@ fun LocalFilesScreen(
                     item {
                         val isAllDone = currentFolderStats.backedUpFiles == currentFolderStats.totalFiles
                         Card(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isAllDone) SuccessGreen.copy(alpha = 0.12f) else BrandAccent.copy(alpha = 0.10f)
+                                containerColor = if (isAllDone) MaterialTheme.telefyColors.success.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.md),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(
@@ -589,12 +586,12 @@ fun LocalFilesScreen(
                                         Text(
                                             text = if (isAllDone) "✅ এই ফোল্ডারের সব ফাইল ব্যাকআপ হয়েছে!" else "📊 ফোল্ডার ব্যাকআপ স্ট্যাটাস",
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            color = if (isAllDone) SuccessGreen else MaterialTheme.colorScheme.onSurface
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = "${currentFolderStats.backedUpFiles}/${currentFolderStats.totalFiles} ফাইল ব্যাকআপ (${currentFolderStats.percent}%) • বাকি ${currentFolderStats.remainingFiles}টি",
-                                            fontSize = 11.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -615,14 +612,14 @@ fun LocalFilesScreen(
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                             modifier = Modifier.height(32.dp)
                                         ) {
-                                            Text("Backup (${currentFolderStats.remainingFiles})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("Backup (${currentFolderStats.remainingFiles})", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
                                 LinearProgressIndicator(
                                     progress = { (currentFolderStats.percent / 100f).coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                                    color = if (isAllDone) SuccessGreen else BrandAccent
+                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(MaterialTheme.shapes.extraSmall),
+                                    color = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.primary
                                 )
                                 if (currentPath != activeRootPath) {
                                     var folderPolicy by remember(currentPath) {
@@ -636,12 +633,12 @@ fun LocalFilesScreen(
                                         com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.entries.forEach { pol ->
                                             val isSel = folderPolicy == pol
                                             Surface(
-                                                shape = RoundedCornerShape(8.dp),
+                                                shape = MaterialTheme.shapes.extraSmall,
                                                 color = if (isSel) {
                                                     when (pol) {
-                                                        com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE -> Color(0xFF10B981)
-                                                        com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.PHONE_ONLY -> Color(0xFFEF4444)
-                                                        else -> BrandAccent
+                                                        com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE -> MaterialTheme.telefyColors.success
+                                                        com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.PHONE_ONLY -> MaterialTheme.telefyColors.danger
+                                                        else -> MaterialTheme.colorScheme.primary
                                                     }
                                                 } else MaterialTheme.colorScheme.surfaceVariant,
                                                 modifier = Modifier.weight(1f).clickable {
@@ -656,9 +653,15 @@ fun LocalFilesScreen(
                                                         com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE -> "⚡ Free Phone"
                                                         com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.PHONE_ONLY -> "📱 No Backup"
                                                     },
-                                                    fontSize = 10.sp,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = if (isSel) {
+                                                        when (pol) {
+                                                            com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE -> MaterialTheme.telefyColors.onSuccess
+                                                            com.teledrive.app.storage.DeviceProfileManager.FolderBackupPolicy.PHONE_ONLY -> MaterialTheme.telefyColors.onDanger
+                                                            else -> MaterialTheme.colorScheme.onPrimary
+                                                        }
+                                                    } else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1,
                                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
                                                 )
@@ -684,13 +687,13 @@ fun LocalFilesScreen(
                                             },
                                             modifier = Modifier.fillMaxWidth().height(34.dp),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                                            shape = RoundedCornerShape(10.dp)
+                                            shape = MaterialTheme.shapes.small
                                         ) {
                                             Text(
                                                 text = "🗑️ Free ${currentFolderStats.backedUpFiles} Backed-Up Files From Phone Now",
-                                                fontSize = 11.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF10B981)
+                                                color = MaterialTheme.telefyColors.success
                                             )
                                         }
                                     }
@@ -704,7 +707,7 @@ fun LocalFilesScreen(
                 if (driveTab == 0) {
                     item {
                         androidx.compose.foundation.lazy.LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -712,8 +715,8 @@ fun LocalFilesScreen(
                                 val vol = storageVolumes[vIdx]
                                 val isSel = activeRootPath == vol.path
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSel) BrandAccent else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable {
                                         activeRootPath = vol.path
                                         currentPath = vol.path
@@ -721,17 +724,17 @@ fun LocalFilesScreen(
                                 ) {
                                     Text(
                                         text = (if (vol.isRemovable) "💾 " else "📱 ") + vol.label,
-                                        fontSize = 11.5.sp,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
                             }
                             item {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (showHiddenFolders) Color(0xFF10B981).copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (showHiddenFolders) MaterialTheme.telefyColors.success.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable {
                                         val next = !showHiddenFolders
                                         showHiddenFolders = next
@@ -740,9 +743,9 @@ fun LocalFilesScreen(
                                 ) {
                                     Text(
                                         text = if (showHiddenFolders) "👁️ Hidden: ON" else "👁️ Hidden: OFF",
-                                        fontSize = 11.5.sp,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (showHiddenFolders) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (showHiddenFolders) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
@@ -754,24 +757,24 @@ fun LocalFilesScreen(
                     if ((currentPath.endsWith("/Android/data") || currentPath.endsWith("/Android/obb")) && filesList.isEmpty()) {
                         item {
                             Card(
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.md),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Restricted System Folder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("Tap Grant Access to browse via Android SAF", color = Color(0xFF9CA3AF), fontSize = 11.sp)
+                                        Text("Restricted System Folder", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                                        Text("Tap Grant Access to browse via Android SAF", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                     }
                                     Button(
                                         onClick = { safTreeLauncher.launch(null) },
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
-                                        Text("Grant SAF", fontSize = 12.sp)
+                                        Text("Grant SAF", style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -785,7 +788,7 @@ fun LocalFilesScreen(
                         Text(
                             text = "Folders (${folders.size})",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                         )
@@ -838,7 +841,7 @@ fun LocalFilesScreen(
                             Text(
                                 text = "Files (${displayedFiles.size})",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             if (driveTab == 0 && files.isNotEmpty()) {
@@ -846,22 +849,22 @@ fun LocalFilesScreen(
                                     listOf("All", "Pending", "Backed Up").forEachIndexed { idx, label ->
                                         val selected = backupFilterMode == idx
                                         Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (selected) BrandAccent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                            shape = MaterialTheme.shapes.small,
+                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                                             modifier = Modifier.clickable { backupFilterMode = idx }
                                         ) {
                                             Text(
                                                 text = label,
-                                                fontSize = 10.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                             )
                                         }
                                     }
                                     Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = Color(0xFF10B981).copy(alpha = 0.2f),
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.telefyColors.success.copy(alpha = 0.2f),
                                         modifier = Modifier.clickable { fileSortMode = (fileSortMode + 1) % 3 }
                                     ) {
                                         val sortLabel = when (fileSortMode) {
@@ -871,9 +874,9 @@ fun LocalFilesScreen(
                                         }
                                         Text(
                                             text = sortLabel,
-                                            fontSize = 10.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF10B981),
+                                            color = MaterialTheme.telefyColors.success,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
@@ -894,7 +897,7 @@ fun LocalFilesScreen(
                             Text(
                                 text = "No files found in this folder",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 13.sp
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
@@ -969,9 +972,9 @@ fun LocalFilesScreen(
                         bottom = contentPadding.calculateBottomPadding() + 84.dp
                     )
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (ThemeManager.isDarkMode) Color(0xFF161822) else Color(0xFF1E2028)
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
             ) {
@@ -983,19 +986,19 @@ fun LocalFilesScreen(
                     Column {
                         Text(
                             text = "${selectedFilesMap.size} file(s) selected",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
                             text = "Batch backup to Telegram Cloud",
-                            color = Color.White.copy(alpha = 0.65f),
-                            fontSize = 11.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Delete Local
@@ -1014,12 +1017,12 @@ fun LocalFilesScreen(
                             },
                             modifier = Modifier
                                 .size(38.dp)
-                                .background(Color(0xFFEF4444).copy(alpha = 0.2f), CircleShape)
+                                .background(MaterialTheme.telefyColors.danger.copy(alpha = 0.2f), CircleShape)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,
                                 contentDescription = "Delete Local",
-                                tint = Color(0xFFEF4444),
+                                tint = MaterialTheme.telefyColors.danger,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1029,12 +1032,12 @@ fun LocalFilesScreen(
                             onClick = { showBatchRenameDialog = true },
                             modifier = Modifier
                                 .size(38.dp)
-                                .background(Color(0xFF38BDF8).copy(alpha = 0.2f), CircleShape)
+                                .background(MaterialTheme.telefyColors.cloud.copy(alpha = 0.2f), CircleShape)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DriveFileRenameOutline,
                                 contentDescription = "Batch Rename",
-                                tint = Color(0xFF38BDF8),
+                                tint = MaterialTheme.telefyColors.cloud,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1050,8 +1053,8 @@ fun LocalFilesScreen(
                                 Toast.makeText(context, "☁️ Backing up ${items.size} file(s) to Telegram Cloud!", Toast.LENGTH_LONG).show()
                                 selectedFilesMap.clear()
                             },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(
@@ -1063,7 +1066,7 @@ fun LocalFilesScreen(
                             Text(
                                 text = "Backup (${selectedFilesMap.size})",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
@@ -1074,26 +1077,26 @@ fun LocalFilesScreen(
         if (showBatchRenameDialog) {
             AlertDialog(
                 onDismissRequest = { showBatchRenameDialog = false },
-                containerColor = Color(0xFF141824),
-                title = { Text("Batch Rename (${selectedFilesMap.size} files)", color = Color.White, fontWeight = FontWeight.Bold) },
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                title = { Text("Batch Rename (${selectedFilesMap.size} files)", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                 text = {
                     Column {
                         Text(
                             text = "Files will be renamed as <prefix>_01.ext, <prefix>_02.ext...",
-                            color = Color.LightGray,
-                            fontSize = 12.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
                             value = batchRenamePrefix,
                             onValueChange = { batchRenamePrefix = it },
-                            label = { Text("Serial Prefix", fontSize = 12.sp) },
+                            label = { Text("Serial Prefix", style = MaterialTheme.typography.labelMedium) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedBorderColor = Color(0xFF38BDF8),
-                                unfocusedBorderColor = Color(0xFF374151)
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = MaterialTheme.telefyColors.cloud,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline
                             )
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -1102,24 +1105,24 @@ fun LocalFilesScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)
                                 .padding(8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("Preview:", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Preview:", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             previewItems.forEachIndexed { idx, item ->
                                 val ext = File(item.path).extension.let { if (it.isNotBlank()) ".$it" else "" }
                                 val num = String.format(java.util.Locale.US, "%02d", idx + 1)
                                 Text(
                                     text = "${item.name} → ${previewPrefix}_$num$ext",
-                                    color = Color(0xFFE2E8F0),
-                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (selectedFilesMap.size > 4) {
-                                Text("+${selectedFilesMap.size - 4} more...", color = Color.Gray, fontSize = 10.sp)
+                                Text("+${selectedFilesMap.size - 4} more...", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -1147,14 +1150,14 @@ fun LocalFilesScreen(
                             filesList = DeviceStorageManager.listDirectory(currentPath, includeHidden = showHiddenFolders)
                             Toast.makeText(context, "✏️ Renamed $renamedCount file(s)!", Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.cloud)
                     ) {
-                        Text("Rename All", color = Color(0xFF021627), fontWeight = FontWeight.Bold)
+                        Text("Rename All", color = MaterialTheme.telefyColors.onCloud, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showBatchRenameDialog = false }) {
-                        Text("Cancel", color = Color.Gray)
+                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )
@@ -1172,7 +1175,7 @@ private fun DriveFolderCard(
     onLongClick: (() -> Unit)? = null
 ) {
     val isAllDone = stats != null && stats.totalFiles > 0 && stats.backedUpFiles == stats.totalFiles
-    val accentColor = if (isAllDone) SuccessGreen else Color(0xFF3B82F6)
+    val accentColor = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.primary
 
     Card(
         modifier = modifier
@@ -1182,13 +1185,13 @@ private fun DriveFolderCard(
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
@@ -1198,7 +1201,7 @@ private fun DriveFolderCard(
                 Box(
                     modifier = Modifier
                         .size(30.dp)
-                        .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
+                        .background(accentColor.copy(alpha = 0.15f), MaterialTheme.shapes.extraSmall),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -1208,12 +1211,12 @@ private fun DriveFolderCard(
                         modifier = Modifier.size(18.dp)
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = folder.name,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1224,8 +1227,8 @@ private fun DriveFolderCard(
                             stats.totalFiles == 0 -> "ফাঁকা ফোল্ডার"
                             else -> "${stats.backedUpFiles}/${stats.totalFiles} • ${stats.percent}%"
                         },
-                        fontSize = 10.sp,
-                        color = if (isAllDone) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                 }
@@ -1233,8 +1236,8 @@ private fun DriveFolderCard(
             if (stats != null && stats.totalFiles > 0) {
                 LinearProgressIndicator(
                     progress = { (stats.percent / 100f).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
-                    color = if (isAllDone) SuccessGreen else BrandAccent
+                    modifier = Modifier.fillMaxWidth().height(3.dp).clip(MaterialTheme.shapes.extraSmall),
+                    color = if (isAllDone) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -1260,16 +1263,16 @@ private fun DriveFileGridItem(
     Card(
         modifier = modifier
             .then(
-                if (isSelected) Modifier.border(2.dp, Color(0xFF4285F4), RoundedCornerShape(14.dp)) else Modifier
+                if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier
             )
             .bounceClick()
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) BrandAccent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
         )
     ) {
         Column {
@@ -1311,10 +1314,10 @@ private fun DriveFileGridItem(
                     }
                     else -> {
                         val (vec, tintCol) = when (file.type) {
-                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to Color(0xFFEF4444)
-                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to Color(0xFFF59E0B)
-                            FileType.APK -> Icons.Rounded.Android to Color(0xFF10B981)
-                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to BrandAccent
+                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to MaterialTheme.telefyColors.danger
+                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to MaterialTheme.telefyColors.warning
+                            FileType.APK -> Icons.Rounded.Android to MaterialTheme.telefyColors.success
+                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to MaterialTheme.colorScheme.primary
                         }
                         Icon(vec, contentDescription = null, tint = tintCol, modifier = Modifier.size(34.dp))
                     }
@@ -1327,12 +1330,12 @@ private fun DriveFileGridItem(
                             .align(Alignment.TopStart)
                             .padding(6.dp)
                             .size(22.dp)
-                            .background(if (isSelected) Color(0xFF4285F4) else Color.Black.copy(alpha = 0.45f), CircleShape)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.45f), CircleShape)
                             .border(1.5.dp, Color.White, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         if (isSelected) {
-                            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(13.dp))
                         }
                     }
                 }
@@ -1345,15 +1348,15 @@ private fun DriveFileGridItem(
                 ) {
                     if (isUploading) {
                         val pct = ((activeUploads[file.path] ?: 0f) * 100).toInt()
-                        Surface(shape = RoundedCornerShape(8.dp), color = Color.Black.copy(alpha = 0.7f)) {
-                            Text("$pct%", fontSize = 9.sp, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
+                        Surface(shape = MaterialTheme.shapes.extraSmall, color = Color.Black.copy(alpha = 0.7f)) {
+                            Text("$pct%", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
                         }
                     } else if (isBackedUp) {
                         Box(
-                            modifier = Modifier.size(20.dp).background(SuccessGreen, CircleShape),
+                            modifier = Modifier.size(20.dp).background(MaterialTheme.telefyColors.success, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.telefyColors.onSuccess, modifier = Modifier.size(12.dp))
                         }
                     } else {
                         Surface(
@@ -1378,7 +1381,7 @@ private fun DriveFileGridItem(
             Text(
                 text = file.name,
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1391,7 +1394,7 @@ private fun DriveFileGridItem(
                 val meta = listOfNotNull(file.formattedSize.takeIf { it.isNotBlank() }, extText, dateText.takeIf { it.isNotBlank() }).joinToString(" • ")
                 Text(
                     text = meta,
-                    fontSize = 10.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

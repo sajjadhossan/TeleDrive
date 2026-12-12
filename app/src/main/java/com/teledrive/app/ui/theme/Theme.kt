@@ -3,10 +3,10 @@ package com.teledrive.app.ui.theme
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -23,10 +23,17 @@ fun TelefyTheme(
     }
     val customAccent = ThemeManager.customAccentColor
     val colorScheme = if (customAccent != null) baseScheme.copy(primary = customAccent) else baseScheme
+    val semanticColors = ThemeManager.getSemanticColors(colorScheme)
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography(),
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalTelefySemanticColors provides semanticColors,
+        LocalTelefySpacing provides TelefySpacing()
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = TelefyTypography,
+            shapes = TelefyShapes,
+            content = content
+        )
+    }
 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,12 +40,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.valentinilk.shimmer.shimmer
 import com.teledrive.app.storage.TransferManager
-import com.teledrive.app.ui.theme.SuccessGreen
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SurfaceDark
-import com.teledrive.app.ui.theme.TextSecondary
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 
 /**
  * Spring-animated bounce feedback on click for premium UX tactile response
@@ -96,22 +93,22 @@ fun ShimmerLoadingItem(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .background(Color(0xFF24366A), RoundedCornerShape(12.dp))
+                .background(MaterialTheme.telefyColors.skeleton, MaterialTheme.shapes.small)
         )
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.6f)
                     .height(14.dp)
-                    .background(Color(0xFF24366A), RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.telefyColors.skeleton, MaterialTheme.shapes.extraSmall)
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.sm))
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.3f)
                     .height(10.dp)
-                    .background(Color(0xFF24366A), RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.telefyColors.skeleton, MaterialTheme.shapes.extraSmall)
             )
         }
     }
@@ -129,35 +126,39 @@ fun StorageOverviewCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = MaterialTheme.spacing.sm)
             .bounceClick(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
         border = androidx.compose.foundation.BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        shape = RoundedCornerShape(16.dp)
+        shape = MaterialTheme.shapes.medium
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(MaterialTheme.spacing.lg)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text("$usedText / $totalText", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
+                    Text(
+                        "$usedText / $totalText",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 if (trailingContent != null) {
                     trailingContent()
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = BrandAccent,
+                    .clip(MaterialTheme.shapes.extraSmall),
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
             )
         }
@@ -201,9 +202,9 @@ fun FileListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(
-                if (isSelected) BrandAccent.copy(alpha = 0.12f) else Color.Transparent
+                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
             )
             .bounceClick()
             .combinedClickable(
@@ -219,12 +220,12 @@ fun FileListItem(
                 modifier = Modifier
                     .size(24.dp)
                     .background(
-                        if (isSelected) Color(0xFF4285F4) else Color.Transparent,
+                        if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                         androidx.compose.foundation.shape.CircleShape
                     )
                     .border(
                         1.5.dp,
-                        if (isSelected) Color(0xFF4285F4) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                         androidx.compose.foundation.shape.CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -244,7 +245,7 @@ fun FileListItem(
         Box(
             modifier = Modifier
                 .size(46.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
             contentAlignment = Alignment.Center
         ) {
@@ -279,11 +280,11 @@ fun FileListItem(
                 }
                 else -> {
                     val (vec, tintCol) = when (file.type) {
-                        FileType.FOLDER -> Icons.Rounded.Folder to Color(0xFF3B82F6)
-                        FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to Color(0xFFEF4444)
-                        FileType.ARCHIVE -> Icons.Rounded.FolderZip to Color(0xFFF59E0B)
-                        FileType.APK -> Icons.Rounded.Android to Color(0xFF10B981)
-                        else -> Icons.AutoMirrored.Rounded.InsertDriveFile to BrandAccent
+                        FileType.FOLDER -> Icons.Rounded.Folder to MaterialTheme.telefyColors.info
+                        FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to MaterialTheme.telefyColors.danger
+                        FileType.ARCHIVE -> Icons.Rounded.FolderZip to MaterialTheme.telefyColors.warning
+                        FileType.APK -> Icons.Rounded.Android to MaterialTheme.telefyColors.success
+                        else -> Icons.AutoMirrored.Rounded.InsertDriveFile to MaterialTheme.colorScheme.primary
                     }
                     Icon(vec, contentDescription = null, tint = tintCol, modifier = Modifier.size(24.dp))
                 }
@@ -293,13 +294,12 @@ fun FileListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = file.name,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val metaParts = listOfNotNull(
                     file.formattedSize.takeIf { it.isNotBlank() },
@@ -308,26 +308,26 @@ fun FileListItem(
                 ).joinToString(" • ")
                 Text(
                     text = metaParts,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 if (isUploading) {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
                     Text(
                         text = "• ${(uploadProgress * 100).toInt()}%",
-                        color = BrandAccent,
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 } else if (isBackedUp) {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
                     Text(
                         text = "• ☁️✓",
-                        color = SuccessGreen,
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.telefyColors.success,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -354,7 +354,7 @@ fun FileListItem(
                 progress = { uploadProgress },
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 2.5.dp,
-                color = BrandAccent
+                color = MaterialTheme.colorScheme.primary
             )
         } else if (file.isCloud) {
             IconButton(
@@ -391,37 +391,37 @@ fun StoragePermissionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(MaterialTheme.spacing.lg)
             .bounceClick(),
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E295A)),
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Text("📁", fontSize = 28.sp)
             }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text("Storage Permission Needed", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
+            Text("Storage Permission Needed", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
             Text(
                 "TeleDrive needs permission to scan and display your photos, videos, and folders.",
-                color = TextSecondary,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.lg))
             Button(
                 onClick = onGrantPermission,
-                colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Grant Storage Permission", fontWeight = FontWeight.SemiBold)

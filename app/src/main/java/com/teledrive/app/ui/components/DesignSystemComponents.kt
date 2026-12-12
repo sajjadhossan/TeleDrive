@@ -1,13 +1,13 @@
 package com.teledrive.app.ui.components
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,16 +17,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.teledrive.app.ui.theme.TelefyCorners
 import com.teledrive.app.ui.theme.ThemeManager
+import com.teledrive.app.ui.theme.spacing
 
 /**
- * Ultra-Modern Glowing Card with dynamic gradient border
+ * Ultra-Modern Glowing Card with dynamic gradient border.
+ * Radius and padding come from the design tokens, colors from the theme.
  */
 @Composable
 fun GlowCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
+    cornerRadius: Dp = TelefyCorners.large,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -39,21 +41,21 @@ fun GlowCard(
         modifier = modifier
             .fillMaxWidth()
             .then(clickableModifier)
-            .border(1.2.dp, gradients.cardGlowGradient, RoundedCornerShape(cornerRadius)),
+            .border(1.dp, gradients.cardGlowGradient, RoundedCornerShape(cornerRadius)),
         shape = RoundedCornerShape(cornerRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(MaterialTheme.spacing.lg),
             content = content
         )
     }
 }
 
 /**
- * Interactive Pill Selector Tabs
+ * Interactive Pill Selector Tabs.
  */
 @Composable
 fun SegmentedPillTabs(
@@ -65,28 +67,28 @@ fun SegmentedPillTabs(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(MaterialTheme.shapes.extraLarge)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(MaterialTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
     ) {
         items.forEachIndexed { index, text ->
             val isSelected = selectedIndex == index
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
                     .bounceClick()
                     .clickable { onSelectIndex(index) }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = MaterialTheme.spacing.sm),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = text,
+                    style = MaterialTheme.typography.labelMedium,
                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 12.sp
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                 )
             }
         }
@@ -94,7 +96,7 @@ fun SegmentedPillTabs(
 }
 
 /**
- * High-End Floating Modern Search Bar
+ * High-End Floating Modern Search Bar.
  */
 @Composable
 fun FloatingSearchBar(
@@ -107,7 +109,7 @@ fun FloatingSearchBar(
         modifier = modifier
             .fillMaxWidth()
             .bounceClick(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         )
@@ -115,21 +117,27 @@ fun FloatingSearchBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("🔍", fontSize = 16.sp)
-            Spacer(modifier = Modifier.width(10.dp))
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
             TextField(
                 value = query,
                 onValueChange = onQueryChange,
                 placeholder = {
                     Text(
                         placeholderText,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     )
                 },
+                textStyle = MaterialTheme.typography.bodyMedium,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -145,7 +153,12 @@ fun FloatingSearchBar(
                     onClick = { onQueryChange("") },
                     modifier = Modifier.size(24.dp)
                 ) {
-                    Text("✕", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Clear search",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }

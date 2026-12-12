@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -34,9 +33,9 @@ import com.teledrive.app.storage.TransferManager
 import com.teledrive.app.telegram.TelegramAuthState
 import com.teledrive.app.telegram.TelegramManager
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
 import com.teledrive.app.ui.theme.ThemeManager
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import androidx.compose.animation.core.*
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
@@ -123,15 +122,15 @@ fun HomeScreen(
                         showNewFolderDialog = false
                     }
                 ) {
-                    Text("Create", color = BrandAccent)
+                    Text("Create", color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewFolderDialog = false }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -143,14 +142,14 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("📦", fontSize = 22.sp)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("ZIP Cloud Archive Manager", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("ZIP Cloud Archive Manager", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 }
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
                     Text(
                         text = "Compress files into a single ZIP archive to save bandwidth and organize uploads, or download cloud archives:",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
 
@@ -183,8 +182,8 @@ fun HomeScreen(
                                 Toast.makeText(context, "No files found to archive in Downloads", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Create ZIP & Upload to Telegram ☁️")
@@ -205,7 +204,7 @@ fun HomeScreen(
                             )
                             TransferManager.startDownload(context, fakeZipItem)
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Download Cloud Files as ZIP ⬇️")
@@ -214,10 +213,10 @@ fun HomeScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showZipDialog = false }) {
-                    Text("Close", color = Color.Gray)
+                    Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -232,29 +231,29 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .size(46.dp)
-                            .background(Color(0xFF1E2028), CircleShape),
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(userInitials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(userInitials, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                     Column {
-                        Text(userName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Telegram Cloud Account", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                        Text(userName, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Telegram Cloud Account", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
                     // Google Photos style Backup Status Hero
                     Card(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isUploading) MaterialTheme.colorScheme.primaryContainer else Color(0xFF1B5E20).copy(alpha = 0.15f)
+                            containerColor = if (isUploading) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.telefyColors.successContainer
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(modifier = Modifier.padding(MaterialTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (isUploading) {
                                     val firstEntry = activeUploads.entries.firstOrNull()
@@ -263,7 +262,7 @@ fun HomeScreen(
                                         progress = { progress },
                                         modifier = Modifier.size(22.dp),
                                         strokeWidth = 2.5.dp,
-                                        color = BrandAccent
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
@@ -271,13 +270,13 @@ fun HomeScreen(
                                             text = if (bundleState.isRunning) "Bundle Downloading • ${(bundleState.progress * 100).toInt()}%"
                                             else "Backing up ${activeUploads.size.coerceAtLeast(activeTasks.size)} file(s) • ${(progress * 100).toInt()}%",
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Text(
                                             text = if (bundleState.isRunning) bundleState.statusMessage
                                             else (firstEntry?.key?.substringAfterLast('/') ?: "Uploading original quality to Telegram"),
-                                            fontSize = 11.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
@@ -287,8 +286,8 @@ fun HomeScreen(
                                     Text("☁️✓", fontSize = 20.sp)
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
-                                        Text("Backup is complete", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF10B981))
-                                        Text("All your photos & files are safe in Telegram", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Backup is complete", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.telefyColors.success)
+                                        Text("All your photos & files are safe in Telegram", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -308,7 +307,7 @@ fun HomeScreen(
                                             ) {
                                                 Text(
                                                     text = task.fileItem.name,
-                                                    fontSize = 11.sp,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = if (isNow) FontWeight.SemiBold else FontWeight.Normal,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
@@ -318,12 +317,12 @@ fun HomeScreen(
                                                 if (!isNow) {
                                                     Text(
                                                         text = "⚡ Boost",
-                                                        fontSize = 10.sp,
-                                                        color = Color(0xFF38BDF8),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.telefyColors.cloud,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier
-                                                            .clip(RoundedCornerShape(6.dp))
-                                                            .background(Color(0xFF38BDF8).copy(alpha = 0.16f))
+                                                            .clip(MaterialTheme.shapes.extraSmall)
+                                                            .background(MaterialTheme.telefyColors.cloud.copy(alpha = 0.16f))
                                                             .clickable {
                                                                 TransferManager.prioritizeTask(task.fileItem.path)
                                                                 Toast.makeText(context, "⚡ Prioritized: ${task.fileItem.name}", Toast.LENGTH_SHORT).show()
@@ -334,8 +333,8 @@ fun HomeScreen(
                                                 }
                                                 Text(
                                                     text = if (isNow) "${(task.progress * 100).toInt()}% ${task.formattedSpeed}" else "Pending",
-                                                    fontSize = 10.sp,
-                                                    color = if (isNow) BrandAccent else Color.Gray,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (isNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -343,7 +342,7 @@ fun HomeScreen(
                                                 LinearProgressIndicator(
                                                     progress = { task.progress.coerceIn(0f, 1f) },
                                                     modifier = Modifier.fillMaxWidth().height(3.dp),
-                                                    color = BrandAccent
+                                                    color = MaterialTheme.colorScheme.primary
                                                 )
                                             }
                                         }
@@ -351,7 +350,7 @@ fun HomeScreen(
                                     if (activeTasks.size > 12) {
                                         Text(
                                             "+${activeTasks.size - 12} আরও ফাইল কিউতে আছে...",
-                                            fontSize = 10.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -368,24 +367,24 @@ fun HomeScreen(
                     }
                     var newProfileInput by remember { mutableStateOf("") }
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(MaterialTheme.spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                         ) {
                             Text(
                                 text = "📱 Device Profile Switcher",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 12.5.sp,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "Current Phone: $activeDevProf • Viewing: $viewingDevProf",
-                                fontSize = 11.sp,
-                                color = BrandAccent,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
                             androidx.compose.foundation.lazy.LazyRow(
@@ -395,17 +394,17 @@ fun HomeScreen(
                                     val pName = knownProfiles[idx]
                                     val isSel = pName == viewingDevProf
                                     Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = if (isSel) BrandAccent else MaterialTheme.colorScheme.surface,
+                                        shape = MaterialTheme.shapes.small,
+                                        color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                                         modifier = Modifier.clickable {
                                             com.teledrive.app.storage.DeviceProfileManager.switchViewingProfile(context, pName)
                                         }
                                     ) {
                                         Text(
                                             text = if (pName == activeDevProf) "📱 $pName" else "💻 $pName",
-                                            fontSize = 11.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                         )
                                     }
@@ -419,7 +418,7 @@ fun HomeScreen(
                                 OutlinedTextField(
                                     value = newProfileInput,
                                     onValueChange = { newProfileInput = it },
-                                    placeholder = { Text("Add Phone 2 profile...", fontSize = 11.sp) },
+                                    placeholder = { Text("Add Phone 2 profile...", style = MaterialTheme.typography.labelSmall) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -432,7 +431,7 @@ fun HomeScreen(
                                     },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
-                                    Text("+ Add", fontSize = 11.sp)
+                                    Text("+ Add", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -444,8 +443,8 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Phone Storage Used", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${storageStats.formattedUsed} of ${storageStats.formattedTotal}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Phone Storage Used", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${storageStats.formattedUsed} of ${storageStats.formattedTotal}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         LinearProgressIndicator(
@@ -453,8 +452,8 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = BrandAccent,
+                                .clip(CircleShape),
+                            color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                         )
                     }
@@ -462,17 +461,17 @@ fun HomeScreen(
                     // #10 Weekly Backup Summary Report Card
                     val weeklyFilesCount = TransferManager.backedUpSet.collectAsState().value.size
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF10B981).copy(alpha = 0.14f),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.telefyColors.success.copy(alpha = 0.14f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("📈 Weekly Backup Summary", color = Color(0xFF6EE7B7), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("$weeklyFilesCount files synced", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("📈 Weekly Backup Summary", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text("$weeklyFilesCount files synced", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -480,17 +479,17 @@ fun HomeScreen(
                     val freeGb = ((storageStats.totalBytes - storageStats.usedBytes).coerceAtLeast(0L)) / (1024.0 * 1024.0 * 1024.0)
                     val estDays = (freeGb * 18.0).toInt().coerceIn(1, 999)
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF38BDF8).copy(alpha = 0.14f),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.telefyColors.cloud.copy(alpha = 0.14f),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("⏳ Storage Forecast", color = Color(0xFF7DD3FC), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("~${estDays} days free (${String.format(java.util.Locale.US, "%.1f", freeGb)} GB)", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("⏳ Storage Forecast", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text("~${estDays} days free (${String.format(java.util.Locale.US, "%.1f", freeGb)} GB)", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -499,11 +498,11 @@ fun HomeScreen(
                             showAccountSheet = false
                             showTransferHubDialog = true
                         },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                        shape = MaterialTheme.shapes.small,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("⚡ Transfer Hub (Active • Queued • Failed)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("⚡ Transfer Hub (Active • Queued • Failed)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                     }
 
                     var showQuickVaultFromHome by remember { mutableStateOf(false) }
@@ -514,10 +513,10 @@ fun HomeScreen(
                     }
                     OutlinedButton(
                         onClick = { showQuickVaultFromHome = true },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("📸 Secret Vault & Secure Camera", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF38BDF8))
+                        Text("📸 Secret Vault & Secure Camera", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.telefyColors.cloud)
                     }
 
                     // #7 Quick Stealth Toggle Chip
@@ -528,10 +527,10 @@ fun HomeScreen(
                             context.getSharedPreferences("teledrive_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("stealth_minimal_mode", isStealthHome).apply()
                             Toast.makeText(context, if (isStealthHome) "🕶️ Stealth Mode ON" else "🕶️ Stealth Mode OFF", Toast.LENGTH_SHORT).show()
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (isStealthHome) "🕶️ Stealth Mode: ON" else "🕶️ Stealth Mode: OFF", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (isStealthHome) Color(0xFF10B981) else Color.Gray)
+                        Text(if (isStealthHome) "🕶️ Stealth Mode: ON" else "🕶️ Stealth Mode: OFF", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, color = if (isStealthHome) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     OutlinedButton(
@@ -539,11 +538,11 @@ fun HomeScreen(
                             showAccountSheet = false
                             onNavigate(NavDestination.SETTINGS)
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(imageVector = Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                         Text("Settings & Cloud Storage")
                     }
                 }
@@ -553,7 +552,7 @@ fun HomeScreen(
                     Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(24.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -565,7 +564,7 @@ fun HomeScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 80.dp // extra clearance for floating dock
         ),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)
     ) {
         // 1. Top Header: Greeting + Name & Profile Avatar
         item {
@@ -579,13 +578,13 @@ fun HomeScreen(
                 Column {
                     Text(
                         text = greeting,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
                         fontWeight = FontWeight.Normal
                     )
                     Text(
                         text = userName,
-                        fontSize = 28.sp,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -600,12 +599,12 @@ fun HomeScreen(
                         onClick = { onNavigate(NavDestination.DOCUMENTS) },
                         modifier = Modifier
                             .size(42.dp)
-                            .background(Color(0xFF10B981).copy(alpha = 0.15f), CircleShape)
+                            .background(MaterialTheme.telefyColors.success.copy(alpha = 0.15f), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DocumentScanner,
                             contentDescription = "TeleScan",
-                            tint = Color(0xFF10B981),
+                            tint = MaterialTheme.telefyColors.success,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -620,7 +619,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = if (ThemeManager.isDarkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                             contentDescription = "Toggle Theme",
-                            tint = if (ThemeManager.isDarkMode) Color(0xFFFFD54F) else MaterialTheme.colorScheme.onSurface,
+                            tint = if (ThemeManager.isDarkMode) MaterialTheme.telefyColors.warning else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -671,14 +670,14 @@ fun HomeScreen(
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .background(Color(0xFF1E2028), CircleShape),
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = userInitials,
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp
+                                    style = MaterialTheme.typography.titleSmall
                                 )
                             }
                         }
@@ -687,7 +686,7 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(13.dp)
-                                .background(if (isUploading) Color(0xFF3B82F6) else Color(0xFF10B981), CircleShape)
+                                .background(if (isUploading) MaterialTheme.colorScheme.primary else MaterialTheme.telefyColors.success, CircleShape)
                                 .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
                         )
                     }
@@ -715,8 +714,8 @@ fun HomeScreen(
                 com.teledrive.app.storage.DeviceProfileManager.getDailyBackupDigest(context)
             }
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (zeroLossOn) Color(0xFF10B981).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                shape = MaterialTheme.shapes.medium,
+                color = if (zeroLossOn) MaterialTheme.telefyColors.success.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onNavigate(NavDestination.CLOUD) }
@@ -730,12 +729,12 @@ fun HomeScreen(
                         Text(
                             text = "🛡️ $activeProf • ${if (zeroLossOn) "Zero-Loss Active ⚡" else "Standard Cloud"}",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 12.5.sp,
-                            color = if (zeroLossOn) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurface
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (zeroLossOn) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Today: +$todayCnt (${String.format("%.1f", todayBytes / (1024.0 * 1024.0))} MB) • Freed: $offCnt (${String.format("%.1f", offBytes / (1024.0 * 1024.0))} MB)",
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -755,13 +754,13 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .bounceClick()
                     .clickable { onNavigate(NavDestination.DOCUMENTS) },
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF131D31)
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(MaterialTheme.spacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -769,28 +768,28 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(46.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(BrandAccent.copy(alpha = 0.2f)),
+                                .clip(MaterialTheme.shapes.small)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("📄", fontSize = 22.sp)
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                         Column {
-                            Text("TeleScan Pro Studio", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 15.sp)
-                            Text("HD Scan, ID Card, OCR, Expiry Tracker", color = Color.Gray, fontSize = 11.sp)
+                            Text("TeleScan Pro Studio", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
+                            Text("HD Scan, ID Card, OCR, Expiry Tracker", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                     }
 
                     Button(
                         onClick = { onNavigate(NavDestination.DOCUMENTS) },
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = MaterialTheme.shapes.small,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Scan", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                        Text("Scan", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -803,12 +802,12 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .bounceClick(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFF13203C)
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(MaterialTheme.spacing.lg)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -826,20 +825,20 @@ fun HomeScreen(
                                     progress = { firstProgress },
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.5.dp,
-                                    color = BrandAccent
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
                                         text = if (activeUploads.isNotEmpty()) "Syncing: ${(firstProgress * 100).toInt()}%" else "Downloading: ${(firstProgress * 100).toInt()}%",
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
+                                        style = MaterialTheme.typography.bodyMedium
                                     )
                                     Text(
                                         text = fileName,
-                                        color = Color.White.copy(alpha = 0.7f),
-                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall,
                                         maxLines = 1
                                     )
                                 }
@@ -848,8 +847,8 @@ fun HomeScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = "$count active",
-                                    color = BrandAccent,
-                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -862,7 +861,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
                                         contentDescription = "Cancel",
-                                        tint = Color.White.copy(alpha = 0.7f),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -876,9 +875,9 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = BrandAccent,
-                            trackColor = Color(0xFF1B2A4A)
+                                .clip(CircleShape),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                         )
                     }
                 }
@@ -893,7 +892,7 @@ fun HomeScreen(
                     .height(52.dp)
                     .bounceClick()
                     .clickable { onNavigate(NavDestination.SEARCH) },
-                shape = RoundedCornerShape(26.dp),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                 tonalElevation = 1.dp
             ) {
@@ -909,10 +908,10 @@ fun HomeScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.size(22.dp)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                     Text(
                         text = "Search files, photos, people",
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
                 }
@@ -925,9 +924,9 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .bounceClick(),
-                shape = RoundedCornerShape(26.dp),
+                shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF0F1117)
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             ) {
                 Column(
@@ -942,22 +941,22 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(Color(0xFF2990FF), CircleShape),
+                                .background(MaterialTheme.telefyColors.cloud, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.Send,
                                 contentDescription = "Telegram",
-                                tint = Color.White,
+                                tint = MaterialTheme.telefyColors.onCloud,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                         Text(
                             text = "Telegram Cloud",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
 
@@ -969,23 +968,23 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = "0",
-                            color = Color.White,
-                            fontSize = 42.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                         Text(
                             text = "files",
-                            color = Color.White.copy(alpha = 0.85f),
-                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
 
                     Text(
                         text = "in ${foldersList.size} folder · safe in your account",
-                        color = Color(0xFF9CA3AF),
-                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 2.dp)
                     )
 
@@ -994,7 +993,7 @@ fun HomeScreen(
                     // 4 Action Buttons: Upload, Folder, Sync, ZIP
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                     ) {
                         // Upload Button
                         QuickActionButton(
@@ -1051,27 +1050,27 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "Folders",
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "${foldersList.size}",
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                         )
                     }
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF1E293B),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.clickable { onNavigate(NavDestination.MEDIA) }
                     ) {
                         Text(
                             text = "📁 Phone Folders ▸",
-                            color = Color(0xFF38BDF8),
-                            fontSize = 11.sp,
+                            color = MaterialTheme.telefyColors.cloud,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
@@ -1079,7 +1078,7 @@ fun HomeScreen(
                 }
 
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
                 ) {
                     // Folder items
                     items(foldersList.size) { index ->
@@ -1090,7 +1089,7 @@ fun HomeScreen(
                                 .height(130.dp)
                                 .bounceClick()
                                 .clickable { onNavigate(NavDestination.CLOUD) },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                             )
@@ -1104,13 +1103,13 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(42.dp)
-                                        .background(Color(0xFF3B82F6).copy(alpha = 0.15f), RoundedCornerShape(12.dp)),
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), MaterialTheme.shapes.small),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Folder,
                                         contentDescription = folder,
-                                        tint = Color(0xFF3B82F6),
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(26.dp)
                                     )
                                 }
@@ -1119,13 +1118,13 @@ fun HomeScreen(
                                     Text(
                                         text = folder,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontSize = 14.sp,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1
                                     )
                                     Text(
                                         text = "0 files",
-                                        fontSize = 12.sp,
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                                     )
                                 }
@@ -1141,7 +1140,7 @@ fun HomeScreen(
                                 .height(130.dp)
                                 .bounceClick()
                                 .clickable { showNewFolderDialog = true },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                             )
@@ -1169,7 +1168,7 @@ fun HomeScreen(
                                 Text(
                                     text = "New folder",
                                     fontWeight = FontWeight.Medium,
-                                    fontSize = 13.sp,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                                 )
                             }
@@ -1184,7 +1183,7 @@ fun HomeScreen(
             Column {
                 Text(
                     text = "Library",
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -1192,7 +1191,7 @@ fun HomeScreen(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                     )
@@ -1257,7 +1256,7 @@ fun HomeScreen(
             Column {
                 Text(
                     text = "On this device",
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -1265,10 +1264,10 @@ fun HomeScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                 ) {
                     CategoryChip(
-                        dotColor = Color(0xFF10B981),
+                        dotColor = MaterialTheme.telefyColors.success,
                         label = "Images",
                         count = categoryCounts.imagesCount,
                         modifier = Modifier.weight(1f),
@@ -1276,7 +1275,7 @@ fun HomeScreen(
                     )
 
                     CategoryChip(
-                        dotColor = Color(0xFF8B5CF6),
+                        dotColor = MaterialTheme.colorScheme.tertiary,
                         label = "Videos",
                         count = categoryCounts.videosCount,
                         modifier = Modifier.weight(1f),
@@ -1284,7 +1283,7 @@ fun HomeScreen(
                     )
 
                     CategoryChip(
-                        dotColor = Color(0xFFF59E0B),
+                        dotColor = MaterialTheme.telefyColors.warning,
                         label = "Audio",
                         count = categoryCounts.audioCount,
                         modifier = Modifier.weight(1f),
@@ -1301,7 +1300,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .bounceClick()
                     .clickable { onNavigate(NavDestination.TOOLS) },
-                shape = RoundedCornerShape(22.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 )
@@ -1315,26 +1314,26 @@ fun HomeScreen(
                         Text(
                             text = "Phone storage",
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "${(storageStats.progress * 100).toInt()}%",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
 
                     LinearProgressIndicator(
                         progress = { storageStats.progress },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = Color(0xFF1E2028),
+                            .clip(CircleShape),
+                        color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     )
 
@@ -1342,7 +1341,7 @@ fun HomeScreen(
 
                     Text(
                         text = "${storageStats.formattedUsed} of ${storageStats.formattedTotal} used",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
@@ -1363,8 +1362,8 @@ private fun QuickActionButton(
             .height(58.dp)
             .bounceClick()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF22242C)
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -1374,14 +1373,14 @@ private fun QuickActionButton(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
             Text(
                 text = label,
-                color = Color.White,
-                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -1400,7 +1399,7 @@ private fun LibraryRowItem(
             .fillMaxWidth()
             .bounceClick()
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = MaterialTheme.spacing.md, horizontal = MaterialTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1423,12 +1422,12 @@ private fun LibraryRowItem(
             Text(
                 text = title,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = subtitle,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
             )
         }
@@ -1455,7 +1454,7 @@ private fun CategoryChip(
             .height(42.dp)
             .bounceClick()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(21.dp),
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     ) {
         Row(
@@ -1473,7 +1472,7 @@ private fun CategoryChip(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = "$label $count",
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1

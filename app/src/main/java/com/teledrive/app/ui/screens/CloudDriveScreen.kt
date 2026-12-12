@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -56,7 +55,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.teledrive.app.model.FileItem
@@ -82,8 +80,8 @@ import com.teledrive.app.ui.components.FileListItem
 import com.teledrive.app.ui.components.ShimmerLoadingItem
 import com.teledrive.app.ui.components.UniversalBackupAuditDialog
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 
 @Composable
 fun CloudDriveScreen(
@@ -425,18 +423,18 @@ fun CloudDriveScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close", tint = Color.White)
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                     Column {
                         Text(
                             text = "${pagerState.currentPage + 1} / ${album.items.size}",
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.titleMedium
                         )
                         Text(
                             text = currentPageItem?.name ?: "",
-                            color = Color.LightGray,
-                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -444,8 +442,8 @@ fun CloudDriveScreen(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isCurrentBackedUp) Color(0xFF10B981) else Color(0xFFF59E0B)
+                    shape = MaterialTheme.shapes.small,
+                    color = if (isCurrentBackedUp) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -454,14 +452,14 @@ fun CloudDriveScreen(
                         Icon(
                             imageVector = if (isCurrentBackedUp) Icons.Rounded.CloudDone else Icons.Rounded.CloudUpload,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isCurrentBackedUp) MaterialTheme.telefyColors.onSuccess else MaterialTheme.telefyColors.onWarning,
                             modifier = Modifier.size(13.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
                         Text(
                             text = if (isCurrentBackedUp) "Backed Up" else "Pending",
-                            color = Color.White,
-                            fontSize = 10.sp,
+                            color = if (isCurrentBackedUp) MaterialTheme.telefyColors.onSuccess else MaterialTheme.telefyColors.onWarning,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -471,8 +469,8 @@ fun CloudDriveScreen(
             // Bottom Action Bar
             if (currentPageItem != null && !isCurrentBackedUp) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF10B981),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.telefyColors.success,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 24.dp)
@@ -498,9 +496,9 @@ fun CloudDriveScreen(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = Color.White)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("টেলিগ্রাম ক্লাউডে ব্যাকআপ করুন", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = MaterialTheme.telefyColors.onSuccess)
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
+                        Text("টেলিগ্রাম ক্লাউডে ব্যাকআপ করুন", color = MaterialTheme.telefyColors.onSuccess, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -542,18 +540,18 @@ fun CloudDriveScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", modifier = Modifier.size(20.dp))
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "📁 ${album.name}",
-                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Cloud Vault: $backedUpCount Backed Up • $pendingCount Pending",
-                        fontSize = 11.sp,
-                        color = if (pendingCount == 0) Color(0xFF10B981) else Color(0xFFF59E0B),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (pendingCount == 0) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -582,14 +580,14 @@ fun CloudDriveScreen(
                                 Toast.makeText(context, "☁️ ${album.name}-এর ${requests.size}টি ছবি ব্যাকআপ শুরু হয়েছে!", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.success),
+                        shape = MaterialTheme.shapes.medium,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier.height(34.dp)
                     ) {
                         Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Sync All (${pendingCount})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                        Text("Sync All (${pendingCount})", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -599,8 +597,8 @@ fun CloudDriveScreen(
             // Grid of Photos with Clear Cloud Indicators
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(album.items) { item ->
@@ -617,15 +615,15 @@ fun CloudDriveScreen(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         border = BorderStroke(
                             1.dp,
                             when (liveStatus) {
-                                BackupStatus.BACKED_UP -> Color(0xFF10B981).copy(alpha = 0.7f)
-                                BackupStatus.SYNCING -> Color(0xFF0284C7).copy(alpha = 0.8f)
-                                BackupStatus.PENDING -> Color(0xFFD97706).copy(alpha = 0.7f)
-                                BackupStatus.NOT_BACKED_UP -> Color(0xFF475569).copy(alpha = 0.4f)
+                                BackupStatus.BACKED_UP -> MaterialTheme.telefyColors.success.copy(alpha = 0.7f)
+                                BackupStatus.SYNCING -> MaterialTheme.telefyColors.cloud.copy(alpha = 0.8f)
+                                BackupStatus.PENDING -> MaterialTheme.telefyColors.warning.copy(alpha = 0.7f)
+                                BackupStatus.NOT_BACKED_UP -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                             }
                         ),
                         modifier = Modifier
@@ -668,12 +666,12 @@ fun CloudDriveScreen(
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(5.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.extraSmall)
                                     .background(
                                         when (liveStatus) {
-                                            BackupStatus.BACKED_UP -> Color(0xFF10B981)
-                                            BackupStatus.SYNCING -> Color(0xFF0284C7)
-                                            BackupStatus.PENDING -> Color(0xFFD97706)
+                                            BackupStatus.BACKED_UP -> MaterialTheme.telefyColors.success
+                                            BackupStatus.SYNCING -> MaterialTheme.telefyColors.cloud
+                                            BackupStatus.PENDING -> MaterialTheme.telefyColors.warning
                                             BackupStatus.NOT_BACKED_UP -> Color.Black.copy(alpha = 0.65f)
                                         }
                                     )
@@ -684,22 +682,22 @@ fun CloudDriveScreen(
                                         BackupStatus.BACKED_UP -> {
                                             Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("Backed Up", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                            Text("Backed Up", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                         BackupStatus.SYNCING -> {
                                             CircularProgressIndicator(color = Color.White, strokeWidth = 1.5.dp, modifier = Modifier.size(10.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("${(currentProgress * 100).toInt()}%", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                            Text("${(currentProgress * 100).toInt()}%", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                         BackupStatus.PENDING -> {
                                             Icon(Icons.Rounded.HourglassTop, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("In Queue", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                            Text("In Queue", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                         BackupStatus.NOT_BACKED_UP -> {
                                             Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("Pending", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                            Text("Pending", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -716,7 +714,7 @@ fun CloudDriveScreen(
                                 Text(
                                     text = item.name,
                                     color = Color.White,
-                                    fontSize = 9.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -768,7 +766,7 @@ fun CloudDriveScreen(
                 ) {
                     items(nestedFolders) { targetFolder ->
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             modifier = Modifier.fillMaxWidth().clickable {
                                 val list = selectedCloudMediaMap.values.toList()
@@ -782,7 +780,7 @@ fun CloudDriveScreen(
                         ) {
                             Text(
                                 text = "📁 ${targetFolder.name}",
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                             )
@@ -793,7 +791,7 @@ fun CloudDriveScreen(
             confirmButton = {
                 TextButton(onClick = { showMoveFolderPicker = false }) { Text("Cancel") }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -805,7 +803,7 @@ fun CloudDriveScreen(
             text = {
                 Text(
                     "'${fDel.name}' এবং এর ভেতরের সব সাব-ফোল্ডার ডিলিট হয়ে যাবে। আপনি কি নিশ্চিত?",
-                    fontSize = 13.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             confirmButton = {
@@ -817,15 +815,15 @@ fun CloudDriveScreen(
                         folderToDelete = null
                     }
                 ) {
-                    Text("Delete", color = Color(0xFFEF4444), fontWeight = FontWeight.Bold)
+                    Text("Delete", color = MaterialTheme.telefyColors.danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { folderToDelete = null }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -853,15 +851,15 @@ fun CloudDriveScreen(
                         folderToRename = null
                     }
                 ) {
-                    Text("Save", color = BrandAccent, fontWeight = FontWeight.Bold)
+                    Text("Save", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { folderToRename = null }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -874,13 +872,13 @@ fun CloudDriveScreen(
                     Text(
                         if (newFolderParentId == null) "নতুন ফোল্ডার তৈরি করুন" else "ভেতরে সাব-ফোল্ডার তৈরি করুন",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
+                        style = MaterialTheme.typography.titleLarge
                     )
                     if (newFolderParentId != null) {
                         Text(
                             text = "📁 $parentPathLabel / ...",
-                            fontSize = 11.sp,
-                            color = BrandAccent,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -910,15 +908,15 @@ fun CloudDriveScreen(
                         showNewFolderDialog = false
                     }
                 ) {
-                    Text("Create", color = BrandAccent, fontWeight = FontWeight.Bold)
+                    Text("Create", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewFolderDialog = false }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -967,11 +965,11 @@ fun CloudDriveScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", modifier = Modifier.size(20.dp))
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "📁 ${currentFolder?.name ?: "Folder"}",
-                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -979,8 +977,8 @@ fun CloudDriveScreen(
                     )
                     Text(
                         text = "${childSubFolders.size} সাব-ফোল্ডার • ${filesInHere.size} ফাইল",
-                        fontSize = 11.sp,
-                        color = Color(0xFF94A3B8)
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -991,14 +989,14 @@ fun CloudDriveScreen(
                         newFolderName = ""
                         showNewFolderDialog = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    shape = MaterialTheme.shapes.medium,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     modifier = Modifier.height(34.dp)
                 ) {
                     Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("+ Sub-Folder", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                    Text("+ Sub-Folder", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -1012,33 +1010,33 @@ fun CloudDriveScreen(
             ) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.extraSmall,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.clickable { activeNestedFolderId = null }
                     ) {
                         Text(
                             text = "☁️ Drive",
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = BrandAccent,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
                 items(breadcrumbs) { crumb ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(" › ", color = Color.Gray, fontSize = 13.sp)
+                        Text(" › ", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                         val isLast = crumb.id == activeNestedFolderId
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isLast) BrandAccent.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = if (isLast) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             modifier = Modifier.clickable { activeNestedFolderId = crumb.id }
                         ) {
                             Text(
                                 text = crumb.name,
-                                fontSize = 11.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isLast) BrandAccent else MaterialTheme.colorScheme.onSurface,
+                                color = if (isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -1051,19 +1049,19 @@ fun CloudDriveScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
             ) {
                 Button(
                     onClick = { nestedFilePickerLauncher.launch("*/*") },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.success),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .weight(1f)
                         .height(40.dp)
                 ) {
                     Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("এই ফোল্ডারে ফাইল আপলোড করুন", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("এই ফোল্ডারে ফাইল আপলোড করুন", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -1076,7 +1074,7 @@ fun CloudDriveScreen(
                 if (childSubFolders.isEmpty() && filesInHere.isEmpty()) {
                     item {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
                         ) {
@@ -1084,14 +1082,14 @@ fun CloudDriveScreen(
                                 modifier = Modifier.fillMaxWidth().padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text("📂", fontSize = 36.sp)
+                                Text("📂", style = MaterialTheme.typography.displaySmall)
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text("ফোল্ডারটি খালি আছে", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("ফোল্ডারটি খালি আছে", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                                Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
                                 Text(
                                     "উপরের '+ Sub-Folder' বাটনে ট্যাপ করে '${currentFolder?.name}'-এর ভেতরে আরেকটি ফোল্ডার তৈরি করুন, অথবা ফাইল আপলোড করুন।",
-                                    fontSize = 11.sp,
-                                    color = Color.Gray,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                             }
@@ -1104,16 +1102,16 @@ fun CloudDriveScreen(
                     item {
                         Text(
                             "সাব-ফোল্ডারসমূহ (${childSubFolders.size})",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF94A3B8)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     items(childSubFolders) { sub ->
                         val subCount = nestedFolders.count { it.parentId == sub.id }
                         val fileCount = nestedFolderFiles.count { it.folderId == sub.id }
                         Card(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1130,18 +1128,18 @@ fun CloudDriveScreen(
                                     Box(
                                         modifier = Modifier
                                             .size(40.dp)
-                                            .background(BrandAccent.copy(alpha = 0.15f), RoundedCornerShape(10.dp)),
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), MaterialTheme.shapes.small),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(Icons.Rounded.Folder, contentDescription = null, tint = BrandAccent, modifier = Modifier.size(22.dp))
+                                        Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                                     }
-                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                                     Column {
-                                        Text(sub.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(sub.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                                         Text(
                                             "$subCount সাব-ফোল্ডার • $fileCount ফাইল",
-                                            fontSize = 11.sp,
-                                            color = Color.Gray
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -1149,7 +1147,7 @@ fun CloudDriveScreen(
                                     var menuExpanded by remember { mutableStateOf(false) }
                                     Box {
                                         IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Rounded.MoreVert, contentDescription = "Options", tint = Color.Gray, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Rounded.MoreVert, contentDescription = "Options", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                         }
                                         DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                                             DropdownMenuItem(
@@ -1162,8 +1160,8 @@ fun CloudDriveScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text("Delete", color = Color(0xFFEF4444)) },
-                                                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = Color(0xFFEF4444)) },
+                                                text = { Text("Delete", color = MaterialTheme.telefyColors.danger) },
+                                                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.telefyColors.danger) },
                                                 onClick = {
                                                     menuExpanded = false
                                                     folderToDelete = sub
@@ -1171,7 +1169,7 @@ fun CloudDriveScreen(
                                             )
                                         }
                                     }
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.Gray)
+                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -1183,9 +1181,9 @@ fun CloudDriveScreen(
                     item {
                         Text(
                             "ফাইলসমূহ (${filesInHere.size}) • $fullPathStr",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF94A3B8),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
@@ -1224,7 +1222,7 @@ fun CloudDriveScreen(
                     Column {
                         Text(
                             text = "Cloud Drive",
-                            fontSize = 24.sp,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -1235,12 +1233,12 @@ fun CloudDriveScreen(
                             Box(
                                 modifier = Modifier
                                     .size(7.dp)
-                                    .background(if (autoOffloadActive) Color(0xFF10B981) else SuccessGreen, CircleShape)
+                                    .background(if (autoOffloadActive) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.success, CircleShape)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "📱 $viewingProfileName" + if (autoOffloadActive) " • Zero-Local ⚡" else " • Tap to switch",
-                                fontSize = 11.5.sp,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                                 fontWeight = FontWeight.Medium
                             )
@@ -1250,11 +1248,11 @@ fun CloudDriveScreen(
                     // Slim Audit Chip (Tap for Full Device File Audit)
                     Surface(
                         color = when {
-                            audit == null || isAuditingAllFiles -> Color(0xFF0284C7).copy(alpha = 0.14f)
-                            audit.isAllBackedUp -> SuccessGreen.copy(alpha = 0.15f)
-                            else -> Color(0xFFF59E0B).copy(alpha = 0.16f)
+                            audit == null || isAuditingAllFiles -> MaterialTheme.telefyColors.cloud.copy(alpha = 0.14f)
+                            audit.isAllBackedUp -> MaterialTheme.telefyColors.success.copy(alpha = 0.15f)
+                            else -> MaterialTheme.telefyColors.warning.copy(alpha = 0.16f)
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.clickable {
                             if (audit != null) showAuditDialog = true else runAllFilesAudit()
                         }
@@ -1264,12 +1262,12 @@ fun CloudDriveScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (isAuditingAllFiles) {
-                                CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 2.dp, color = Color(0xFF38BDF8))
+                                CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 2.dp, color = MaterialTheme.telefyColors.cloud)
                             } else {
                                 Icon(
                                     imageVector = if (audit?.isAllBackedUp == true) Icons.Rounded.Verified else Icons.AutoMirrored.Rounded.FactCheck,
                                     contentDescription = "Audit",
-                                    tint = if (audit?.isAllBackedUp == true) SuccessGreen else Color(0xFFF59E0B),
+                                    tint = if (audit?.isAllBackedUp == true) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning,
                                     modifier = Modifier.size(15.dp)
                                 )
                             }
@@ -1281,11 +1279,11 @@ fun CloudDriveScreen(
                                     else -> "${audit.pendingFiles} বাকি • Audit"
                                 },
                                 color = when {
-                                    isAuditingAllFiles || audit == null -> Color(0xFF38BDF8)
-                                    audit.isAllBackedUp -> SuccessGreen
-                                    else -> Color(0xFFF59E0B)
+                                    isAuditingAllFiles || audit == null -> MaterialTheme.telefyColors.cloud
+                                    audit.isAllBackedUp -> MaterialTheme.telefyColors.success
+                                    else -> MaterialTheme.telefyColors.warning
                                 },
-                                fontSize = 11.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1299,8 +1297,8 @@ fun CloudDriveScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search folders, photos, videos, audio...", fontSize = 13.sp, color = Color.Gray) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search", tint = BrandAccent, modifier = Modifier.size(20.dp)) },
+                placeholder = { Text("Search folders, photos, videos, audio...", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
@@ -1309,9 +1307,9 @@ fun CloudDriveScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(18.dp),
+                shape = MaterialTheme.shapes.medium,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BrandAccent,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
@@ -1337,11 +1335,11 @@ fun CloudDriveScreen(
                     items(historyList.size) { idx ->
                         val term = historyList[idx]
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                             onClick = { searchQuery = term }
                         ) {
-                            Text(term, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                            Text(term, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                         }
                     }
                 }
@@ -1356,7 +1354,7 @@ fun CloudDriveScreen(
                 Triple("Recent", Icons.Rounded.History, 2)
             )
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                 border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 modifier = Modifier.fillMaxWidth()
@@ -1370,11 +1368,11 @@ fun CloudDriveScreen(
                     mainTabs.forEach { (label, iconVec, idx) ->
                         val isSel = cloudMainTab == idx
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSel) BrandAccent else Color.Transparent,
+                            shape = MaterialTheme.shapes.small,
+                            color = if (isSel) MaterialTheme.colorScheme.primary else Color.Transparent,
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.small)
                                 .clickable { cloudMainTab = idx }
                         ) {
                             Row(
@@ -1385,15 +1383,15 @@ fun CloudDriveScreen(
                                 Icon(
                                     imageVector = iconVec,
                                     contentDescription = label,
-                                    tint = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = label,
-                                    fontSize = 12.sp,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -1434,14 +1432,14 @@ fun CloudDriveScreen(
                     Column {
                         Text(
                             text = "My Cloud Folders",
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "ফোল্ডারে ঢুকে আনলিমিটেড সাব-ফোল্ডার ও ডিলিট/রিনেম করুন",
-                            fontSize = 10.sp,
-                            color = Color.Gray
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     TextButton(
@@ -1451,7 +1449,7 @@ fun CloudDriveScreen(
                             showNewFolderDialog = true
                         }
                     ) {
-                        Text("+ New Folder", color = BrandAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("+ New Folder", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -1473,13 +1471,13 @@ fun CloudDriveScreen(
                                         .weight(1f)
                                         .bounceClick()
                                         .clickable { activeNestedFolderId = folder.id },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
                                     border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        modifier = Modifier.padding(MaterialTheme.spacing.md),
+                                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -1492,14 +1490,14 @@ fun CloudDriveScreen(
                                             if (showRenameFolderDialog) {
                                                 AlertDialog(
                                                     onDismissRequest = { showRenameFolderDialog = false },
-                                                    containerColor = Color(0xFF141824),
-                                                    title = { Text("Rename Folder", color = Color.White, fontWeight = FontWeight.Bold) },
+                                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                    title = { Text("Rename Folder", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                                                     text = {
                                                         OutlinedTextField(
                                                             value = renameInput,
                                                             onValueChange = { renameInput = it },
                                                             singleLine = true,
-                                                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                                                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface)
                                                         )
                                                     },
                                                     confirmButton = {
@@ -1510,7 +1508,7 @@ fun CloudDriveScreen(
                                                         }) { Text("Save") }
                                                     },
                                                     dismissButton = {
-                                                        TextButton(onClick = { showRenameFolderDialog = false }) { Text("Cancel", color = Color.Gray) }
+                                                        TextButton(onClick = { showRenameFolderDialog = false }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                                     }
                                                 )
                                             }
@@ -1518,7 +1516,7 @@ fun CloudDriveScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .size(34.dp)
-                                                    .background(folderTint.copy(alpha = 0.16f), RoundedCornerShape(9.dp)),
+                                                    .background(folderTint.copy(alpha = 0.16f), MaterialTheme.shapes.extraSmall),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Rounded.Folder, contentDescription = null, tint = folderTint, modifier = Modifier.size(20.dp))
@@ -1529,12 +1527,12 @@ fun CloudDriveScreen(
                                                     onClick = { menuOpen = true },
                                                     modifier = Modifier.size(28.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Folder Menu", tint = Color.Gray, modifier = Modifier.size(17.dp))
+                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Folder Menu", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
                                                 }
                                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                                     DropdownMenuItem(
                                                         text = { Text("✏️ Rename Folder") },
-                                                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                                                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = MaterialTheme.telefyColors.cloud) },
                                                         onClick = {
                                                             menuOpen = false
                                                             showRenameFolderDialog = true
@@ -1587,8 +1585,8 @@ fun CloudDriveScreen(
                                                         }
                                                     )
                                                     DropdownMenuItem(
-                                                        text = { Text("Delete", color = Color(0xFFEF4444)) },
-                                                        leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = Color(0xFFEF4444)) },
+                                                        text = { Text("Delete", color = MaterialTheme.telefyColors.danger) },
+                                                        leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.telefyColors.danger) },
                                                         onClick = {
                                                             menuOpen = false
                                                             folderToDelete = folder
@@ -1601,15 +1599,15 @@ fun CloudDriveScreen(
                                             Text(
                                                 text = folder.name,
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = 13.5.sp,
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
                                                 text = "$subCount সাব-ফোল্ডার • $fileCount ফাইল",
-                                                fontSize = 10.sp,
-                                                color = Color.Gray
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -1640,15 +1638,15 @@ fun CloudDriveScreen(
 
             item(key = "cloud_gallery_header") {
                 Column {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm), modifier = Modifier.padding(bottom = 8.dp)) {
                         listOf(0 to "All Sizes", 10 to "> 10 MB", 100 to "> 100 MB").forEach { (mb, lbl) ->
                             val active = cloudSizeFilterMb == mb
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (active) Color(0xFF38BDF8) else MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = if (active) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.surfaceVariant,
                                 onClick = { cloudSizeFilterMb = mb }
                             ) {
-                                Text(lbl, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (active) Color(0xFF021627) else MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = if (active) MaterialTheme.telefyColors.onCloud else MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                             }
                         }
                     }
@@ -1660,21 +1658,21 @@ fun CloudDriveScreen(
                         Column {
                             Text(
                                 text = "Cloud Media Gallery",
-                                fontSize = 17.sp,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "তারিখ অনুযায়ী সাজানো • বড়/ছোট ভিউ পরিবর্তন করুন",
-                                fontSize = 10.5.sp,
-                                color = Color.Gray
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
                         // Multi-Style View Switcher: 1x Large, 2x Medium, 3x Compact
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = BrandAccent.copy(alpha = 0.14f),
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                             modifier = Modifier.clickable {
                                 cloudGalleryCols = when (cloudGalleryCols) {
                                     1 -> 2
@@ -1694,7 +1692,7 @@ fun CloudDriveScreen(
                                         else -> Icons.Rounded.Apps
                                     },
                                     contentDescription = "Switch View",
-                                    tint = BrandAccent,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
@@ -1704,8 +1702,8 @@ fun CloudDriveScreen(
                                         2 -> "2x মাঝারি"
                                         else -> "3x ছোট"
                                     },
-                                    color = BrandAccent,
-                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1721,7 +1719,7 @@ fun CloudDriveScreen(
                         Triple("Audio", Icons.Rounded.MusicNote, cloudAudio.size)
                     )
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                         modifier = Modifier.fillMaxWidth()
@@ -1735,11 +1733,11 @@ fun CloudDriveScreen(
                             galleryTabs.forEachIndexed { idx, (label, iconVec, cnt) ->
                                 val isSel = cloudGalleryTab == idx
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSel) BrandAccent else Color.Transparent,
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (isSel) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .clickable { cloudGalleryTab = idx }
                                 ) {
                                     Row(
@@ -1750,15 +1748,15 @@ fun CloudDriveScreen(
                                         Icon(
                                             imageVector = iconVec,
                                             contentDescription = label,
-                                            tint = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(14.dp)
                                         )
-                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
                                         Text(
                                             text = "$label ($cnt)",
-                                            fontSize = 11.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1
                                         )
                                     }
@@ -1795,9 +1793,9 @@ fun CloudDriveScreen(
             if (selectedCloudMediaMap.isNotEmpty()) {
                 item(key = "cloud_gallery_multiselect_bar") {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF161B26),
-                        border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.telefyColors.cloud.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -1807,16 +1805,16 @@ fun CloudDriveScreen(
                         ) {
                             Text(
                                 text = "${selectedCloudMediaMap.size} selected",
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
+                                style = MaterialTheme.typography.labelMedium
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(
                                     onClick = { showMoveFolderPicker = true },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("📂 Move", color = Color(0xFFF59E0B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("📂 Move", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                                 TextButton(
                                     onClick = {
@@ -1827,7 +1825,7 @@ fun CloudDriveScreen(
                                     },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("⬇️ Download", color = Color(0xFF38BDF8), fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                    Text("⬇️ Download", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                                 TextButton(
                                     onClick = {
@@ -1840,7 +1838,7 @@ fun CloudDriveScreen(
                                     },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("🔒 Vault", color = Color(0xFFA855F7), fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                    Text("🔒 Vault", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                                 TextButton(
                                     onClick = {
@@ -1855,7 +1853,7 @@ fun CloudDriveScreen(
                                     },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("🔗 Share", color = Color(0xFF10B981), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("🔗 Share", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                                 TextButton(
                                     onClick = {
@@ -1867,13 +1865,13 @@ fun CloudDriveScreen(
                                     },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("🗑️", fontSize = 12.sp)
+                                    Text("🗑️", style = MaterialTheme.typography.labelMedium)
                                 }
                                 TextButton(
                                     onClick = { selectedCloudMediaMap.clear() },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("✕", color = Color.Gray, fontSize = 12.sp)
+                                    Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -1884,7 +1882,7 @@ fun CloudDriveScreen(
             // v12.18 Date / Folder Toggle + 1-Tap Folder Filter Chips
             if (rawMediaList.isNotEmpty()) {
                 item(key = "cloud_gallery_folder_strip") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                         androidx.compose.foundation.lazy.LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1892,30 +1890,30 @@ fun CloudDriveScreen(
                         ) {
                             item {
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (!cloudGalleryGroupByFolder) BrandAccent else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (!cloudGalleryGroupByFolder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable { cloudGalleryGroupByFolder = false }
                                 ) {
                                     Text(
                                         text = "📅 By Date",
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (!cloudGalleryGroupByFolder) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (!cloudGalleryGroupByFolder) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
                             }
                             item {
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (cloudGalleryGroupByFolder) Color(0xFF10B981) else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (cloudGalleryGroupByFolder) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable { cloudGalleryGroupByFolder = true }
                                 ) {
                                     Text(
                                         text = "📁 By Folder",
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (cloudGalleryGroupByFolder) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (cloudGalleryGroupByFolder) MaterialTheme.telefyColors.onSuccess else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
@@ -1923,13 +1921,13 @@ fun CloudDriveScreen(
                             item {
                                 val isAll = selectedCloudFolderFilter == null
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.small,
                                     color = if (isAll) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.clickable { selectedCloudFolderFilter = null }
                                 ) {
                                     Text(
                                         text = "All (${rawMediaList.size})",
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = if (isAll) FontWeight.Bold else FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
@@ -1940,17 +1938,17 @@ fun CloudDriveScreen(
                                 val (fName, fCnt) = folderCounts[fIdx]
                                 val isSel = selectedCloudFolderFilter == fName
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSel) BrandAccent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.clickable {
                                         selectedCloudFolderFilter = if (isSel) null else fName
                                     }
                                 ) {
                                     Text(
                                         text = "📁 $fName ($fCnt)",
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                                     )
                                 }
@@ -1974,8 +1972,8 @@ fun CloudDriveScreen(
                             1 -> "ক্লাউডে কোনো ভিডিও এখনো ব্যাকআপ করা নেই"
                             else -> "ক্লাউডে কোনো অডিও ফাইল এখনো ব্যাকআপ করা নেই"
                         },
-                        color = Color.Gray,
-                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
                 }
@@ -1992,14 +1990,14 @@ fun CloudDriveScreen(
                         ) {
                             Text(
                                 text = dateLabel,
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "${dateItems.size} টি",
-                                fontSize = 11.sp,
-                                color = Color.Gray
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -2008,7 +2006,7 @@ fun CloudDriveScreen(
                     items(rows, key = { row -> "row_${cloudGalleryTab}_${cols}_${row.first().id}" }) { rowItems ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                         ) {
                             rowItems.forEach { mediaItem ->
                                 val itemHeight = when (cols) {
@@ -2018,16 +2016,16 @@ fun CloudDriveScreen(
                                 }
                                 val isMediaSel = selectedCloudMediaMap.containsKey(mediaItem.id.ifBlank { mediaItem.path })
                                 Card(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     colors = CardDefaults.cardColors(
-                                        containerColor = if (cloudGalleryTab == 2) Color(0xFF1E1B3A) else Color(0xFF0F172A)
+                                        containerColor = if (cloudGalleryTab == 2) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceContainerHigh
                                     ),
                                     border = BorderStroke(
                                         if (isMediaSel) 2.5.dp else 0.8.dp,
-                                        if (isMediaSel) Color(0xFF38BDF8) else when (cloudGalleryTab) {
-                                            0 -> Color(0xFF10B981).copy(alpha = 0.45f)
-                                            1 -> Color(0xFF38BDF8).copy(alpha = 0.45f)
-                                            else -> Color(0xFF8B5CF6).copy(alpha = 0.45f)
+                                        if (isMediaSel) MaterialTheme.telefyColors.cloud else when (cloudGalleryTab) {
+                                            0 -> MaterialTheme.telefyColors.success.copy(alpha = 0.45f)
+                                            1 -> MaterialTheme.telefyColors.cloud.copy(alpha = 0.45f)
+                                            else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
                                         }
                                     ),
                                     modifier = Modifier
@@ -2057,13 +2055,13 @@ fun CloudDriveScreen(
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .padding(12.dp),
+                                                .padding(MaterialTheme.spacing.md),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Box(
                                                 modifier = Modifier
                                                     .size(56.dp)
-                                                    .clip(RoundedCornerShape(12.dp)),
+                                                    .clip(MaterialTheme.shapes.small),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 com.teledrive.app.ui.components.RealAudioThumbnail(
@@ -2071,28 +2069,28 @@ fun CloudDriveScreen(
                                                     modifier = Modifier.fillMaxSize()
                                                 )
                                             }
-                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = mediaItem.name,
                                                     color = Color.White,
                                                     fontWeight = FontWeight.Bold,
-                                                    fontSize = 13.5.sp,
+                                                    style = MaterialTheme.typography.bodyMedium,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                                 Spacer(modifier = Modifier.height(3.dp))
                                                 Text(
                                                     text = "${formatCloudDocTime(mediaItem.lastModified)} • ${DeviceStorageManager.formatSize(mediaItem.sizeBytes)}",
-                                                    color = Color(0xFFA78BFA),
-                                                    fontSize = 11.sp
+                                                    color = MaterialTheme.colorScheme.tertiary,
+                                                    style = MaterialTheme.typography.labelSmall
                                                 )
                                             }
                                             Box(
                                                 modifier = Modifier
                                                     .size(38.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color(0xFF8B5CF6)),
+                                                    .background(MaterialTheme.colorScheme.tertiary),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(22.dp))
@@ -2153,7 +2151,7 @@ fun CloudDriveScreen(
                                                     .padding(5.dp)
                                                     .size(20.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color(0xFF10B981)),
+                                                    .background(MaterialTheme.telefyColors.success),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
@@ -2171,7 +2169,7 @@ fun CloudDriveScreen(
                                                         Text(
                                                             text = mediaItem.name,
                                                             color = Color.White,
-                                                            fontSize = if (cols == 1) 12.sp else 10.sp,
+                                                            style = if (cols == 1) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall,
                                                             fontWeight = FontWeight.SemiBold,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
@@ -2179,8 +2177,8 @@ fun CloudDriveScreen(
                                                         if (cols == 1) {
                                                             Text(
                                                                 text = "${formatCloudDocTime(mediaItem.lastModified)} • ${DeviceStorageManager.formatSize(mediaItem.sizeBytes)}",
-                                                                color = Color.LightGray,
-                                                                fontSize = 10.sp
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                style = MaterialTheme.typography.labelSmall
                                                             )
                                                         }
                                                     }
@@ -2210,19 +2208,19 @@ fun CloudDriveScreen(
                 ) {
                     Text(
                         text = "Cloud Photo & Video Albums (টেলিগ্রাম ব্যাকআপ)",
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
 
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
                     val displayAlbums = allAlbums
 
                     if (displayAlbums.isEmpty()) {
                         item {
-                            Text("গ্যালারিতে কোনো অ্যালবাম পাওয়া যায়নি", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(12.dp))
+                            Text("গ্যালারিতে কোনো অ্যালবাম পাওয়া যায়নি", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(MaterialTheme.spacing.md))
                         }
                     } else {
                         items(displayAlbums) { album ->
@@ -2235,7 +2233,7 @@ fun CloudDriveScreen(
                                 .height(140.dp)
                                 .bounceClick()
                                 .clickable { selectedCloudAlbum = album },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
                             ),
@@ -2255,7 +2253,7 @@ fun CloudDriveScreen(
                                     Box(
                                         modifier = Modifier
                                             .size(36.dp)
-                                            .background(Color(0xFF10B981).copy(alpha = 0.15f), RoundedCornerShape(10.dp)),
+                                            .background(MaterialTheme.telefyColors.success.copy(alpha = 0.15f), MaterialTheme.shapes.small),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
@@ -2264,18 +2262,18 @@ fun CloudDriveScreen(
                                                 album.name.contains("Screenshot", ignoreCase = true) -> "📱"
                                                 else -> "📁"
                                             },
-                                            fontSize = 18.sp
+                                            style = MaterialTheme.typography.titleLarge
                                         )
                                     }
 
                                     // Cloud Badge
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(Color(0xFF10B981).copy(alpha = 0.2f))
+                                            .clip(MaterialTheme.shapes.extraSmall)
+                                            .background(MaterialTheme.telefyColors.success.copy(alpha = 0.2f))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
-                                        Text("Cloud ☁️", color = Color(0xFF10B981), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                        Text("Cloud ☁️", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                     }
                                 }
 
@@ -2283,16 +2281,16 @@ fun CloudDriveScreen(
                                     Text(
                                         text = album.name,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         maxLines = 1,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = "$backedUp / $total Backed Up",
-                                        fontSize = 10.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (backedUp >= total && total > 0) Color(0xFF10B981) else Color(0xFFF59E0B)
+                                        color = if (backedUp >= total && total > 0) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning
                                     )
                                 }
                             }
@@ -2311,12 +2309,12 @@ fun CloudDriveScreen(
     if (activeOrPendingCloud.isNotEmpty()) {
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E232F)),
-                border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.4f)),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                border = BorderStroke(1.dp, MaterialTheme.telefyColors.cloud.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -2324,14 +2322,14 @@ fun CloudDriveScreen(
                     ) {
                         Text(
                             text = "Cloud Backup Queue (${activeOrPendingCloud.size})",
-                            color = Color(0xFF38BDF8),
+                            color = MaterialTheme.telefyColors.cloud,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
                             text = "Live Sync ⚡",
-                            color = Color.LightGray,
-                            fontSize = 11.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
 
@@ -2350,40 +2348,40 @@ fun CloudDriveScreen(
                                         progress = { task.progress },
                                         modifier = Modifier.size(16.dp),
                                         strokeWidth = 2.dp,
-                                        color = Color(0xFF38BDF8)
+                                        color = MaterialTheme.telefyColors.cloud
                                     )
                                 } else {
                                     Icon(
                                         imageVector = Icons.Rounded.Schedule,
                                         contentDescription = null,
-                                        tint = Color(0xFFE89624),
+                                        tint = MaterialTheme.telefyColors.warning,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                                 Column {
                                     Text(
                                         text = task.fileItem.name,
-                                        color = Color.White,
-                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = if (isUp) "Uploading • ${task.formattedSpeed}" else "Pending in Queue",
-                                        color = if (isUp) Color(0xFF38BDF8) else Color(0xFFE89624),
-                                        fontSize = 10.sp
+                                        color = if (isUp) MaterialTheme.telefyColors.cloud else MaterialTheme.telefyColors.warning,
+                                        style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                             }
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = if (isUp) Color(0xFF0284C7).copy(alpha = 0.2f) else Color(0xFFE89624).copy(alpha = 0.15f)
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = if (isUp) MaterialTheme.telefyColors.cloud.copy(alpha = 0.2f) else MaterialTheme.telefyColors.warning.copy(alpha = 0.15f)
                             ) {
                                 Text(
                                     text = if (isUp) "$pct%" else "Pending",
-                                    color = if (isUp) Color(0xFF38BDF8) else Color(0xFFE89624),
-                                    fontSize = 10.sp,
+                                    color = if (isUp) MaterialTheme.telefyColors.cloud else MaterialTheme.telefyColors.warning,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -2408,21 +2406,21 @@ fun CloudDriveScreen(
                 Text(
                     text = "Recent Cloud Documents",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (backedUpFiles.isNotEmpty()) {
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(BrandAccent.copy(alpha = 0.15f))
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
                             .padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = "${backedUpFiles.size}",
-                            color = BrandAccent,
-                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -2438,7 +2436,7 @@ fun CloudDriveScreen(
                         Icon(
                             imageVector = Icons.Rounded.Archive,
                             contentDescription = "Download Bundle ZIP",
-                            tint = Color(0xFF10B981),
+                            tint = MaterialTheme.telefyColors.success,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -2447,15 +2445,15 @@ fun CloudDriveScreen(
                 listOf(1, 3, 4, 5).forEach { cols ->
                     val selected = cloudDocsColumns == cols
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (selected) BrandAccent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.clickable { cloudDocsColumns = cols }
                     ) {
                         Text(
                             text = "${cols}x",
-                            fontSize = 10.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                         )
                     }
@@ -2466,8 +2464,8 @@ fun CloudDriveScreen(
                 ) {
                     Text(
                         text = if (showAllCloudDocs) "Less" else "All",
-                        color = BrandAccent,
-                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -2489,7 +2487,7 @@ fun CloudDriveScreen(
         } else if (displayedFiles.isEmpty()) {
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 ) {
@@ -2497,11 +2495,11 @@ fun CloudDriveScreen(
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(36.dp))
+                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = MaterialTheme.telefyColors.success, modifier = Modifier.size(36.dp))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("কোনো ক্লাউড ফাইল ব্যাকআপ করা নেই", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text("উপরের অ্যালবাম থেকে ছবি বা ভিডিও সিলেক্ট করে ব্যাকআপ করুন। ব্যাকআপ করা ফাইল সরাসরি টেলিগ্রামে সিঙ্ক হবে।", fontSize = 11.sp, color = Color.Gray, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("কোনো ক্লাউড ফাইল ব্যাকআপ করা নেই", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
+                        Text("উপরের অ্যালবাম থেকে ছবি বা ভিডিও সিলেক্ট করে ব্যাকআপ করুন। ব্যাকআপ করা ফাইল সরাসরি টেলিগ্রামে সিঙ্ক হবে।", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             }
@@ -2575,9 +2573,9 @@ fun CloudDriveScreen(
     ) {
         FloatingActionButton(
             onClick = { showFabMenu = true },
-            containerColor = BrandAccent,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(18.dp)
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = MaterialTheme.shapes.medium
         ) {
             Icon(Icons.Rounded.Add, contentDescription = "Create or Upload", modifier = Modifier.size(26.dp))
         }
@@ -2588,7 +2586,7 @@ fun CloudDriveScreen(
         ) {
             DropdownMenuItem(
                 text = { Text("New Folder", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, tint = BrandAccent) },
+                leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 onClick = {
                     showFabMenu = false
                     newFolderParentId = null
@@ -2598,7 +2596,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Upload File", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = Color(0xFF10B981)) },
+                leadingIcon = { Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = MaterialTheme.telefyColors.success) },
                 onClick = {
                     showFabMenu = false
                     nestedFilePickerLauncher.launch("*/*")
@@ -2606,7 +2604,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Sync Cloud Vault", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null, tint = MaterialTheme.telefyColors.cloud) },
                 onClick = {
                     showFabMenu = false
                     Toast.makeText(context, "টেলিগ্রাম ক্লাউডের সাথে ডেটা সিঙ্ক হচ্ছে... 🔄", Toast.LENGTH_SHORT).show()
@@ -2629,7 +2627,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Clean Duplicate Refs", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.CleaningServices, contentDescription = null, tint = Color(0xFF22C55E)) },
+                leadingIcon = { Icon(Icons.Rounded.CleaningServices, contentDescription = null, tint = MaterialTheme.telefyColors.success) },
                 onClick = {
                     showFabMenu = false
                     val removed = CloudFolderManager.cleanupDuplicateCloudRefs(context)
@@ -2647,7 +2645,7 @@ fun CloudDriveScreen(
             var showImportMirrorDialog by remember { mutableStateOf(false) }
             DropdownMenuItem(
                 text = { Text("Cloud Trash (30d)", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = Color(0xFFEF4444)) },
+                leadingIcon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = MaterialTheme.telefyColors.danger) },
                 onClick = {
                     showFabMenu = false
                     CloudFolderManager.purgeExpiredTrash(context)
@@ -2656,7 +2654,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Clean Empty Folders", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.FolderDelete, contentDescription = null, tint = Color(0xFFF59E0B)) },
+                leadingIcon = { Icon(Icons.Rounded.FolderDelete, contentDescription = null, tint = MaterialTheme.telefyColors.warning) },
                 onClick = {
                     showFabMenu = false
                     val removed = CloudFolderManager.cleanEmptyFolders(context)
@@ -2666,7 +2664,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Quota & Type Breakdown", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.PieChart, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                leadingIcon = { Icon(Icons.Rounded.PieChart, contentDescription = null, tint = MaterialTheme.telefyColors.cloud) },
                 onClick = {
                     showFabMenu = false
                     showBreakdownDialog = true
@@ -2674,7 +2672,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Mirror Folder Metadata", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Sync, contentDescription = null, tint = Color(0xFF10B981)) },
+                leadingIcon = { Icon(Icons.Rounded.Sync, contentDescription = null, tint = MaterialTheme.telefyColors.success) },
                 onClick = {
                     showFabMenu = false
                     val json = CloudFolderManager.exportMirrorJson(context)
@@ -2693,7 +2691,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Import Mirror Metadata", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null, tint = MaterialTheme.telefyColors.cloud) },
                 onClick = {
                     showFabMenu = false
                     showImportMirrorDialog = true
@@ -2703,15 +2701,15 @@ fun CloudDriveScreen(
                 var mirrorInput by remember { mutableStateOf("") }
                 AlertDialog(
                     onDismissRequest = { showImportMirrorDialog = false },
-                    containerColor = Color(0xFF141824),
-                    title = { Text("Import Folder Mirror JSON", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp) },
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    title = { Text("Import Folder Mirror JSON", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
                     text = {
                         OutlinedTextField(
                             value = mirrorInput,
                             onValueChange = { mirrorInput = it },
-                            label = { Text("Paste Mirror JSON", fontSize = 12.sp) },
+                            label = { Text("Paste Mirror JSON", style = MaterialTheme.typography.labelMedium) },
                             singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface)
                         )
                     },
                     confirmButton = {
@@ -2723,7 +2721,7 @@ fun CloudDriveScreen(
                         }) { Text("Import") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showImportMirrorDialog = false }) { Text("Cancel", color = Color.Gray) }
+                        TextButton(onClick = { showImportMirrorDialog = false }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 )
             }
@@ -2731,13 +2729,13 @@ fun CloudDriveScreen(
                 val trashList by CloudFolderManager.trashItems.collectAsState()
                 AlertDialog(
                     onDismissRequest = { showCloudTrashDialog = false },
-                    containerColor = Color(0xFF141824),
-                    title = { Text("🗑️ Cloud Trash (30-Day Recovery)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp) },
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    title = { Text("🗑️ Cloud Trash (30-Day Recovery)", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
                     text = {
                         if (trashList.isEmpty()) {
-                            Text("Trash is empty. Deleted cloud items stay here for 30 days.", color = Color.LightGray, fontSize = 12.sp)
+                            Text("Trash is empty. Deleted cloud items stay here for 30 days.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                                 trashList.take(8).forEach { item ->
                                     Row(
                                         modifier = Modifier
@@ -2753,12 +2751,12 @@ fun CloudDriveScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(item.fileRef.name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                        Text(item.fileRef.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                         TextButton(onClick = {
                                             CloudFolderManager.restoreFromTrash(context, item.id)
                                             refreshCloudData()
                                         }) {
-                                            Text("Restore", color = Color(0xFF22C55E), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("Restore", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -2770,11 +2768,11 @@ fun CloudDriveScreen(
                             TextButton(onClick = {
                                 CloudFolderManager.emptyTrash(context)
                                 showCloudTrashDialog = false
-                            }) { Text("Empty Trash", color = Color(0xFFEF4444)) }
+                            }) { Text("Empty Trash", color = MaterialTheme.telefyColors.danger) }
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showCloudTrashDialog = false }) { Text("Close", color = Color.Gray) }
+                        TextButton(onClick = { showCloudTrashDialog = false }) { Text("Close", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 )
             }
@@ -2786,30 +2784,30 @@ fun CloudDriveScreen(
                 val totalB = (imgBytes + vidBytes + docBytes + audBytes).coerceAtLeast(1L).toFloat()
                 AlertDialog(
                     onDismissRequest = { showBreakdownDialog = false },
-                    containerColor = Color(0xFF141824),
-                    title = { Text("📊 Cloud Storage Breakdown", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp) },
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    title = { Text("📊 Cloud Storage Breakdown", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp))) {
-                                Box(modifier = Modifier.weight((imgBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(Color(0xFF38BDF8)))
-                                Box(modifier = Modifier.weight((vidBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(Color(0xFF8B5CF6)))
-                                Box(modifier = Modifier.weight((docBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(Color(0xFF10B981)))
-                                Box(modifier = Modifier.weight((audBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(Color(0xFFF59E0B)))
+                        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+                            Row(modifier = Modifier.fillMaxWidth().height(MaterialTheme.spacing.md).clip(MaterialTheme.shapes.extraSmall)) {
+                                Box(modifier = Modifier.weight((imgBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(MaterialTheme.telefyColors.cloud))
+                                Box(modifier = Modifier.weight((vidBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(MaterialTheme.colorScheme.tertiary))
+                                Box(modifier = Modifier.weight((docBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(MaterialTheme.telefyColors.success))
+                                Box(modifier = Modifier.weight((audBytes / totalB).coerceAtLeast(0.05f)).fillMaxHeight().background(MaterialTheme.telefyColors.warning))
                             }
-                            Text("📷 Photos: ${backedUpFiles.count { it.type == FileType.IMAGE }} (${imgBytes / (1024 * 1024)} MB)", color = Color(0xFF38BDF8), fontSize = 12.sp)
-                            Text("🎬 Videos: ${backedUpFiles.count { it.type == FileType.VIDEO }} (${vidBytes / (1024 * 1024)} MB)", color = Color(0xFF8B5CF6), fontSize = 12.sp)
-                            Text("📄 Docs: ${backedUpFiles.count { it.type == FileType.DOCUMENT || it.type == FileType.OTHER }} (${docBytes / (1024 * 1024)} MB)", color = Color(0xFF10B981), fontSize = 12.sp)
-                            Text("🎵 Audio: ${backedUpFiles.count { it.type == FileType.AUDIO }} (${audBytes / (1024 * 1024)} MB)", color = Color(0xFFF59E0B), fontSize = 12.sp)
+                            Text("📷 Photos: ${backedUpFiles.count { it.type == FileType.IMAGE }} (${imgBytes / (1024 * 1024)} MB)", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
+                            Text("🎬 Videos: ${backedUpFiles.count { it.type == FileType.VIDEO }} (${vidBytes / (1024 * 1024)} MB)", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium)
+                            Text("📄 Docs: ${backedUpFiles.count { it.type == FileType.DOCUMENT || it.type == FileType.OTHER }} (${docBytes / (1024 * 1024)} MB)", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelMedium)
+                            Text("🎵 Audio: ${backedUpFiles.count { it.type == FileType.AUDIO }} (${audBytes / (1024 * 1024)} MB)", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelMedium)
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showBreakdownDialog = false }) { Text("OK", color = Color.White) }
+                        TextButton(onClick = { showBreakdownDialog = false }) { Text("OK", color = MaterialTheme.colorScheme.onSurface) }
                     }
                 )
             }
             DropdownMenuItem(
                 text = { Text("Export Cloud List (CSV)", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.TableChart, contentDescription = null, tint = Color(0xFF10B981)) },
+                leadingIcon = { Icon(Icons.Rounded.TableChart, contentDescription = null, tint = MaterialTheme.telefyColors.success) },
                 onClick = {
                     showFabMenu = false
                     try {
@@ -2831,7 +2829,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Share Cloud File List", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, tint = Color(0xFFF59E0B)) },
+                leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, tint = MaterialTheme.telefyColors.warning) },
                 onClick = {
                     showFabMenu = false
                     val listText = backedUpFiles.take(30).joinToString("\n") { "• ${it.name} (${it.formattedSize})" }
@@ -2844,7 +2842,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Copy Cloud Summary Link", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null, tint = MaterialTheme.telefyColors.cloud) },
                 onClick = {
                     showFabMenu = false
                     val shareText = "☁️ TeleDrive Cloud Vault • ${backedUpFiles.size} files synced securely on Telegram"
@@ -2855,7 +2853,7 @@ fun CloudDriveScreen(
             )
             DropdownMenuItem(
                 text = { Text("Download Bundle (ZIP)", fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(Icons.Rounded.Archive, contentDescription = null, tint = Color(0xFFF59E0B)) },
+                leadingIcon = { Icon(Icons.Rounded.Archive, contentDescription = null, tint = MaterialTheme.telefyColors.warning) },
                 onClick = {
                     showFabMenu = false
                     showBundleDownloadDialog = true
@@ -2901,7 +2899,7 @@ fun CloudDriveScreen(
                 Text(
                     "📦 Bundle Backup Downloader",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    style = MaterialTheme.typography.titleMedium
                 )
             },
             text = {
@@ -2909,14 +2907,14 @@ fun CloudDriveScreen(
                     if (bundleState.isRunning || bundleState.isCompleted || bundleState.error != null) {
                         Text(
                             text = bundleState.statusMessage.ifBlank { bundleState.error ?: "" },
-                            fontSize = 12.sp,
-                            color = if (bundleState.error != null) Color(0xFFEF4444) else MaterialTheme.colorScheme.onSurface
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (bundleState.error != null) MaterialTheme.telefyColors.danger else MaterialTheme.colorScheme.onSurface
                         )
                         if (bundleState.isRunning || bundleState.isCompleted) {
                             LinearProgressIndicator(
                                 progress = { bundleState.progress.coerceIn(0f, 1f) },
                                 modifier = Modifier.fillMaxWidth().height(8.dp),
-                                color = Color(0xFF10B981)
+                                color = MaterialTheme.telefyColors.success
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -2924,13 +2922,13 @@ fun CloudDriveScreen(
                             ) {
                                 Text(
                                     "${bundleState.completedFiles}/${bundleState.totalFiles} ফাইল (${(bundleState.progress * 100).toInt()}%)",
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     bundleState.speedText,
-                                    fontSize = 11.sp,
-                                    color = BrandAccent,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -2938,40 +2936,40 @@ fun CloudDriveScreen(
                         if (bundleState.partPaths.size > 1) {
                             Text(
                                 "তৈরি হয়েছে ${bundleState.partPaths.size}টি পার্ট (Downloads/TeleDrive_Backups/)",
-                                fontSize = 11.sp,
-                                color = Color(0xFF10B981)
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.telefyColors.success
                             )
                         }
                     } else {
                         Text(
                             "সব ব্যাকআপ ফাইল একসাথে ডাউনলোড করে একটি ১০/২০/৫০ GB+ ZIP আর্কাইভে প্যাক করুন (4x Turbo Speed):",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             FilterChip(
                                 selected = selectedFilter == 0,
                                 onClick = { selectedFilter = 0 },
-                                label = { Text("সব (${backedUpFiles.size})", fontSize = 11.sp) }
+                                label = { Text("সব (${backedUpFiles.size})", style = MaterialTheme.typography.labelSmall) }
                             )
                             FilterChip(
                                 selected = selectedFilter == 1,
                                 onClick = { selectedFilter = 1 },
-                                label = { Text("Media", fontSize = 11.sp) }
+                                label = { Text("Media", style = MaterialTheme.typography.labelSmall) }
                             )
                             FilterChip(
                                 selected = selectedFilter == 2,
                                 onClick = { selectedFilter = 2 },
-                                label = { Text("Docs", fontSize = 11.sp) }
+                                label = { Text("Docs", style = MaterialTheme.typography.labelSmall) }
                             )
                         }
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
                             Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("মোট ফাইল: ${targetFiles.size} টি • সাইজ: ${formatGbMb(totalSizeBytes)}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text("ফোনে খালি জায়গা: ${formatGbMb(freeBytes)}", fontSize = 11.sp, color = Color.Gray)
+                                Text("মোট ফাইল: ${targetFiles.size} টি • সাইজ: ${formatGbMb(totalSizeBytes)}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                Text("ফোনে খালি জায়গা: ${formatGbMb(freeBytes)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Row(
@@ -2984,19 +2982,19 @@ fun CloudDriveScreen(
                                 modifier = Modifier.weight(1f).clickable { skipAlreadyBundled = !skipAlreadyBundled }
                             ) {
                                 Checkbox(checked = skipAlreadyBundled, onCheckedChange = { skipAlreadyBundled = it })
-                                Text("আগের ডাউনলোড বাদে নতুন ফাইল (${bundledKeys.size} টি সেভড)", fontSize = 11.sp)
+                                Text("আগের ডাউনলোড বাদে নতুন ফাইল (${bundledKeys.size} টি সেভড)", style = MaterialTheme.typography.labelSmall)
                             }
                             if (bundledKeys.isNotEmpty()) {
                                 TextButton(
                                     onClick = { TransferManager.clearBundledHistory(context) },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                 ) {
-                                    Text("Reset", fontSize = 11.sp, color = Color(0xFFEF4444))
+                                    Text("Reset", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.telefyColors.danger)
                                 }
                             }
                         }
 
-                        Text("এই বারে সর্বোচ্চ কত GB নেবেন (Batch):", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("এই বারে সর্বোচ্চ কত GB নেবেন (Batch):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         val batchOptions = listOf(
                             "5 GB" to (5L * 1024L * 1024L * 1024L),
                             "10 GB" to (10L * 1024L * 1024L * 1024L),
@@ -3008,12 +3006,12 @@ fun CloudDriveScreen(
                                 FilterChip(
                                     selected = selectedBatchBytes == bytesVal,
                                     onClick = { selectedBatchBytes = bytesVal },
-                                    label = { Text(label, fontSize = 11.sp) }
+                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
                                 )
                             }
                         }
 
-                        Text("প্রতি ZIP ফাইলের সাইজ বেছে নিন:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("প্রতি ZIP ফাইলের সাইজ বেছে নিন:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         val partOptions = listOf(
                             "5 GB" to (5L * 1024L * 1024L * 1024L),
                             "10 GB" to (10L * 1024L * 1024L * 1024L),
@@ -3025,7 +3023,7 @@ fun CloudDriveScreen(
                                 FilterChip(
                                     selected = selectedPartBytes == bytesVal,
                                     onClick = { selectedPartBytes = bytesVal },
-                                    label = { Text(label, fontSize = 11.sp) }
+                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) }
                                 )
                             }
                         }
@@ -3036,8 +3034,8 @@ fun CloudDriveScreen(
                             text = if (targetFiles.isEmpty()) "নতুন কোনো ফাইল বাকি নেই (Reset চাপলে আবার শুরু থেকে নেওয়া যাবে)"
                             else if (selectedPartBytes == 0L) "এই ব্যাচের ${targetFiles.size}টি ফাইল ১টি ZIP-এ সেভ হবে"
                             else "এই ব্যাচে আনুমানিক $estParts টি ZIP ফাইল তৈরি হবে (Downloads/TeleDrive_Backups/)",
-                            fontSize = 11.sp,
-                            color = if (targetFiles.isEmpty()) Color(0xFFF59E0B) else Color(0xFF10B981)
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (targetFiles.isEmpty()) MaterialTheme.telefyColors.warning else MaterialTheme.telefyColors.success
                         )
                     }
                 }
@@ -3045,7 +3043,7 @@ fun CloudDriveScreen(
             confirmButton = {
                 if (bundleState.isRunning) {
                     TextButton(onClick = { TransferManager.cancelBundleDownload() }) {
-                        Text("বাতিল করুন", color = Color(0xFFEF4444))
+                        Text("বাতিল করুন", color = MaterialTheme.telefyColors.danger)
                     }
                 } else if (bundleState.isCompleted || bundleState.error != null) {
                     Button(onClick = {
@@ -3125,7 +3123,7 @@ private fun ProCloudDocumentCard(
     val formattedDate = remember(file.lastModified) { formatCloudDocTime(file.lastModified) }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
         ),
@@ -3145,9 +3143,9 @@ private fun ProCloudDocumentCard(
             Box(
                 modifier = Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(12.dp)),
+                    .border(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center
             ) {
                 when (file.type) {
@@ -3195,12 +3193,12 @@ private fun ProCloudDocumentCard(
                         Text(
                             text = videoDurationLabel,
                             color = Color.White,
-                            fontSize = 8.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(3.dp)
-                                .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                                .background(Color.Black.copy(alpha = 0.7f), MaterialTheme.shapes.extraSmall)
                                 .padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }
@@ -3212,10 +3210,10 @@ private fun ProCloudDocumentCard(
                     }
                     else -> {
                         val (iconVec, tintCol) = when (file.type) {
-                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to Color(0xFFEF4444)
-                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to Color(0xFFF59E0B)
-                            FileType.APK -> Icons.Rounded.Android to Color(0xFF10B981)
-                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to BrandAccent
+                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to MaterialTheme.telefyColors.danger
+                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to MaterialTheme.telefyColors.warning
+                            FileType.APK -> Icons.Rounded.Android to MaterialTheme.telefyColors.success
+                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to MaterialTheme.colorScheme.primary
                         }
                         Box(
                             modifier = Modifier
@@ -3229,19 +3227,19 @@ private fun ProCloudDocumentCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.md))
 
             // File Title, Date/Time, Size & Cloud Badge
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = file.name,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.5.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
                 val isCloudOnly = remember(file.path) { file.path.isBlank() || !java.io.File(file.path).exists() }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -3249,41 +3247,41 @@ private fun ProCloudDocumentCard(
                 ) {
                     Text(
                         text = "$formattedDate • ${DeviceStorageManager.formatSize(file.sizeBytes)}",
-                        fontSize = 11.sp,
-                        color = Color.Gray,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (isCloudOnly) {
                         Surface(
-                            color = Color(0xFF0EA5E9).copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(6.dp)
+                            color = MaterialTheme.telefyColors.cloud.copy(alpha = 0.16f),
+                            shape = MaterialTheme.shapes.extraSmall
                         ) {
                             Text(
                                 text = "☁️ Cloud-Only",
-                                fontSize = 9.5.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF38BDF8),
+                                color = MaterialTheme.telefyColors.cloud,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                             )
                         }
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = SuccessGreen.copy(alpha = 0.14f)
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.telefyColors.success.copy(alpha = 0.14f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(11.dp))
+                            Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = MaterialTheme.telefyColors.success, modifier = Modifier.size(11.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
                                 text = "Cloud",
-                                color = SuccessGreen,
-                                fontSize = 9.5.sp,
+                                color = MaterialTheme.telefyColors.success,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -3316,12 +3314,12 @@ private fun ProCloudDocumentCard(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF0284C7).copy(alpha = 0.12f))
+                    .background(MaterialTheme.telefyColors.cloud.copy(alpha = 0.12f))
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Link,
                     contentDescription = "Copy Cloud Link",
-                    tint = Color(0xFF0284C7),
+                    tint = MaterialTheme.telefyColors.cloud,
                     modifier = Modifier.size(17.dp)
                 )
             }
@@ -3344,7 +3342,7 @@ private fun ProCloudDocumentGridCard(
         else -> 98.dp
     }
     Card(
-        shape = RoundedCornerShape(if (columns >= 4) 12.dp else 16.dp),
+        shape = if (columns >= 4) MaterialTheme.shapes.small else MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
         ),
@@ -3392,10 +3390,10 @@ private fun ProCloudDocumentGridCard(
                     }
                     else -> {
                         val (iconVec, tintCol) = when (file.type) {
-                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to Color(0xFFEF4444)
-                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to Color(0xFFF59E0B)
-                            FileType.APK -> Icons.Rounded.Android to Color(0xFF10B981)
-                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to BrandAccent
+                            FileType.DOCUMENT -> Icons.Rounded.PictureAsPdf to MaterialTheme.telefyColors.danger
+                            FileType.ARCHIVE -> Icons.Rounded.FolderZip to MaterialTheme.telefyColors.warning
+                            FileType.APK -> Icons.Rounded.Android to MaterialTheme.telefyColors.success
+                            else -> Icons.AutoMirrored.Rounded.InsertDriveFile to MaterialTheme.colorScheme.primary
                         }
                         Icon(
                             imageVector = iconVec,
@@ -3413,7 +3411,7 @@ private fun ProCloudDocumentGridCard(
                         .padding(4.dp)
                         .size(if (columns >= 4) 16.dp else 20.dp)
                         .clip(CircleShape)
-                        .background(SuccessGreen),
+                        .background(MaterialTheme.telefyColors.success),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(if (columns >= 4) 10.dp else 12.dp))
@@ -3431,18 +3429,18 @@ private fun ProCloudDocumentGridCard(
                     Text(
                         text = file.name,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = DeviceStorageManager.formatSize(file.sizeBytes),
-                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = onCopyLink, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Rounded.Link, contentDescription = "Link", tint = Color(0xFF0284C7), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Link, contentDescription = "Link", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(16.dp))
                 }
             }
         }

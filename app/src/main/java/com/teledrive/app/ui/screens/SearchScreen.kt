@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Clear
@@ -21,13 +20,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
 import com.teledrive.app.storage.DeviceStorageManager
 import com.teledrive.app.ui.components.FileListItem
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 
 enum class SearchFilter(val label: String) {
     ALL("All"),
@@ -100,7 +99,7 @@ fun SearchScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = MaterialTheme.spacing.lg, vertical = MaterialTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
@@ -116,14 +115,14 @@ fun SearchScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
 
             // Search Bar Input
             Surface(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
             ) {
                 Row(
@@ -147,7 +146,7 @@ fun SearchScreen(
                         placeholder = {
                             Text(
                                 "Search files, photos, people",
-                                fontSize = 14.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         },
@@ -156,7 +155,7 @@ fun SearchScreen(
                             unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = BrandAccent
+                            cursorColor = MaterialTheme.colorScheme.primary
                         ),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -198,7 +197,7 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Mic,
                                 contentDescription = "Voice Search",
-                                tint = BrandAccent,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -211,8 +210,8 @@ fun SearchScreen(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = MaterialTheme.spacing.lg, vertical = MaterialTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
         ) {
             items(SearchFilter.values()) { filter ->
                 val isSelected = selectedFilter == filter
@@ -220,15 +219,15 @@ fun SearchScreen(
                     modifier = Modifier
                         .bounceClick()
                         .clickable { selectedFilter = filter },
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isSelected) Color(0xFF1E2028) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                    shape = MaterialTheme.shapes.large,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 ) {
                     Text(
                         text = filter.label,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.lg, vertical = MaterialTheme.spacing.sm),
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -238,35 +237,35 @@ fun SearchScreen(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = MaterialTheme.spacing.lg, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
         ) {
             items(listOf("#ID_Card", "#Receipt", "#Screenshot", "#Document")) { tag ->
                 val active = searchQuery.equals(tag, ignoreCase = true)
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (active) Color(0xFF0EA5E9) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                    shape = MaterialTheme.shapes.small,
+                    color = if (active) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                     modifier = Modifier.clickable { searchQuery = if (active) "" else tag }
                 ) {
                     Text(
                         text = tag,
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        color = if (active) MaterialTheme.telefyColors.onCloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = MaterialTheme.spacing.xs)
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
 
         // Content: Results or Empty Illustration
         if (searchQuery.isBlank() && filteredResults.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp),
+                    .padding(MaterialTheme.spacing.xxl),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -291,19 +290,18 @@ fun SearchScreen(
 
                     Text(
                         text = "Search your files",
-                        fontSize = 20.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.sm))
 
                     Text(
                         text = "Find photos, videos, music, documents, and cloud backups across your device and Telegram Cloud",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        lineHeight = 18.sp
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }
@@ -311,21 +309,21 @@ fun SearchScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp),
+                    .padding(MaterialTheme.spacing.xxl),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "No matching files found for '$searchQuery'",
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = MaterialTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
             ) {
                 items(filteredResults) { file ->
                     FileListItem(file = file, onClick = { onOpenFile(file) })

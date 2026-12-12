@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 enum class ThemePreset(val displayName: String, val description: String, val icon: String) {
     TELEFY_MODERN("Day Mode (Clean Light)", "Minimalist Crisp Light & Deep Obsidian Contrast", "☀️"),
@@ -157,6 +158,20 @@ object ThemeManager {
                 onSurfaceVariant = Color(0xFFCCC2DC)
             )
         }
+    }
+
+    /**
+     * Semantic status colors for the active scheme. Dark/light is decided by
+     * the background luminance, and the cloud accent follows the theme's
+     * primary so every preset stays coherent.
+     */
+    fun getSemanticColors(scheme: ColorScheme): TelefySemanticColors {
+        val base = if (scheme.background.luminance() < 0.5f) {
+            TelefySemanticColors.dark()
+        } else {
+            TelefySemanticColors.light()
+        }
+        return base.copy(cloud = scheme.primary, onCloud = scheme.onPrimary)
     }
 
     fun getGradients(preset: ThemePreset = currentPreset): ThemeGradients {

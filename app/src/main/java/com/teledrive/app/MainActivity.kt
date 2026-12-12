@@ -50,8 +50,9 @@ import com.teledrive.app.storage.TransferManager
 import com.teledrive.app.ui.components.InAppMediaViewerDialog
 import com.teledrive.app.ui.components.bounceClick
 import com.teledrive.app.ui.screens.*
-import com.teledrive.app.ui.theme.BrandAccent
 import com.teledrive.app.ui.theme.TelefyTheme
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
@@ -420,7 +421,7 @@ fun TelefyMainApp() {
                             onError = { /* retry */ }
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.height(50.dp)
                 ) {
@@ -446,13 +447,13 @@ fun TelefyMainApp() {
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = BrandAccent,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = Color(0xFF374151)
                         )
                     )
                     if (pinErr) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Incorrect PIN", color = Color(0xFFEF4444), fontSize = 11.sp)
+                        Text("Incorrect PIN", color = Color(0xFFEF4444), style = MaterialTheme.typography.labelSmall)
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedButton(
@@ -495,39 +496,39 @@ fun TelefyMainApp() {
                     visible = uploadCount > 0 && !isMediaFullscreen,
                     enter = fadeIn(),
                     exit = fadeOut(),
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xl, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF1E222B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                         shadowElevation = 8.dp,
                         modifier = Modifier.fillMaxWidth().height(44.dp).clickable { showTransferHub = true }
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.md),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(
                                     progress = { avgProgress },
-                                    color = Color(0xFF38BDF8),
+                                    color = MaterialTheme.colorScheme.primary,
                                     strokeWidth = 2.5.dp,
                                     modifier = Modifier.size(18.dp)
                                 )
-                                Spacer(modifier = Modifier.width(10.dp))
+                                Spacer(modifier = Modifier.width(MaterialTheme.spacing.sm))
                                 Text(
                                     text = "Uploading $uploadCount files to Telegram (${(avgProgress * 100).toInt()}%)",
-                                    fontSize = 11.sp,
-                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
                             Text(
                                 text = "☁️ Syncing",
-                                color = Color(0xFF38BDF8),
-                                fontSize = 10.sp,
+                                color = MaterialTheme.telefyColors.cloud,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -640,28 +641,27 @@ fun TelefyMainApp() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFF0A0D14).copy(alpha = 0.97f)),
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.97f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             imageVector = Icons.Rounded.Security,
                             contentDescription = "Privacy Shield",
-                            tint = Color(0xFF38BDF8),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(64.dp)
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.md))
                         Text(
                             text = "TeleDrive Privacy Shield",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.xs))
                         Text(
                             text = "Sensitive media & documents protected",
-                            color = Color(0xFF9CA3AF),
-                            fontSize = 12.sp
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -681,7 +681,7 @@ fun FloatingBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = MaterialTheme.spacing.lg, vertical = MaterialTheme.spacing.md),
         contentAlignment = Alignment.Center
     ) {
         Surface(
@@ -690,14 +690,14 @@ fun FloatingBottomBar(
                 .height(64.dp)
                 .shadow(
                     elevation = 16.dp,
-                    shape = RoundedCornerShape(32.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
                     spotColor = Color.Black.copy(alpha = 0.25f)
                 )
                 .hazeEffect(
                     state = hazeState,
                     style = HazeMaterials.ultraThin()
                 ),
-            shape = RoundedCornerShape(32.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             tonalElevation = 8.dp
         ) {
@@ -714,19 +714,19 @@ fun FloatingBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .clickable { onNavigate(NavDestination.HOME) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Home,
                         contentDescription = "Home",
-                        tint = if (isHome) BrandAccent else Color(0xFF9CA3AF),
+                        tint = if (isHome) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
                     Text(
                         text = "Home",
-                        color = if (isHome) BrandAccent else Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
+                        color = if (isHome) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isHome) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -737,19 +737,19 @@ fun FloatingBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .clickable { onNavigate(NavDestination.FILES) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Folder,
                         contentDescription = "Files",
-                        tint = if (isFiles) BrandAccent else Color(0xFF9CA3AF),
+                        tint = if (isFiles) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
                     Text(
                         text = "Phone",
-                        color = if (isFiles) BrandAccent else Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
+                        color = if (isFiles) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isFiles) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -760,27 +760,27 @@ fun FloatingBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .clickable { onNavigate(NavDestination.DOCUMENTS) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Box(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(if (isScan) Color(0xFF10B981) else Color(0xFF10B981).copy(alpha = 0.2f)),
+                            .background(if (isScan) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.success.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DocumentScanner,
                             contentDescription = "Scan",
-                            tint = if (isScan) Color.White else Color(0xFF10B981),
+                            tint = if (isScan) MaterialTheme.telefyColors.onSuccess else MaterialTheme.telefyColors.success,
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
                     Text(
                         text = "Scan",
-                        color = if (isScan) Color(0xFF10B981) else Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
+                        color = if (isScan) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isScan) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -791,19 +791,19 @@ fun FloatingBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .clickable { onNavigate(NavDestination.CLOUD) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Cloud,
                         contentDescription = "Cloud",
-                        tint = if (isCloud) Color(0xFF38BDF8) else Color(0xFF9CA3AF),
+                        tint = if (isCloud) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
                     Text(
                         text = "Cloud",
-                        color = if (isCloud) Color(0xFF38BDF8) else Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
+                        color = if (isCloud) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isCloud) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -814,19 +814,19 @@ fun FloatingBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .clickable { onNavigate(NavDestination.MEDIA) }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Collections,
                         contentDescription = "Media",
-                        tint = if (isMedia) BrandAccent else Color(0xFF9CA3AF),
+                        tint = if (isMedia) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.xxs))
                     Text(
                         text = "Gallery",
-                        color = if (isMedia) BrandAccent else Color(0xFF9CA3AF),
-                        fontSize = 11.sp,
+                        color = if (isMedia) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isMedia) FontWeight.Bold else FontWeight.Normal
                     )
                 }

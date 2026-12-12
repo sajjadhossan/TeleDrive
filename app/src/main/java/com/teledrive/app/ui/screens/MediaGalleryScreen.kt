@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
@@ -66,7 +65,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.teledrive.app.model.FileItem
@@ -85,11 +83,8 @@ import com.teledrive.app.ui.components.LivePhotoBackupBanner
 import com.teledrive.app.telegram.TelegramManager
 import com.teledrive.app.ui.components.StoragePermissionCard
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
-import com.teledrive.app.ui.theme.SurfaceDark
-import com.teledrive.app.ui.theme.TextSecondary
-import com.teledrive.app.ui.theme.ThemeManager
+import com.teledrive.app.ui.theme.spacing
+import com.teledrive.app.ui.theme.telefyColors
 import java.io.File
 
 data class FullscreenViewerState(
@@ -311,7 +306,7 @@ fun MediaGalleryMainContent(
                         Text(
                             text = "${selectedMediaMap.size} selected",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -330,7 +325,7 @@ fun MediaGalleryMainContent(
                             }
                         }
                     ) {
-                        Text("Select All", color = BrandAccent, fontWeight = FontWeight.Bold)
+                        Text("Select All", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
@@ -342,14 +337,14 @@ fun MediaGalleryMainContent(
                     val failCnt = taskQueue.count { it.state == TransferState.FAILED }
                     val pct = ((activeTask?.progress ?: 0f) * 100f).toInt().coerceIn(0, 100)
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0F172A),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         border = BorderStroke(
                             1.dp,
                             when {
-                                activeTask != null -> Color(0xFF38BDF8).copy(alpha = 0.65f)
-                                failCnt > 0 -> Color(0xFFEF4444).copy(alpha = 0.65f)
-                                else -> Color(0xFF10B981).copy(alpha = 0.55f)
+                                activeTask != null -> MaterialTheme.telefyColors.cloud.copy(alpha = 0.65f)
+                                failCnt > 0 -> MaterialTheme.telefyColors.danger.copy(alpha = 0.65f)
+                                else -> MaterialTheme.telefyColors.success.copy(alpha = 0.55f)
                             }
                         ),
                         modifier = Modifier
@@ -371,21 +366,21 @@ fun MediaGalleryMainContent(
                                         failCnt > 0 -> "⚠️ $failCnt টি আপলোড ফেইল্ড"
                                         else -> "✅ $doneCnt টি ফাইল আপলোড সম্পন্ন"
                                     },
-                                    color = Color.White,
-                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     if (activeTask != null || pendingCnt > 0 || isQueuePaused) {
                                         Text(
                                             text = if (isQueuePaused) "▶️ Resume" else "⏸️ Pause",
-                                            color = if (isQueuePaused) Color(0xFF10B981) else Color(0xFFFBBF24),
-                                            fontSize = 10.sp,
+                                            color = if (isQueuePaused) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning,
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier
-                                                .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraSmall)
                                                 .clickable {
                                                     if (isQueuePaused) TransferManager.resumeAllQueue(context)
                                                     else TransferManager.pauseAllQueue()
@@ -395,8 +390,8 @@ fun MediaGalleryMainContent(
                                     }
                                     Text(
                                         text = "বিস্তারিত ▸",
-                                        color = Color(0xFF38BDF8),
-                                        fontSize = 10.sp,
+                                        color = MaterialTheme.telefyColors.cloud,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -405,9 +400,9 @@ fun MediaGalleryMainContent(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 LinearProgressIndicator(
                                     progress = { (activeTask.progress).coerceIn(0.03f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                                    color = Color(0xFF38BDF8),
-                                    trackColor = Color(0xFF1E293B)
+                                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall),
+                                    color = MaterialTheme.telefyColors.cloud,
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
@@ -418,8 +413,8 @@ fun MediaGalleryMainContent(
                                         append("  •  ⚡ $liveSpeedEta")
                                     }
                                 },
-                                color = Color(0xFF94A3B8),
-                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1
                             )
                         }
@@ -433,7 +428,7 @@ fun MediaGalleryMainContent(
                     Triple("Folders", Icons.Rounded.FolderCopy, albumsList.size)
                 )
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                     modifier = Modifier
@@ -449,11 +444,11 @@ fun MediaGalleryMainContent(
                         tabItems.forEachIndexed { index, (label, iconVec, count) ->
                             val isSel = selectedTab == index
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (isSel) BrandAccent else Color.Transparent,
+                                shape = MaterialTheme.shapes.medium,
+                                color = if (isSel) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(MaterialTheme.shapes.medium)
                                     .clickable {
                                         selectedTab = index
                                         activeAlbumFilter = null
@@ -467,15 +462,15 @@ fun MediaGalleryMainContent(
                                     Icon(
                                         imageVector = iconVec,
                                         contentDescription = label,
-                                        tint = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
                                         text = if (count > 0) "$label ($count)" else label,
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                        fontSize = 11.sp,
-                                        color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1
                                     )
                                 }
@@ -527,17 +522,17 @@ fun MediaGalleryMainContent(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search photos, NID, receipt, text...", fontSize = 12.sp, color = Color.Gray) },
-                        leadingIcon = { Text("🔍", fontSize = 14.sp) },
+                        placeholder = { Text("Search photos, NID, receipt, text...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        leadingIcon = { Text("🔍", style = MaterialTheme.typography.bodyMedium) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Clear", tint = Color.Gray)
+                                    Icon(Icons.Rounded.Close, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp)
@@ -556,12 +551,12 @@ fun MediaGalleryMainContent(
                         },
                         modifier = Modifier
                             .size(44.dp)
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
                     ) {
                         Text(
                             text = "${gridColumnCount}x",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -596,14 +591,14 @@ fun MediaGalleryMainContent(
                                         .size(32.dp)
                                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                 ) {
-                                    Text("←", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
+                                    Text("←", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
                                         text = currentAlbum.name,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp,
+                                        style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
@@ -612,9 +607,9 @@ fun MediaGalleryMainContent(
                                         } else {
                                             "$albumBackedUp / $albumTotal Backed Up • $albumMissing বাকি"
                                         },
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (albumMissing == 0 && albumTotal > 0) Color(0xFF10B981) else Color(0xFFEF4444)
+                                        color = if (albumMissing == 0 && albumTotal > 0) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.danger
                                     )
                                 }
                             }
@@ -641,12 +636,12 @@ fun MediaGalleryMainContent(
                                             Toast.makeText(context, "☁️ ${pendingReqs.size}টি বাকি ছবি ব্যাকআপ শুরু হয়েছে!", Toast.LENGTH_SHORT).show()
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.success),
+                                    shape = MaterialTheme.shapes.medium,
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier.height(30.dp)
                                 ) {
-                                    Text("Backup ($albumMissing)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text("Backup ($albumMissing)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.telefyColors.onSuccess)
                                 }
                             }
                         }
@@ -669,9 +664,9 @@ fun MediaGalleryMainContent(
 
                         if (folderUploadingTasks.isNotEmpty() || folderDownloadProgresses.isNotEmpty()) {
                             Card(
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
-                                border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                border = BorderStroke(1.dp, MaterialTheme.telefyColors.cloud.copy(alpha = 0.45f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 10.dp)
@@ -694,14 +689,14 @@ fun MediaGalleryMainContent(
                                                 } else {
                                                     "⏳ আপলোড কিউতে ${folderUploadingTasks.size}টি ছবি..."
                                                 },
-                                                color = Color(0xFF38BDF8),
-                                                fontSize = 11.sp,
+                                                color = MaterialTheme.telefyColors.cloud,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 text = "ফোল্ডার: $folderUploadPct%",
-                                                color = Color.White,
-                                                fontSize = 11.sp,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -710,9 +705,9 @@ fun MediaGalleryMainContent(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(4.dp)
-                                                .clip(RoundedCornerShape(2.dp)),
-                                            color = Color(0xFF38BDF8),
-                                            trackColor = Color(0xFF1E293B)
+                                                .clip(MaterialTheme.shapes.extraSmall),
+                                            color = MaterialTheme.telefyColors.cloud,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                                         )
                                     }
 
@@ -725,14 +720,14 @@ fun MediaGalleryMainContent(
                                         ) {
                                             Text(
                                                 text = "⬇️ ডাউনলোড হচ্ছে (${folderDownloadProgresses.size}টি ফাইল)",
-                                                color = Color(0xFF10B981),
-                                                fontSize = 11.sp,
+                                                color = MaterialTheme.telefyColors.success,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 text = "$avgDownloadPct%",
-                                                color = Color(0xFF10B981),
-                                                fontSize = 11.sp,
+                                                color = MaterialTheme.telefyColors.success,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -741,9 +736,9 @@ fun MediaGalleryMainContent(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(4.dp)
-                                                .clip(RoundedCornerShape(2.dp)),
-                                            color = Color(0xFF10B981),
-                                            trackColor = Color(0xFF1E293B)
+                                                .clip(MaterialTheme.shapes.extraSmall),
+                                            color = MaterialTheme.telefyColors.success,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                                         )
                                     }
                                 }
@@ -822,7 +817,7 @@ fun MediaGalleryMainContent(
                                     items(dateKeys.size) { idx ->
                                         val dateLbl = dateKeys[idx]
                                         Surface(
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = MaterialTheme.shapes.small,
                                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                                             modifier = Modifier.clickable {
                                                 val targetIdx = groupStartIndices[dateLbl] ?: 0
@@ -833,7 +828,7 @@ fun MediaGalleryMainContent(
                                         ) {
                                             Text(
                                                 text = dateLbl,
-                                                fontSize = 10.5.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -860,16 +855,16 @@ fun MediaGalleryMainContent(
                                             Text(
                                                 text = "$dateHeader (${itemsList.size})",
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = 14.sp,
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             if (isSelectionMode) {
                                                 val allGroupSel = itemsList.all { selectedMediaMap.containsKey(it.id) }
                                                 Text(
                                                     text = if (allGroupSel) "Deselect Group" else "Select Group",
-                                                    fontSize = 11.sp,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = BrandAccent,
+                                                    color = MaterialTheme.colorScheme.primary,
                                                     modifier = Modifier.clickable {
                                                         if (allGroupSel) itemsList.forEach { selectedMediaMap.remove(it.id) }
                                                         else itemsList.forEach { selectedMediaMap[it.id] = it }
@@ -923,12 +918,12 @@ fun MediaGalleryMainContent(
                 ) {
                     Text(
                         text = "${displayedVideos.size} টি ভিডিও",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.clickable {
                             gridColumnCount = when (gridColumnCount) {
@@ -944,9 +939,9 @@ fun MediaGalleryMainContent(
                                 2 -> "2x Grid"
                                 else -> "3x Compact"
                             },
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = BrandAccent,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
@@ -962,13 +957,13 @@ fun MediaGalleryMainContent(
                         val isSelected = selectedMediaMap.containsKey(item.id)
                         with(sharedTransitionScope) {
                             Card(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
                                 border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .then(
-                                        if (isSelected) Modifier.border(2.5.dp, Color(0xFF4285F4), RoundedCornerShape(14.dp)) else Modifier
+                                        if (isSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier
                                     )
                                     .bounceClick()
                                     .combinedClickable(
@@ -991,7 +986,7 @@ fun MediaGalleryMainContent(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(if (gridColumnCount == 1) 185.dp else if (gridColumnCount == 2) 115.dp else 88.dp)
-                                            .background(Color(0xFF152042))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                     ) {
                                         com.teledrive.app.ui.components.RealVideoThumbnail(
                                             pathOrUri = item.uriString.ifBlank { item.path },
@@ -1005,17 +1000,17 @@ fun MediaGalleryMainContent(
                                                     .padding(6.dp)
                                                     .size(24.dp)
                                                     .background(
-                                                        if (isSelected) Color(0xFF4285F4) else Color.Black.copy(alpha = 0.45f),
+                                                        if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.45f),
                                                         CircleShape
                                                     )
-                                                    .border(1.5.dp, Color.White, CircleShape),
+                                                    .border(1.5.dp, if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.White, CircleShape),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 if (isSelected) {
                                                     Icon(
                                                         imageVector = Icons.Rounded.Check,
                                                         contentDescription = "Selected",
-                                                        tint = Color.White,
+                                                        tint = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier.size(15.dp)
                                                     )
                                                 }
@@ -1037,24 +1032,24 @@ fun MediaGalleryMainContent(
                                                 .background(Color.Black.copy(alpha = 0.6f)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text("▶", color = Color.White, fontSize = 14.sp)
+                                            Text("▶", color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                         if (item.formattedDuration != null) {
                                             Text(
                                                 text = item.formattedDuration,
                                                 color = Color.White,
-                                                fontSize = 10.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 modifier = Modifier
                                                     .align(Alignment.BottomEnd)
                                                     .padding(6.dp)
-                                                    .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                                                    .background(Color.Black.copy(alpha = 0.7f), MaterialTheme.shapes.extraSmall)
                                                     .padding(horizontal = 4.dp, vertical = 2.dp)
                                             )
                                         }
                                     }
                                     Text(
                                         text = item.name,
-                                        fontSize = 12.sp,
+                                        style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,
                                         modifier = Modifier.padding(10.dp)
@@ -1072,22 +1067,22 @@ fun MediaGalleryMainContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         listOf("folders" to "📁 Phone Folders", "albums" to "🖼️ Media Albums").forEach { (mode, label) ->
                             val sel = folderBrowserMode == mode
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (sel) BrandAccent else Color(0xFF1E293B),
+                                shape = MaterialTheme.shapes.small,
+                                color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .weight(1f)
                                     .clickable { folderBrowserMode = mode }
                             ) {
                                 Text(
                                     text = label,
-                                    color = Color.White,
-                                    fontSize = 11.sp,
+                                    color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     modifier = Modifier.padding(vertical = 8.dp)
@@ -1109,9 +1104,9 @@ fun MediaGalleryMainContent(
                         }
                     }
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (!hasAllFilesNow || !isTgReady) Color(0xFF451A03) else Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, if (!hasAllFilesNow || !isTgReady) Color(0xFFF59E0B) else Color(0xFF1E293B)),
+                        shape = MaterialTheme.shapes.small,
+                        color = if (!hasAllFilesNow || !isTgReady) MaterialTheme.telefyColors.warningContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, if (!hasAllFilesNow || !isTgReady) MaterialTheme.telefyColors.warning else MaterialTheme.colorScheme.surfaceVariant),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp)
@@ -1127,14 +1122,14 @@ fun MediaGalleryMainContent(
                             Text(
                                 text = (if (hasAllFilesNow) "✅ All Files" else "⚠️ All Files (Tap)") +
                                     "  •  " + (if (isTgReady) "✅ Telegram" else "⚠️ Login Needed"),
-                                color = if (!hasAllFilesNow || !isTgReady) Color(0xFFFDE68A) else Color(0xFF94A3B8),
-                                fontSize = 10.sp,
+                                color = if (!hasAllFilesNow || !isTgReady) MaterialTheme.telefyColors.onWarningContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "💾 খালি: $freedLabel",
-                                color = Color(0xFF34D399),
-                                fontSize = 10.sp,
+                                color = MaterialTheme.telefyColors.success,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1145,11 +1140,11 @@ fun MediaGalleryMainContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (wifiOnlyOn) Color(0xFF0369A1) else Color(0xFF1E293B),
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = if (wifiOnlyOn) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable {
@@ -1161,16 +1156,16 @@ fun MediaGalleryMainContent(
                         ) {
                             Text(
                                 text = if (wifiOnlyOn) "📶 Wi-Fi Only: ON" else "📶 Wi-Fi Only: OFF",
-                                color = Color.White,
-                                fontSize = 10.sp,
+                                color = if (wifiOnlyOn) MaterialTheme.telefyColors.onCloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier.padding(vertical = 6.dp)
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (nightlySyncOn) Color(0xFF4338CA) else Color(0xFF1E293B),
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = if (nightlySyncOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable {
@@ -1182,16 +1177,16 @@ fun MediaGalleryMainContent(
                         ) {
                             Text(
                                 text = if (nightlySyncOn) "🌙 Nightly Sync: ON" else "🌙 Nightly Sync: OFF",
-                                color = Color.White,
-                                fontSize = 10.sp,
+                                color = if (nightlySyncOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier.padding(vertical = 6.dp)
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF065F46),
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.telefyColors.successContainer,
                             modifier = Modifier
                                 .clickable {
                                     com.teledrive.app.storage.RealtimeFolderWatcher.refreshWatchers(context)
@@ -1201,8 +1196,8 @@ fun MediaGalleryMainContent(
                         ) {
                             Text(
                                 text = "⚡ Sync",
-                                color = Color.White,
-                                fontSize = 10.sp,
+                                color = MaterialTheme.telefyColors.onSuccessContainer,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
@@ -1221,22 +1216,22 @@ fun MediaGalleryMainContent(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 8.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF1E293B))
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         currentStorageDir = currentStorageDir.parentFile ?: rootStorage
                                     }
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("⬆️ ${currentStorageDir.name} (উপরে যান)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("⬆️ ${currentStorageDir.name} (উপরে যান)", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             }
                         }
 
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(subFolders, key = { it.absolutePath }) { dir ->
@@ -1267,14 +1262,14 @@ fun MediaGalleryMainContent(
                                 val prog = if (totalFiles > 0) (backedCount.toFloat() / totalFiles.toFloat()).coerceIn(0f, 1f) else 0f
 
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                                     border = BorderStroke(
                                         1.dp,
                                         when {
-                                            isRecDelete -> Color(0xFFEF4444).copy(alpha = 0.45f)
-                                            isRecAuto -> Color(0xFF10B981).copy(alpha = 0.45f)
-                                            else -> Color(0xFF334155).copy(alpha = 0.5f)
+                                            isRecDelete -> MaterialTheme.telefyColors.danger.copy(alpha = 0.45f)
+                                            isRecAuto -> MaterialTheme.telefyColors.success.copy(alpha = 0.45f)
+                                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                         }
                                     ),
                                     modifier = Modifier
@@ -1314,12 +1309,12 @@ fun MediaGalleryMainContent(
                                             Box(
                                                 modifier = Modifier
                                                     .size(40.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .clip(MaterialTheme.shapes.small)
                                                     .background(
                                                         when {
-                                                            isRecDelete -> Color(0xFF991B1B).copy(alpha = 0.35f)
-                                                            isRecAuto -> Color(0xFF065F46).copy(alpha = 0.35f)
-                                                            else -> Color(0xFF1E293B)
+                                                            isRecDelete -> MaterialTheme.telefyColors.dangerContainer.copy(alpha = 0.35f)
+                                                            isRecAuto -> MaterialTheme.telefyColors.successContainer.copy(alpha = 0.35f)
+                                                            else -> MaterialTheme.colorScheme.surfaceVariant
                                                         }
                                                     ),
                                                 contentAlignment = Alignment.Center
@@ -1328,9 +1323,9 @@ fun MediaGalleryMainContent(
                                                     imageVector = Icons.Rounded.FolderCopy,
                                                     contentDescription = dir.name,
                                                     tint = when {
-                                                        isRecDelete -> Color(0xFFFCA5A5)
-                                                        isRecAuto -> Color(0xFF34D399)
-                                                        else -> Color(0xFF38BDF8)
+                                                        isRecDelete -> MaterialTheme.telefyColors.onDangerContainer
+                                                        isRecAuto -> MaterialTheme.telefyColors.success
+                                                        else -> MaterialTheme.telefyColors.cloud
                                                     },
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -1338,13 +1333,13 @@ fun MediaGalleryMainContent(
                                             Spacer(modifier = Modifier.width(12.dp))
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                    Text(dir.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                                                    Text(dir.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                                                     if (isRecDelete) {
-                                                        Text("BACKUP+DEL", color = Color(0xFFFCA5A5), fontSize = 8.sp, fontWeight = FontWeight.Bold,
-                                                            modifier = Modifier.background(Color(0xFF7F1D1D), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+                                                        Text("BACKUP+DEL", color = MaterialTheme.telefyColors.onDangerContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.background(MaterialTheme.telefyColors.dangerContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 4.dp, vertical = 1.dp))
                                                     } else if (isRecAuto) {
-                                                        Text("BOTH", color = Color(0xFF6EE7B7), fontSize = 8.sp, fontWeight = FontWeight.Bold,
-                                                            modifier = Modifier.background(Color(0xFF064E3B), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+                                                        Text("BOTH", color = MaterialTheme.telefyColors.onSuccessContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.background(MaterialTheme.telefyColors.successContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 4.dp, vertical = 1.dp))
                                                     }
                                                 }
                                                 Text(
@@ -1353,23 +1348,23 @@ fun MediaGalleryMainContent(
                                                         subDirCount > 0 -> "$subDirCount সাব-ফোল্ডার • $backedCount/$totalFiles ব্যাকআপ (${pendingPairs.size} বাকি)"
                                                         else -> "$backedCount/$totalFiles ব্যাকআপ (${pendingPairs.size} বাকি)"
                                                     },
-                                                    color = if (activeTask != null) Color(0xFF38BDF8) else Color(0xFF94A3B8),
-                                                    fontSize = 11.sp,
+                                                    color = if (activeTask != null) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     maxLines = 1
                                                 )
                                             }
                                             Box {
                                                 IconButton(onClick = { showDirMenu = true }) {
-                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Menu", tint = Color.White)
+                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 DropdownMenu(expanded = showDirMenu, onDismissRequest = { showDirMenu = false }) {
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
                                                                 "✂️ Backup & Delete (ব্যাকআপ + ফোন থেকে ডিলিট)",
-                                                                fontSize = 12.sp,
+                                                                style = MaterialTheme.typography.labelMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = Color(0xFFEF4444)
+                                                                color = MaterialTheme.telefyColors.danger
                                                             )
                                                         },
                                                         onClick = {
@@ -1412,9 +1407,9 @@ fun MediaGalleryMainContent(
                                                         text = {
                                                             Text(
                                                                 "☁️ Both (ব্যাকআপ + ফোনেও থাকবে)",
-                                                                fontSize = 12.sp,
+                                                                style = MaterialTheme.typography.labelMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = Color(0xFF10B981)
+                                                                color = MaterialTheme.telefyColors.success
                                                             )
                                                         },
                                                         onClick = {
@@ -1437,7 +1432,7 @@ fun MediaGalleryMainContent(
                                                     )
                                                     if (isRecAuto || isRecDelete) {
                                                         DropdownMenuItem(
-                                                            text = { Text("⏸️ অটো-সিঙ্ক বন্ধ করুন", fontSize = 12.sp) },
+                                                            text = { Text("⏸️ অটো-সিঙ্ক বন্ধ করুন", style = MaterialTheme.typography.labelMedium) },
                                                             onClick = {
                                                                 showDirMenu = false
                                                                 isRecAuto = false
@@ -1449,7 +1444,7 @@ fun MediaGalleryMainContent(
                                                         )
                                                     }
                                                     DropdownMenuItem(
-                                                        text = { Text("📊 ব্যাকআপ স্ট্যাটাস দেখুন", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+                                                        text = { Text("📊 ব্যাকআপ স্ট্যাটাস দেখুন", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) },
                                                         onClick = {
                                                             showDirMenu = false
                                                             statusModalAlbum = PhotoAlbum(
@@ -1480,9 +1475,9 @@ fun MediaGalleryMainContent(
                                             Spacer(modifier = Modifier.height(6.dp))
                                             LinearProgressIndicator(
                                                 progress = { activeTask?.progress?.coerceIn(0.05f, 1f) ?: prog },
-                                                modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
-                                                color = if (activeTask != null) Color(0xFF38BDF8) else if (pendingPairs.isEmpty()) Color(0xFF10B981) else Color(0xFFF59E0B),
-                                                trackColor = Color(0xFF1E293B)
+                                                modifier = Modifier.fillMaxWidth().height(3.dp).clip(MaterialTheme.shapes.extraSmall),
+                                                color = if (activeTask != null) MaterialTheme.telefyColors.cloud else if (pendingPairs.isEmpty()) MaterialTheme.telefyColors.success else MaterialTheme.telefyColors.warning,
+                                                trackColor = MaterialTheme.colorScheme.surfaceVariant
                                             )
                                         }
                                     }
@@ -1500,7 +1495,7 @@ fun MediaGalleryMainContent(
                         )
 
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(displayedAlbums, key = { it.name }) { album ->
@@ -1534,15 +1529,15 @@ fun MediaGalleryMainContent(
                                 val isTransferring = albumTasks.isNotEmpty() || albumDownPct > 0
 
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                                     border = BorderStroke(
                                         1.dp,
                                         when {
-                                            isTransferring -> Color(0xFF38BDF8).copy(alpha = 0.75f)
-                                            isDeleteAfterBackupOn -> Color(0xFFEF4444).copy(alpha = 0.55f)
-                                            isAutoBackupOn -> Color(0xFF10B981).copy(alpha = 0.45f)
-                                            else -> Color(0xFF334155).copy(alpha = 0.5f)
+                                            isTransferring -> MaterialTheme.telefyColors.cloud.copy(alpha = 0.75f)
+                                            isDeleteAfterBackupOn -> MaterialTheme.telefyColors.danger.copy(alpha = 0.55f)
+                                            isAutoBackupOn -> MaterialTheme.telefyColors.success.copy(alpha = 0.45f)
+                                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                         }
                                     ),
                                     modifier = Modifier
@@ -1566,19 +1561,19 @@ fun MediaGalleryMainContent(
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier
                                                     .size(48.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(Color(0xFF152042))
+                                                    .clip(MaterialTheme.shapes.small)
+                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                             )
                                             Spacer(modifier = Modifier.width(12.dp))
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                    Text(album.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                                                    Text(album.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                                                     if (isDeleteAfterBackupOn) {
-                                                        Text("BACKUP+DEL", color = Color(0xFFFCA5A5), fontSize = 8.sp, fontWeight = FontWeight.Bold,
-                                                            modifier = Modifier.background(Color(0xFF7F1D1D), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+                                                        Text("BACKUP+DEL", color = MaterialTheme.telefyColors.onDangerContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.background(MaterialTheme.telefyColors.dangerContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 4.dp, vertical = 1.dp))
                                                     } else if (isAutoBackupOn) {
-                                                        Text("BOTH", color = Color(0xFF6EE7B7), fontSize = 8.sp, fontWeight = FontWeight.Bold,
-                                                            modifier = Modifier.background(Color(0xFF064E3B), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+                                                        Text("BOTH", color = MaterialTheme.telefyColors.onSuccessContainer, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                                            modifier = Modifier.background(MaterialTheme.telefyColors.successContainer, MaterialTheme.shapes.extraSmall).padding(horizontal = 4.dp, vertical = 1.dp))
                                                     }
                                                 }
                                                 Spacer(modifier = Modifier.height(2.dp))
@@ -1590,17 +1585,17 @@ fun MediaGalleryMainContent(
                                                         else -> "✅ $backedUpCount ব্যাকআপ  •  ⏳ $missingCount বাকি"
                                                     },
                                                     color = when {
-                                                        albumTasks.isNotEmpty() || albumDownPct > 0 -> Color(0xFF38BDF8)
-                                                        missingCount == 0 && totalCount > 0 -> Color(0xFF10B981)
-                                                        else -> Color(0xFFFBBF24)
+                                                        albumTasks.isNotEmpty() || albumDownPct > 0 -> MaterialTheme.telefyColors.cloud
+                                                        missingCount == 0 && totalCount > 0 -> MaterialTheme.telefyColors.success
+                                                        else -> MaterialTheme.telefyColors.warning
                                                     },
-                                                    fontSize = 11.sp,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     maxLines = 1
                                                 )
                                             }
                                             Box {
                                                 IconButton(onClick = { showAlbumMenu = true }) {
-                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Folder Menu", tint = Color.White)
+                                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Folder Menu", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 DropdownMenu(
                                                     expanded = showAlbumMenu,
@@ -1610,9 +1605,9 @@ fun MediaGalleryMainContent(
                                                         text = {
                                                             Text(
                                                                 "✂️ Backup & Delete (ব্যাকআপ + ফোন থেকে ডিলিট)",
-                                                                fontSize = 12.sp,
+                                                                style = MaterialTheme.typography.labelMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = Color(0xFFEF4444)
+                                                                color = MaterialTheme.telefyColors.danger
                                                             )
                                                         },
                                                         onClick = {
@@ -1665,9 +1660,9 @@ fun MediaGalleryMainContent(
                                                         text = {
                                                             Text(
                                                                 "☁️ Both (ব্যাকআপ + ফোনেও থাকবে)",
-                                                                fontSize = 12.sp,
+                                                                style = MaterialTheme.typography.labelMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = Color(0xFF10B981)
+                                                                color = MaterialTheme.telefyColors.success
                                                             )
                                                         },
                                                         onClick = {
@@ -1703,7 +1698,7 @@ fun MediaGalleryMainContent(
                                                     )
                                                     if (isAutoBackupOn || isDeleteAfterBackupOn) {
                                                         DropdownMenuItem(
-                                                            text = { Text("⏸️ অটো-সিঙ্ক বন্ধ করুন", fontSize = 12.sp) },
+                                                            text = { Text("⏸️ অটো-সিঙ্ক বন্ধ করুন", style = MaterialTheme.typography.labelMedium) },
                                                             onClick = {
                                                                 showAlbumMenu = false
                                                                 isAutoBackupOn = false
@@ -1718,7 +1713,7 @@ fun MediaGalleryMainContent(
                                                         )
                                                     }
                                                     DropdownMenuItem(
-                                                        text = { Text("📊 ব্যাকআপ স্ট্যাটাস দেখুন", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+                                                        text = { Text("📊 ব্যাকআপ স্ট্যাটাস দেখুন", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) },
                                                         onClick = {
                                                             showAlbumMenu = false
                                                             statusModalAlbum = album
@@ -1739,13 +1734,13 @@ fun MediaGalleryMainContent(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(3.dp)
-                                                .clip(RoundedCornerShape(2.dp)),
+                                                .clip(MaterialTheme.shapes.extraSmall),
                                             color = when {
-                                                albumTasks.isNotEmpty() || albumDownPct > 0 -> Color(0xFF38BDF8)
-                                                missingCount == 0 && totalCount > 0 -> Color(0xFF10B981)
-                                                else -> Color(0xFFF59E0B)
+                                                albumTasks.isNotEmpty() || albumDownPct > 0 -> MaterialTheme.telefyColors.cloud
+                                                missingCount == 0 && totalCount > 0 -> MaterialTheme.telefyColors.success
+                                                else -> MaterialTheme.telefyColors.warning
                                             },
-                                            trackColor = Color(0xFF1E293B)
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                                         )
                                     }
                                 }
@@ -1768,9 +1763,9 @@ fun MediaGalleryMainContent(
                     bottom = contentPadding.calculateBottomPadding() + 84.dp
                 )
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(
-                containerColor = if (ThemeManager.isDarkMode) Color(0xFF161822) else Color(0xFF1E2028)
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
         ) {
@@ -1782,19 +1777,19 @@ fun MediaGalleryMainContent(
                 Column {
                     Text(
                         text = "${selectedMediaMap.size} item(s) selected",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
                         text = "Batch backup to Telegram Cloud",
-                        color = Color.White.copy(alpha = 0.65f),
-                        fontSize = 11.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Free Up Space (Delete Local Copy)
@@ -1811,12 +1806,12 @@ fun MediaGalleryMainContent(
                         },
                         modifier = Modifier
                             .size(38.dp)
-                            .background(Color(0xFFEF4444).copy(alpha = 0.2f), CircleShape)
+                            .background(MaterialTheme.telefyColors.danger.copy(alpha = 0.2f), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
                             contentDescription = "Delete Local",
-                            tint = Color(0xFFEF4444),
+                            tint = MaterialTheme.telefyColors.danger,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1827,10 +1822,10 @@ fun MediaGalleryMainContent(
                     if (showCollageColorDialog) {
                         AlertDialog(
                             onDismissRequest = { showCollageColorDialog = false },
-                            containerColor = Color(0xFF141824),
-                            title = { Text("Choose Collage Background", color = Color.White, fontWeight = FontWeight.Bold) },
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            title = { Text("Choose Collage Background", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                             text = {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                                     listOf(
                                         "White" to android.graphics.Color.WHITE,
                                         "Black" to android.graphics.Color.BLACK,
@@ -1871,13 +1866,13 @@ fun MediaGalleryMainContent(
                                                 }
                                             },
                                             modifier = Modifier.weight(1f)
-                                        ) { Text(lbl, fontSize = 11.sp) }
+                                        ) { Text(lbl, style = MaterialTheme.typography.labelSmall) }
                                     }
                                 }
                             },
                             confirmButton = {},
                             dismissButton = {
-                                TextButton(onClick = { showCollageColorDialog = false }) { Text("Cancel", color = Color.Gray) }
+                                TextButton(onClick = { showCollageColorDialog = false }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         )
                     }
@@ -1886,12 +1881,12 @@ fun MediaGalleryMainContent(
                             onClick = { showCollageColorDialog = true },
                             modifier = Modifier
                                 .size(38.dp)
-                                .background(Color(0xFF8B5CF6).copy(alpha = 0.2f), CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f), CircleShape)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.GridView,
                                 contentDescription = "Create Collage",
-                                tint = Color(0xFF8B5CF6),
+                                tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1903,8 +1898,8 @@ fun MediaGalleryMainContent(
                         val availableFolders = com.teledrive.app.storage.CloudFolderManager.folders.collectAsState().value
                         AlertDialog(
                             onDismissRequest = { showTargetFolderPicker = false },
-                            containerColor = Color(0xFF141824),
-                            title = { Text("Move to Cloud Folder", color = Color.White, fontWeight = FontWeight.Bold) },
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            title = { Text("Move to Cloud Folder", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                             text = {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     val folderNames = (listOf("Favorites_Move") + availableFolders.map { it.name }).distinct().take(8)
@@ -1933,14 +1928,14 @@ fun MediaGalleryMainContent(
                                             },
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text("📁 $targetName", color = Color.White, fontSize = 12.sp)
+                                            Text("📁 $targetName", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                                         }
                                     }
                                 }
                             },
                             confirmButton = {},
                             dismissButton = {
-                                TextButton(onClick = { showTargetFolderPicker = false }) { Text("Cancel", color = Color.Gray) }
+                                TextButton(onClick = { showTargetFolderPicker = false }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         )
                     }
@@ -1948,12 +1943,12 @@ fun MediaGalleryMainContent(
                         onClick = { showTargetFolderPicker = true },
                         modifier = Modifier
                             .size(38.dp)
-                            .background(Color(0xFF10B981).copy(alpha = 0.2f), CircleShape)
+                            .background(MaterialTheme.telefyColors.success.copy(alpha = 0.2f), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FolderCopy,
                             contentDescription = "Move to Cloud Folder",
-                            tint = Color(0xFF10B981),
+                            tint = MaterialTheme.telefyColors.success,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1989,8 +1984,8 @@ fun MediaGalleryMainContent(
                             }
                             selectedMediaMap.clear()
                         },
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                        shape = MaterialTheme.shapes.medium,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Icon(
@@ -2002,7 +1997,7 @@ fun MediaGalleryMainContent(
                         Text(
                             text = "Backup (${selectedMediaMap.size})",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
@@ -2017,20 +2012,20 @@ fun MediaGalleryMainContent(
         val notBacked = targetAlbum.items.filter { !backedUpSet.contains(it.path) && !backedUpSet.contains(it.uriString) }
         AlertDialog(
             onDismissRequest = { confirmBackupDeleteAlbum = null },
-            containerColor = Color(0xFF0F172A),
-            title = { Text("🗑️ ব্যাকআপ করে ফোন থেকে মুছুন?", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = { Text("🗑️ ব্যাকআপ করে ফোন থেকে মুছুন?", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = "ফোল্ডার: ${targetAlbum.name}",
-                        color = Color(0xFF38BDF8),
+                        color = MaterialTheme.telefyColors.cloud,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
                         text = "• আগে থেকেই ব্যাকআপ আছে: ${alreadyBacked.size}টি (ফোন থেকে মুছে যাবে)\n• নতুন ব্যাকআপ হবে: ${notBacked.size}টি (আপলোড শেষে ফোন থেকে অটো-ডিলিট হবে)",
-                        color = Color(0xFFCBD5E1),
-                        fontSize = 12.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
             },
@@ -2068,14 +2063,14 @@ fun MediaGalleryMainContent(
                             Toast.LENGTH_LONG
                         ).show()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.danger)
                 ) {
-                    Text("Backup & Delete", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Backup & Delete", color = MaterialTheme.telefyColors.onDanger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmBackupDeleteAlbum = null }) {
-                    Text("বাতিল", color = Color.Gray)
+                    Text("বাতিল", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -2115,28 +2110,28 @@ fun MediaGalleryMainContent(
 
         AlertDialog(
             onDismissRequest = { statusModalAlbum = null },
-            containerColor = Color(0xFF0F172A),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Column {
-                    Text("📊 ${album.name} — ব্যাকআপ স্ট্যাটাস", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("📊 ${album.name} — ব্যাকআপ স্ট্যাটাস", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            Triple("all", "সব (${categorized.size})", Color(0xFF334155)),
-                            Triple("done", "✅ হয়েছে ($doneCount)", Color(0xFF065F46)),
-                            Triple("pending", "⏳ বাকি ($pendingCount)", Color(0xFF075985)),
-                            Triple("failed", "❌ ফেইল্ড ($failedCount)", Color(0xFF991B1B))
+                            Triple("all", "সব (${categorized.size})", MaterialTheme.colorScheme.surfaceVariant),
+                            Triple("done", "✅ হয়েছে ($doneCount)", MaterialTheme.telefyColors.successContainer),
+                            Triple("pending", "⏳ বাকি ($pendingCount)", MaterialTheme.telefyColors.info),
+                            Triple("failed", "❌ ফেইল্ড ($failedCount)", MaterialTheme.telefyColors.dangerContainer)
                         ).forEach { (key, label, bg) ->
                             val sel = statusFilter == key
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (sel) bg else Color(0xFF1E293B))
-                                    .border(1.dp, if (sel) Color.White.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(if (sel) bg else MaterialTheme.colorScheme.surfaceVariant)
+                                    .border(1.dp, if (sel) MaterialTheme.colorScheme.outline else Color.Transparent, MaterialTheme.shapes.extraSmall)
                                     .clickable { statusFilter = key }
                                     .padding(horizontal = 7.dp, vertical = 4.dp)
                             ) {
-                                Text(label, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(label, color = if (sel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2145,14 +2140,14 @@ fun MediaGalleryMainContent(
             text = {
                 Box(modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 340.dp)) {
                     if (filteredList.isEmpty()) {
-                        Text("এই ক্যাটাগরিতে কোনো ফাইল নেই", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.align(Alignment.Center))
+                        Text("এই ক্যাটাগরিতে কোনো ফাইল নেই", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.Center))
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(filteredList, key = { it.first.id }) { (media, cat, task) ->
                                 val pct = ((task?.progress ?: 0f) * 100f).toInt().coerceIn(0, 100)
                                 Surface(
-                                    color = Color(0xFF1E293B),
-                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
@@ -2163,36 +2158,36 @@ fun MediaGalleryMainContent(
                                         ) {
                                             Text(
                                                 text = media.name,
-                                                color = Color.White,
-                                                fontSize = 11.sp,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                                 modifier = Modifier.weight(1f)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             when (cat) {
-                                                "uploading" -> Text("⬆️ $pct%", color = Color(0xFF38BDF8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                                "done" -> Text("✅ Backed Up", color = Color(0xFF10B981), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                "uploading" -> Text("⬆️ $pct%", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                                "done" -> Text("✅ Backed Up", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                                 "failed" -> Text(
                                                     text = "🔄 Retry",
-                                                    color = Color(0xFFFCA5A5),
-                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.telefyColors.onDangerContainer,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier
-                                                        .background(Color(0xFF991B1B), RoundedCornerShape(6.dp))
+                                                        .background(MaterialTheme.telefyColors.dangerContainer, MaterialTheme.shapes.extraSmall)
                                                         .clickable { TransferManager.retrySingleTask(context, media.path) }
                                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                                 )
-                                                else -> Text("⏳ বাকি", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                else -> Text("⏳ বাকি", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                         if (cat == "uploading" && task != null) {
                                             Spacer(modifier = Modifier.height(4.dp))
                                             LinearProgressIndicator(
                                                 progress = { task.progress.coerceIn(0.03f, 1f) },
-                                                modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
-                                                color = Color(0xFF38BDF8),
-                                                trackColor = Color(0xFF0F172A)
+                                                modifier = Modifier.fillMaxWidth().height(3.dp).clip(MaterialTheme.shapes.extraSmall),
+                                                color = MaterialTheme.telefyColors.cloud,
+                                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                             )
                                         }
                                     }
@@ -2203,7 +2198,7 @@ fun MediaGalleryMainContent(
                 }
             },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                     if (pendingCount > 0 || failedCount > 0) {
                         Button(
                             onClick = {
@@ -2225,13 +2220,13 @@ fun MediaGalleryMainContent(
                                 }
                                 Toast.makeText(context, "⬆️ ${album.name}: বাকি/ফেইল্ড আপলোড শুরু!", Toast.LENGTH_SHORT).show()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandAccent)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
-                            Text("Backup Rest", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Backup Rest", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                     TextButton(onClick = { statusModalAlbum = null }) {
-                        Text("বন্ধ করুন", color = Color.LightGray)
+                        Text("বন্ধ করুন", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -2251,10 +2246,10 @@ fun MediaGalleryMainContent(
         }
         AlertDialog(
             onDismissRequest = { showLiveUploadSheet = false },
-            containerColor = Color(0xFF0F172A),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Column {
-                    Text("⬆️ লাইভ আপলোড প্রগ্রেস ও স্ট্যাটাস", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("⬆️ লাইভ আপলোড প্রগ্রেস ও স্ট্যাটাস", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
@@ -2266,12 +2261,12 @@ fun MediaGalleryMainContent(
                             val sel = queueFilter == key
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (sel) BrandAccent else Color(0xFF1E293B))
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable { queueFilter = key }
                                     .padding(horizontal = 7.dp, vertical = 4.dp)
                             ) {
-                                Text(label, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(label, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2280,14 +2275,14 @@ fun MediaGalleryMainContent(
             text = {
                 Box(modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp, max = 340.dp)) {
                     if (filteredTasks.isEmpty()) {
-                        Text("কোনো আপলোড টাস্ক নেই", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.align(Alignment.Center))
+                        Text("কোনো আপলোড টাস্ক নেই", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.Center))
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(filteredTasks, key = { "${it.fileItem.path}_${it.targetFolderName}" }) { task ->
                                 val pct = (task.progress * 100f).toInt().coerceIn(0, 100)
                                 Surface(
-                                    color = Color(0xFF1E293B),
-                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = MaterialTheme.shapes.small,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
@@ -2297,34 +2292,34 @@ fun MediaGalleryMainContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(task.fileItem.name, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                                Text("#${task.targetFolderName}", color = Color(0xFF94A3B8), fontSize = 9.sp, maxLines = 1)
+                                                Text(task.fileItem.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                Text("#${task.targetFolderName}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                             }
                                             Spacer(modifier = Modifier.width(6.dp))
                                             when (task.state) {
-                                                TransferState.UPLOADING -> Text("⬆️ $pct%", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                                TransferState.PENDING -> Text("⏳ বাকি (0%)", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                                TransferState.COMPLETED -> Text("✅ 100% Done", color = Color(0xFF10B981), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                TransferState.UPLOADING -> Text("⬆️ $pct%", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                                TransferState.PENDING -> Text("⏳ বাকি (0%)", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                                TransferState.COMPLETED -> Text("✅ 100% Done", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                                 TransferState.FAILED -> Text(
                                                     text = "❌ Retry",
-                                                    color = Color(0xFFFCA5A5),
-                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.telefyColors.onDangerContainer,
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier
-                                                        .background(Color(0xFF991B1B), RoundedCornerShape(6.dp))
+                                                        .background(MaterialTheme.telefyColors.dangerContainer, MaterialTheme.shapes.extraSmall)
                                                         .clickable { TransferManager.retrySingleTask(context, task.fileItem.path) }
                                                         .padding(horizontal = 7.dp, vertical = 3.dp)
                                                 )
-                                                else -> Text(task.state.name, color = Color.LightGray, fontSize = 10.sp)
+                                                else -> Text(task.state.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                             }
                                         }
                                         if (task.state == TransferState.UPLOADING) {
                                             Spacer(modifier = Modifier.height(4.dp))
                                             LinearProgressIndicator(
                                                 progress = { task.progress.coerceIn(0.03f, 1f) },
-                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                                                color = Color(0xFF38BDF8),
-                                                trackColor = Color(0xFF0F172A)
+                                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(MaterialTheme.shapes.extraSmall),
+                                                color = MaterialTheme.telefyColors.cloud,
+                                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                             )
                                         }
                                     }
@@ -2335,22 +2330,22 @@ fun MediaGalleryMainContent(
                 }
             },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
                     if (taskQueue.any { it.state == TransferState.FAILED }) {
                         Button(
                             onClick = { TransferManager.retryFailedTasks(context) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.danger)
                         ) {
-                            Text("Retry Failed", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Retry Failed", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (taskQueue.any { it.state == TransferState.COMPLETED }) {
                         TextButton(onClick = { TransferManager.clearCompletedTasks() }) {
-                            Text("Clear Done", color = Color(0xFF10B981), fontSize = 11.sp)
+                            Text("Clear Done", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     TextButton(onClick = { showLiveUploadSheet = false }) {
-                        Text("বন্ধ করুন", color = Color.LightGray)
+                        Text("বন্ধ করুন", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -2359,13 +2354,13 @@ fun MediaGalleryMainContent(
     if (showAllFilesPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showAllFilesPermissionDialog = false },
-            containerColor = Color(0xFF0F172A),
-            title = { Text("🔐 অটো-ডিলিট পারমিশন প্রয়োজন", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = { Text("🔐 অটো-ডিলিট পারমিশন প্রয়োজন", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
             text = {
                 Text(
                     text = "ব্যাকআপ শেষ হলে ফোন থেকে স্বয়ংক্রিয়ভাবে ফাইল মুছে ফেলতে (ম্যানুয়াল কনফার্ম ছাড়াই) TeleDrive-কে 'All Files Access' পারমিশন দিন।",
-                    color = Color(0xFFCBD5E1),
-                    fontSize = 12.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium
                 )
             },
             confirmButton = {
@@ -2384,14 +2379,14 @@ fun MediaGalleryMainContent(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandAccent)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("পারমিশন দিন", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("পারমিশন দিন", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAllFilesPermissionDialog = false }) {
-                    Text("পরে", color = Color.Gray)
+                    Text("পরে", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -2412,33 +2407,40 @@ fun CloudBackupBadge(
 ) {
     val isDownloading = downloadProgress > 0f
     val bgColor = when {
-        isDownloading -> Color(0xFF059669)
-        status == BackupStatus.BACKED_UP -> Color(0xFF10B981)
-        status == BackupStatus.SYNCING -> Color(0xFF0284C7)
-        status == BackupStatus.PENDING -> Color(0xFFD97706)
-        else -> Color(0xFFEF4444)
+        isDownloading -> MaterialTheme.telefyColors.success
+        status == BackupStatus.BACKED_UP -> MaterialTheme.telefyColors.success
+        status == BackupStatus.SYNCING -> MaterialTheme.telefyColors.cloud
+        status == BackupStatus.PENDING -> MaterialTheme.telefyColors.warning
+        else -> MaterialTheme.telefyColors.danger
+    }
+    val contentColor = when {
+        isDownloading -> MaterialTheme.telefyColors.onSuccess
+        status == BackupStatus.BACKED_UP -> MaterialTheme.telefyColors.onSuccess
+        status == BackupStatus.SYNCING -> MaterialTheme.telefyColors.onCloud
+        status == BackupStatus.PENDING -> MaterialTheme.telefyColors.onWarning
+        else -> MaterialTheme.telefyColors.onDanger
     }
 
     if (isDownloading || status == BackupStatus.SYNCING) {
         val pct = (((if (isDownloading) downloadProgress else progress)) * 100f).toInt().coerceIn(1, 99)
         Row(
             modifier = modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(bgColor.copy(alpha = 0.94f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CircularProgressIndicator(
                 progress = { if (isDownloading) downloadProgress else progress.coerceIn(0.05f, 1f) },
-                color = Color.White,
+                color = contentColor,
                 strokeWidth = 1.8.dp,
                 modifier = Modifier.size(11.dp)
             )
             Spacer(modifier = Modifier.width(3.dp))
             Text(
                 text = if (isDownloading) "↓$pct%" else "↑$pct%",
-                color = Color.White,
-                fontSize = 9.sp,
+                color = contentColor,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -2455,7 +2457,7 @@ fun CloudBackupBadge(
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = "Backed Up",
-                        tint = Color.White,
+                        tint = MaterialTheme.telefyColors.onSuccess,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -2463,7 +2465,7 @@ fun CloudBackupBadge(
                     Icon(
                         imageVector = Icons.Rounded.HourglassTop,
                         contentDescription = "Pending in Queue",
-                        tint = Color.White,
+                        tint = MaterialTheme.telefyColors.onWarning,
                         modifier = Modifier.size(13.dp)
                     )
                 }
@@ -2471,7 +2473,7 @@ fun CloudBackupBadge(
                     Icon(
                         imageVector = Icons.Rounded.CloudUpload,
                         contentDescription = "Upload Available",
-                        tint = Color.White.copy(alpha = 0.9f),
+                        tint = contentColor,
                         modifier = Modifier.size(13.dp)
                     )
                 }
@@ -2512,10 +2514,10 @@ private fun PhotoGridItem(
         Box(
             modifier = Modifier
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF152042))
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .then(
-                    if (isSelected) Modifier.border(2.5.dp, Color(0xFF4285F4), RoundedCornerShape(8.dp)) else Modifier
+                    if (isSelected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraSmall) else Modifier
                 )
                 .bounceClick()
                 .combinedClickable(
@@ -2551,13 +2553,13 @@ private fun PhotoGridItem(
 
             if (isCloudOnly && !isSelectionMode) {
                 Surface(
-                    color = Color(0xFF0EA5E9).copy(alpha = 0.85f),
-                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.telefyColors.cloud.copy(alpha = 0.85f),
+                    shape = MaterialTheme.shapes.extraSmall,
                     modifier = Modifier.align(Alignment.TopStart).padding(5.dp)
                 ) {
                     Text(
                         text = "☁️",
-                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
@@ -2571,17 +2573,17 @@ private fun PhotoGridItem(
                         .padding(5.dp)
                         .size(24.dp)
                         .background(
-                            if (isSelected) Color(0xFF4285F4) else Color.Black.copy(alpha = 0.45f),
+                            if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.45f),
                             CircleShape
                         )
-                        .border(1.5.dp, Color.White, CircleShape),
+                        .border(1.5.dp, if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.White, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = "Selected",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(15.dp)
                         )
                     }
@@ -2672,7 +2674,7 @@ fun FullscreenMediaViewer(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("রিসাইকেল বিনে পাঠাবেন?", fontWeight = FontWeight.Bold) },
-            text = { Text("ছবিটি রিসাইকেল বিনে যাবে এবং ৩০ দিন থাকবে। আপনি চাইলে যেকোনো সময় ফিরিয়ে আনতে পারবেন।", fontSize = 13.sp) },
+            text = { Text("ছবিটি রিসাইকেল বিনে যাবে এবং ৩০ দিন থাকবে। আপনি চাইলে যেকোনো সময় ফিরিয়ে আনতে পারবেন।", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -2688,15 +2690,15 @@ fun FullscreenMediaViewer(
                         onBack()
                     }
                 ) {
-                    Text("রিসাইকেল বিনে পাঠান", color = Color(0xFFEF4444), fontWeight = FontWeight.Bold)
+                    Text("রিসাইকেল বিনে পাঠান", color = MaterialTheme.telefyColors.danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("বাতিল", color = Color.Gray)
+                    Text("বাতিল", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            shape = RoundedCornerShape(18.dp)
+            shape = MaterialTheme.shapes.medium
         )
     }
 
@@ -2850,21 +2852,21 @@ fun FullscreenMediaViewer(
                                 Text(
                                     text = currentItem.dateHeader.ifBlank { currentItem.albumName },
                                     color = Color.White,
-                                    fontSize = 15.sp,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "${pagerState.currentPage + 1}/${items.size}",
-                                    color = Color(0xFF38BDF8),
-                                    fontSize = 12.sp,
+                                    color = MaterialTheme.telefyColors.cloud,
+                                    style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
                             Text(
                                 text = currentItem.albumName.ifBlank { "TeleDrive Gallery" },
                                 color = Color.White.copy(alpha = 0.7f),
-                                fontSize = 11.sp
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                     }
@@ -2874,41 +2876,41 @@ fun FullscreenMediaViewer(
                         BackupStatus.BACKED_UP -> {
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF10B981).copy(alpha = 0.25f))
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(MaterialTheme.telefyColors.success.copy(alpha = 0.25f))
                                     .clickable { showExifSheet = true }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = MaterialTheme.telefyColors.success, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(5.dp))
-                                Text("Backed Up", color = Color(0xFF10B981), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Backed Up", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                         BackupStatus.SYNCING -> {
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF38BDF8).copy(alpha = 0.25f))
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(MaterialTheme.telefyColors.cloud.copy(alpha = 0.25f))
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                CircularProgressIndicator(color = Color(0xFF38BDF8), strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+                                CircularProgressIndicator(color = MaterialTheme.telefyColors.cloud, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Uploading...", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text("Uploading...", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
                             }
                         }
                         BackupStatus.PENDING -> {
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFFD97706).copy(alpha = 0.25f))
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(MaterialTheme.telefyColors.warning.copy(alpha = 0.25f))
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.HourglassTop, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(14.dp))
+                                Icon(Icons.Rounded.HourglassTop, contentDescription = null, tint = MaterialTheme.telefyColors.warning, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(5.dp))
-                                Text("In Queue", color = Color(0xFFF59E0B), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text("In Queue", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
                             }
                         }
                         BackupStatus.NOT_BACKED_UP -> {
@@ -2944,14 +2946,14 @@ fun FullscreenMediaViewer(
                                         onStatusUpdated(currentItem.copy(backupStatus = currentStatus))
                                     })
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                                shape = RoundedCornerShape(20.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                shape = MaterialTheme.shapes.large,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 modifier = Modifier.height(34.dp)
                             ) {
                                 Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Backup ☁️", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Backup ☁️", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2997,11 +2999,11 @@ fun FullscreenMediaViewer(
                             Box(
                                 modifier = Modifier
                                     .size(width = 44.dp, height = 44.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.extraSmall)
                                     .border(
                                         width = if (isSelectedThumb) 2.dp else 0.5.dp,
-                                        color = if (isSelectedThumb) BrandAccent else Color.White.copy(alpha = 0.3f),
-                                        shape = RoundedCornerShape(8.dp)
+                                        color = if (isSelectedThumb) MaterialTheme.colorScheme.primary else MaterialTheme.telefyColors.glassBorder,
+                                        shape = MaterialTheme.shapes.extraSmall
                                     )
                                     .clickable {
                                         coroutineScope.launch {
@@ -3025,10 +3027,10 @@ fun FullscreenMediaViewer(
 
                 // Sleek Floating Action Dock
                 Surface(
-                    color = Color(0xFF1E222B).copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(32.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                    shape = MaterialTheme.shapes.extraLarge,
                     tonalElevation = 8.dp,
-                    border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.15f)),
+                    border = BorderStroke(0.5.dp, MaterialTheme.telefyColors.glassBorder),
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()
@@ -3052,16 +3054,16 @@ fun FullscreenMediaViewer(
                             }
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(20.dp))
-                                Text("Share", color = Color.LightGray, fontSize = 9.sp)
+                                Icon(Icons.Rounded.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text("Share", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
 
                         // 2. Edit & Markup
                         IconButton(onClick = { showPhotoEditor = true }) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.Edit, contentDescription = "Edit", tint = Color.White, modifier = Modifier.size(20.dp))
-                                Text("Edit", color = Color.LightGray, fontSize = 9.sp)
+                                Icon(Icons.Rounded.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text("Edit", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
 
@@ -3084,26 +3086,26 @@ fun FullscreenMediaViewer(
                                 Icon(
                                     Icons.Rounded.PushPin,
                                     contentDescription = "Pin Offline",
-                                    tint = if (isOfflineSaved) Color(0xFF38BDF8) else Color.White,
+                                    tint = if (isOfflineSaved) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
-                                Text("Pin", color = if (isOfflineSaved) Color(0xFF38BDF8) else Color.LightGray, fontSize = 9.sp)
+                                Text("Pin", color = if (isOfflineSaved) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
 
                         // 4. Details / Info Sheet
                         IconButton(onClick = { showExifSheet = true }) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.Info, contentDescription = "Info", tint = Color.White, modifier = Modifier.size(20.dp))
-                                Text("Info", color = Color.LightGray, fontSize = 9.sp)
+                                Icon(Icons.Rounded.Info, contentDescription = "Info", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text("Info", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
 
                         // 5. Delete
                         IconButton(onClick = { showDeleteConfirm = true }) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = Color(0xFFEF4444), modifier = Modifier.size(20.dp))
-                                Text("Delete", color = Color(0xFFEF4444), fontSize = 9.sp)
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.telefyColors.danger, modifier = Modifier.size(20.dp))
+                                Text("Delete", color = MaterialTheme.telefyColors.danger, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -3115,8 +3117,8 @@ fun FullscreenMediaViewer(
         if (showExifSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showExifSheet = false },
-                containerColor = Color(0xFF161922),
-                dragHandle = { BottomSheetDefaults.DragHandle(color = Color.Gray) }
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurfaceVariant) }
             ) {
                 Column(
                     modifier = Modifier
@@ -3127,34 +3129,34 @@ fun FullscreenMediaViewer(
                     Text(
                         text = "Photo & Cloud Details",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        color = Color.White
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(14.dp))
 
                     // Cloud Vault Info Card
                     Card(
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF222734)),
+                        shape = MaterialTheme.shapes.medium,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Telegram Cloud Backup", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("Telegram Cloud Backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "Vault Folder: #${currentItem.albumName.ifBlank { "Photos" }}",
-                                color = Color(0xFF38BDF8),
-                                fontSize = 12.sp,
+                                color = MaterialTheme.telefyColors.cloud,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
                                 text = if (currentStatus == BackupStatus.BACKED_UP) "✓ Backed up to Unlimited Cloud Storage" else "Not yet uploaded",
-                                color = if (currentStatus == BackupStatus.BACKED_UP) Color(0xFF10B981) else Color.Gray,
-                                fontSize = 11.sp
+                                color = if (currentStatus == BackupStatus.BACKED_UP) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                     }
@@ -3163,23 +3165,23 @@ fun FullscreenMediaViewer(
 
                     // Metadata details
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("File Name:", color = Color.Gray, fontSize = 12.sp)
-                        Text(currentItem.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text("File Name:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        Text(currentItem.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Resolution:", color = Color.Gray, fontSize = 12.sp)
-                        Text(exifDetails.resolution.ifBlank { "Original Quality" }, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("Resolution:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        Text(exifDetails.resolution.ifBlank { "Original Quality" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Date Taken:", color = Color.Gray, fontSize = 12.sp)
-                        Text(exifDetails.dateTaken.ifBlank { currentItem.dateHeader }, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("Date Taken:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        Text(exifDetails.dateTaken.ifBlank { currentItem.dateHeader }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Camera Device:", color = Color.Gray, fontSize = 12.sp)
-                        Text(exifDetails.cameraModel.ifBlank { "Mobile Device" }, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("Camera Device:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        Text(exifDetails.cameraModel.ifBlank { "Mobile Device" }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -3198,8 +3200,8 @@ fun FullscreenMediaViewer(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Delete local file after Telegram backup (Free space)",
-                            fontSize = 12.sp,
-                            color = Color.LightGray
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
