@@ -391,6 +391,34 @@ object DeviceStorageManager {
         prefs.edit().clear().putInt("backed_up_db_ver", 3).apply()
     }
 
+    /**
+     * Every file known to the persistent Telegram vault index, whether or not a local
+     * copy still exists. The Cloud Gallery needs this because [getBackedUpFiles] can only
+     * see files that MediaStore still exposes on this phone (offloaded files would vanish).
+     */
+    fun getVaultIndexedFiles(context: Context): List<FileItem> {
+        val entries = try {
+            CloudIndexDatabase.getInstance(context).getAllEntries()
+        } catch (e: Exception) {
+            Log.w("DeviceStorageManager", "Vault index read failed: ${e.message}", e)
+            return emptyList()
+        }
+        return entries.map { entry ->
+            val guessed = UniversalBackupAuditor.detectType(entry.name)
+            val type = if (guessed == FileType.IMAGE || guessed == FileType.VIDEO || guessed == FileType.AUDIO) guessed else entry.type
+            FileItem(
+                id = entry.path.ifBlank { entry.name },
+                name = entry.name,
+                path = entry.path,
+                sizeBytes = entry.sizeBytes,
+                lastModified = 0L,
+                isDirectory = false,
+                type = type,
+                isCloud = true
+            )
+        }
+    }
+
     fun getBackedUpFiles(context: Context): List<FileItem> {
         val backedUpSet = getBackedUpPaths(context)
         if (backedUpSet.isEmpty()) return emptyList()

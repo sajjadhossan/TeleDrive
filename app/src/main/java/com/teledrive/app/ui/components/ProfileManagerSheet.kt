@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.teledrive.app.storage.CloudFolderManager
 import com.teledrive.app.storage.DeviceProfileManager
 import com.teledrive.app.storage.ProfileSecurityManager
+import com.teledrive.app.telegram.TelegramManager
 import com.teledrive.app.ui.theme.ThemeManager
 import com.teledrive.app.ui.theme.ThemePreset
 import com.teledrive.app.ui.theme.spacing
@@ -63,6 +65,7 @@ fun applyProfileTheme(context: Context, profileName: String) {
 @Composable
 fun ProfileManagerSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val telegramManager = remember { TelegramManager.getInstance(context) }
     var profiles by remember { mutableStateOf(DeviceProfileManager.getProfiles(context)) }
     val folders by CloudFolderManager.folders.collectAsState()
     val folderFiles by CloudFolderManager.folderFiles.collectAsState()
@@ -77,6 +80,7 @@ fun ProfileManagerSheet(onDismiss: () -> Unit) {
     var unlockTarget by remember { mutableStateOf<DeviceProfileManager.DeviceProfile?>(null) }
     var newProfileName by remember { mutableStateOf("") }
     var quotaTarget by remember { mutableStateOf("") }
+    var confirmLogout by remember { mutableStateOf(false) }
 
     fun refresh() {
         profiles = DeviceProfileManager.getProfiles(context)
@@ -302,12 +306,59 @@ fun ProfileManagerSheet(onDismiss: () -> Unit) {
                         Text("Add", style = MaterialTheme.typography.labelSmall)
                     }
                 }
+                HorizontalDivider(
+                    color = MaterialTheme.telefyColors.glassBorder,
+                    modifier = Modifier.padding(top = MaterialTheme.spacing.xs)
+                )
+                TextButton(
+                    onClick = { confirmLogout = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.Logout,
+                        contentDescription = null,
+                        tint = MaterialTheme.telefyColors.danger,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                    Text(
+                        "Log Out from Telegram",
+                        color = MaterialTheme.telefyColors.danger,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text("Done") }
         }
     )
+
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            title = { Text("Log Out from Telegram?") },
+            text = {
+                Text(
+                    "আপনি টেলিগ্রাম অ্যাকাউন্ট থেকে লগআউট হয়ে যাবেন। আবার লগইন না করা পর্যন্ত ব্যাকআপ বন্ধ থাকবে।",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmLogout = false
+                    telegramManager.logOut()
+                    Toast.makeText(context, "টেলিগ্রাম অ্যাকাউন্ট লগআউট হয়েছে", Toast.LENGTH_SHORT).show()
+                    onDismiss()
+                }) {
+                    Text("Log Out", color = MaterialTheme.telefyColors.danger)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLogout = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     renameTarget?.let { target ->
         var input by remember(target.name) { mutableStateOf(target.name) }

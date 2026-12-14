@@ -203,14 +203,25 @@ fun CloudDriveScreen(
                 val a = DeviceStorageManager.getMediaAlbums(context)
                 val f = DeviceStorageManager.getBackedUpFiles(context)
                 CloudFolderManager.organizeAllBackedUpFiles(context, f)
-                // Merge CloudFolderManager files with backedUpFiles so Cloud Gallery shows 100% of Videos/Photos/Audio
+                // Cloud gallery must show the whole vault, not only files MediaStore still exposes:
+                // merge local backed-up files, the persistent SQLite vault index and the folder index.
                 val merged = LinkedHashMap<String, FileItem>()
                 f.forEach { merged[it.path.ifBlank { it.id }] = it }
+                DeviceStorageManager.getVaultIndexedFiles(context).forEach { entry ->
+                    val key = entry.path.ifBlank { entry.id }
+                    val existing = merged[key]
+                    if (existing == null) {
+                        merged[key] = entry
+                    } else if (existing.type == FileType.OTHER && entry.type != FileType.OTHER) {
+                        merged[key] = existing.copy(type = entry.type)
+                    }
+                }
+                val knownNames = merged.values.mapTo(HashSet()) { it.name.lowercase() }
                 CloudFolderManager.folderFiles.value.forEach { ref ->
                     val key = ref.path.ifBlank { ref.id }
-                    if (!merged.containsKey(key)) {
-                        merged[key] = ref.toFileItem()
-                    }
+                    if (merged.containsKey(key)) return@forEach
+                    if (ref.path.isBlank() && !knownNames.add(ref.name.lowercase())) return@forEach
+                    merged[key] = ref.toFileItem()
                 }
                 a to merged.values.sortedByDescending { it.lastModified }
             }
