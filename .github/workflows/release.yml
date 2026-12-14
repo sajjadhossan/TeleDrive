@@ -40,6 +40,8 @@ jobs:
           TD_RELEASE_STORE_PASSWORD: ${{ secrets.TD_STORE_PASSWORD }}
           TD_RELEASE_KEY_ALIAS: ${{ secrets.TD_KEY_ALIAS }}
           TD_RELEASE_KEY_PASSWORD: ${{ secrets.TD_KEY_PASSWORD }}
+          TD_TELEGRAM_API_ID: ${{ secrets.TD_TELEGRAM_API_ID }}
+          TD_TELEGRAM_API_HASH: ${{ secrets.TD_TELEGRAM_API_HASH }}
         run: ./gradlew assembleRelease -x lintVitalAnalyzeRelease
 
       - name: Upload APK to Release

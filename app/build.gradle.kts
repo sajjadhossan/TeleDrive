@@ -1,7 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Telegram API credentials are never committed: they come from local.properties
+// (git-ignored) or environment variables (GitHub Actions secrets).
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun tdConfig(name: String, fallback: String = ""): String =
+    System.getenv(name) ?: localProperties.getProperty(name) ?: fallback
 
 android {
     namespace = "com.teledrive.app"
@@ -13,6 +25,8 @@ android {
         targetSdk = 37
         versionCode = 186
         versionName = "12.55.11"
+        buildConfigField("int", "TELEGRAM_API_ID", tdConfig("TD_TELEGRAM_API_ID", "0"))
+        buildConfigField("String", "TELEGRAM_API_HASH", "\"${tdConfig("TD_TELEGRAM_API_HASH")}\"")
         ndk {
             abiFilters.clear()
             abiFilters += listOf("arm64-v8a")
@@ -59,6 +73,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

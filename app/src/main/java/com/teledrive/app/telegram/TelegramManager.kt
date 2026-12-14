@@ -37,8 +37,9 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
 
     companion object {
         private const val TAG = "TeleDrive-TDLib"
-        const val API_ID = 0
-        const val API_HASH = ""
+        // Injected at build time (local.properties or CI secrets) - never committed to git.
+        val API_ID = com.teledrive.app.BuildConfig.TELEGRAM_API_ID
+        val API_HASH = com.teledrive.app.BuildConfig.TELEGRAM_API_HASH
         // Telegram's own per-file limits: 2 GB for free accounts, 4 GB with Premium.
         const val FREE_TIER_UPLOAD_LIMIT_BYTES = 2_000_000_000L
         const val PREMIUM_UPLOAD_LIMIT_BYTES = 4_000_000_000L
