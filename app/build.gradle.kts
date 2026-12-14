@@ -23,8 +23,8 @@ android {
         applicationId = "com.teledrive.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 186
-        versionName = "12.55.11"
+        versionCode = 187
+        versionName = "12.55.12"
         buildConfigField("int", "TELEGRAM_API_ID", tdConfig("TD_TELEGRAM_API_ID", "0"))
         buildConfigField("String", "TELEGRAM_API_HASH", "\"${tdConfig("TD_TELEGRAM_API_HASH")}\"")
         ndk {
