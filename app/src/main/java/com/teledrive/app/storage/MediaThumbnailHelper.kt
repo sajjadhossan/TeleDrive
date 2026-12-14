@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -33,7 +34,7 @@ object MediaThumbnailHelper {
                 if (p.isBlank() || cache.get("vid_$p") != null) continue
                 try {
                     getVideoThumbnail(context, p)
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
             }
         }
     }
@@ -69,7 +70,7 @@ object MediaThumbnailHelper {
             java.io.FileOutputStream(diskCacheFile(context, key)).use { out ->
                 bmp.compress(Bitmap.CompressFormat.JPEG, 82, out)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
     }
 
     suspend fun getVideoThumbnail(context: Context, pathOrUri: String): Bitmap? {
@@ -104,7 +105,7 @@ object MediaThumbnailHelper {
                             }
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
 
                 if (bmp == null && !pathOrUri.startsWith("content://")) {
                     val f = File(pathOrUri)
@@ -116,7 +117,7 @@ object MediaThumbnailHelper {
                                 @Suppress("DEPRECATION")
                                 bmp = ThumbnailUtils.createVideoThumbnail(pathOrUri, MediaStore.Video.Thumbnails.MINI_KIND)
                             }
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
                     }
                 }
 
@@ -136,9 +137,8 @@ object MediaThumbnailHelper {
                         bmp = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
                             ?: retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
                             ?: retriever.frameAtTime
-                    } catch (_: Exception) {
-                    } finally {
-                        try { retriever.release() } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) } finally {
+                        try { retriever.release() } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
                     }
                 }
 
@@ -185,9 +185,8 @@ object MediaThumbnailHelper {
                         val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
                         bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts)
                     }
-                } catch (_: Exception) {
-                } finally {
-                    try { retriever.release() } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) } finally {
+                    try { retriever.release() } catch (e: Exception) { Log.w("MediaThumbnailHelper", "Ignored exception: ${e.message}", e) }
                 }
 
                 val finalBmp = bmp?.let { downscaleBitmap(it, 320) }

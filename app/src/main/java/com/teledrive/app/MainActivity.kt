@@ -116,6 +116,16 @@ fun TelefyMainApp() {
     val isAppSwitchPrivacyEnabled by CloudCryptoManager.isAppSwitchPrivacyEnabled.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    // #9: Vault group creation feedback
+    val vaultStatusMessage by com.teledrive.app.telegram.TelegramManager.getInstance(context).vaultStatusMessage.collectAsState()
+    LaunchedEffect(vaultStatusMessage) {
+        val msg = vaultStatusMessage
+        if (msg != null) {
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+            com.teledrive.app.telegram.TelegramManager.getInstance(context).consumeVaultStatusMessage()
+        }
+    }
+
     // #17 App-Switch Privacy Blur: FLAG_SECURE + Recents Shield + auto-lock Secret Vault
     LaunchedEffect(isAppSwitchPrivacyEnabled) {
         val window = activity?.window ?: return@LaunchedEffect
@@ -605,8 +615,8 @@ fun TelefyMainApp() {
                 )
             }
 
-            if (viewingFile != null) {
-                val currentViewing = viewingFile!!
+            val currentViewing = viewingFile
+            if (currentViewing != null) {
                 val context = LocalContext.current
                 val siblingFiles: List<com.teledrive.app.model.FileItem> = remember(currentViewing.path) {
                     val parent = java.io.File(currentViewing.path).parentFile

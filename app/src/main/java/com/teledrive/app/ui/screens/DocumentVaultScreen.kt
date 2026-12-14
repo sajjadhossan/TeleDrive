@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import com.teledrive.app.ui.theme.telefyColors
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -35,14 +35,10 @@ import com.teledrive.app.ui.components.ShareableLinkDialog
 import com.teledrive.app.ui.components.TelegramDocPublisherDialog
 import com.teledrive.app.ui.components.VaultLockDialog
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
-import com.teledrive.app.ui.theme.SurfaceDark
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import com.teledrive.app.ui.theme.TextSecondary
 import java.io.File
 
 @Composable
@@ -92,9 +88,10 @@ fun DocumentVaultScreen(
         )
     }
 
-    if (expiryTargetFile != null) {
+    val expiryFile = expiryTargetFile
+    if (expiryFile != null) {
         com.teledrive.app.ui.components.DocumentExpiryDialog(
-            docFile = expiryTargetFile!!,
+            docFile = expiryFile,
             onDismiss = { expiryTargetFile = null },
             onSaved = { refresh() }
         )
@@ -115,9 +112,10 @@ fun DocumentVaultScreen(
         )
     }
 
-    if (shareTargetFile != null) {
+    val shareFile = shareTargetFile
+    if (shareFile != null) {
         ShareableLinkDialog(
-            file = shareTargetFile!!,
+            file = shareFile,
             onDismiss = { shareTargetFile = null }
         )
     }
@@ -134,9 +132,10 @@ fun DocumentVaultScreen(
         )
     }
 
-    if (telegramPublishTargetFile != null) {
+    val publishFile = telegramPublishTargetFile
+    if (publishFile != null) {
         TelegramDocPublisherDialog(
-            docFile = telegramPublishTargetFile!!,
+            docFile = publishFile,
             onDismiss = { telegramPublishTargetFile = null }
         )
     }
@@ -144,14 +143,14 @@ fun DocumentVaultScreen(
     if (showNewFolderDialog) {
         AlertDialog(
             onDismissRequest = { showNewFolderDialog = false },
-            title = { Text("Create Document Sub-Folder", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            title = { Text("Create Document Sub-Folder", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium) },
             text = {
                 OutlinedTextField(
                     value = newFolderName,
                     onValueChange = { newFolderName = it },
                     placeholder = { Text("Folder Name (e.g. Invoices, NID, Office)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = MaterialTheme.shapes.small
                 )
             },
             confirmButton = {
@@ -167,14 +166,14 @@ fun DocumentVaultScreen(
                             Toast.makeText(context, "Folder created!", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandAccent)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Create")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewFolderDialog = false }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -210,12 +209,12 @@ fun DocumentVaultScreen(
                         .size(38.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text("Scanner Vault", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White)
-                    Text("📂 /${currentFolder?.name ?: "Documents"}", fontSize = 12.sp, color = BrandAccent)
+                    Text("Scanner Vault", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text("📂 /${currentFolder?.name ?: "Documents"}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -239,12 +238,12 @@ fun DocumentVaultScreen(
                     },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
                     Icon(
                         imageVector = if (isLockedMode && !isVaultUnlocked) Icons.Rounded.Lock else if (isLockedMode) Icons.Rounded.LockOpen else Icons.Rounded.Key,
                         contentDescription = "Vault Security",
-                        tint = if (isLockedMode && !isVaultUnlocked) Color(0xFFEF4444) else if (isLockedMode) Color(0xFFF59E0B) else Color.LightGray,
+                        tint = if (isLockedMode && !isVaultUnlocked) MaterialTheme.telefyColors.danger else if (isLockedMode) MaterialTheme.telefyColors.warning else Color.LightGray,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -256,9 +255,9 @@ fun DocumentVaultScreen(
                     onClick = { showQrDialog = true },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.QrCodeScanner, contentDescription = "QR Scanner", tint = SuccessGreen, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.QrCodeScanner, contentDescription = "QR Scanner", tint = MaterialTheme.telefyColors.success, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(modifier = Modifier.width(6.dp))
@@ -268,9 +267,9 @@ fun DocumentVaultScreen(
                     onClick = { showBatchExport = true },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.Archive, contentDescription = "Batch ZIP Export", tint = Color(0xFFF59E0B), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Archive, contentDescription = "Batch ZIP Export", tint = MaterialTheme.telefyColors.warning, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(modifier = Modifier.width(6.dp))
@@ -300,9 +299,9 @@ fun DocumentVaultScreen(
                     },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.CloudUpload, contentDescription = "Backup to Cloud", tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.CloudUpload, contentDescription = "Backup to Cloud", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(modifier = Modifier.width(6.dp))
@@ -312,9 +311,9 @@ fun DocumentVaultScreen(
                     onClick = { showPdfTools = true },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.Handyman, contentDescription = "PDF Tools", tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Handyman, contentDescription = "PDF Tools", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(modifier = Modifier.width(6.dp))
@@ -324,9 +323,9 @@ fun DocumentVaultScreen(
                     onClick = { showNewFolderDialog = true },
                     modifier = Modifier
                         .size(38.dp)
-                        .background(Color(0xFF1E293B), CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                 ) {
-                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New Folder", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New Folder", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -334,13 +333,13 @@ fun DocumentVaultScreen(
                 // Launch CamScanner Camera Studio Button
                 Button(
                     onClick = { showCamScannerStudio = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    shape = MaterialTheme.shapes.small,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Scan PDF", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Scan PDF", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -351,22 +350,22 @@ fun DocumentVaultScreen(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("Search documents (NID, Bill, Invoice...)", color = Color.Gray, fontSize = 13.sp) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = BrandAccent) },
+            placeholder = { Text("Search documents (NID, Bill, Invoice...)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear", tint = Color.Gray, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BrandAccent,
-                unfocusedBorderColor = Color(0xFF1E293B),
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
             modifier = Modifier.fillMaxWidth()
         )
@@ -388,8 +387,8 @@ fun DocumentVaultScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     modifier = Modifier.fillMaxWidth(0.9f)
                 ) {
                     Column(
@@ -401,18 +400,18 @@ fun DocumentVaultScreen(
                         Box(
                             modifier = Modifier
                                 .size(64.dp)
-                                .background(Color(0xFFEF4444).copy(alpha = 0.2f), CircleShape),
+                                .background(MaterialTheme.telefyColors.danger.copy(alpha = 0.2f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Lock, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(32.dp))
+                            Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.telefyColors.danger, modifier = Modifier.size(32.dp))
                         }
                         Spacer(modifier = Modifier.height(14.dp))
-                        Text("ডকুমেন্ট ভল্ট লক করা", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("ডকুমেন্ট ভল্ট লক করা", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             "এই ফোল্ডারের ফাইলসমূহ দেখতে আপনার ৪-সংখ্যার সিকিউরিটি পিন দিন",
-                            color = TextSecondary,
-                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(20.dp))
@@ -421,13 +420,13 @@ fun DocumentVaultScreen(
                                 isSettingUpPin = false
                                 showLockDialog = true
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
-                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            shape = MaterialTheme.shapes.small,
                             modifier = Modifier.fillMaxWidth().height(46.dp)
                         ) {
-                            Icon(Icons.Rounded.LockOpen, contentDescription = null, tint = Color.White)
+                            Icon(Icons.Rounded.LockOpen, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("ভল্ট আনলক করুন 🔓", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("ভল্ট আনলক করুন 🔓", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -440,7 +439,7 @@ fun DocumentVaultScreen(
             // Folders Section
             if (filteredFolders.isNotEmpty()) {
                 item {
-                    Text("Sub-Folders (${filteredFolders.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.Gray)
+                    Text("Sub-Folders (${filteredFolders.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 items(filteredFolders) { subFolder ->
@@ -449,8 +448,8 @@ fun DocumentVaultScreen(
                             .fillMaxWidth()
                             .bounceClick()
                             .clickable { currentFolder = subFolder },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = SurfaceDark)
+                        shape = MaterialTheme.shapes.medium,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                     ) {
                         Row(
                             modifier = Modifier
@@ -458,13 +457,13 @@ fun DocumentVaultScreen(
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("📁", fontSize = 26.sp)
+                            Text("📁", style = MaterialTheme.typography.headlineMedium)
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(subFolder.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
-                                Text("${subFolder.listFiles()?.size ?: 0} items inside", fontSize = 11.sp, color = TextSecondary)
+                                Text(subFolder.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${subFolder.listFiles()?.size ?: 0} items inside", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.Gray)
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -474,7 +473,7 @@ fun DocumentVaultScreen(
             if (filteredFiles.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text("Scanned PDF Documents (${filteredFiles.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.Gray)
+                    Text("Scanned PDF Documents (${filteredFiles.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 items(filteredFiles) { pdfFile ->
@@ -501,8 +500,8 @@ fun DocumentVaultScreen(
                                 )
                                 onOpenFile(item)
                             },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = SurfaceDark)
+                        shape = MaterialTheme.shapes.medium,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                     ) {
                         Row(
                             modifier = Modifier
@@ -515,28 +514,28 @@ fun DocumentVaultScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(42.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .background(Color(docCategory.colorHex).copy(alpha = 0.2f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(docCategory.emoji, fontSize = 20.sp)
+                                    Text(docCategory.emoji, style = MaterialTheme.typography.titleLarge)
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
-                                    Text(pdfFile.name, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Color.White, maxLines = 1)
+                                    Text(pdfFile.name, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                                     // AI Category Badge
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Box(
                                             modifier = Modifier
                                                 .background(
                                                     Color(docCategory.colorHex).copy(alpha = 0.18f),
-                                                    RoundedCornerShape(4.dp)
+                                                    MaterialTheme.shapes.extraSmall
                                                 )
                                                 .padding(horizontal = 6.dp, vertical = 1.dp)
                                         ) {
                                             Text(
                                                 docCategory.label,
-                                                fontSize = 9.sp,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 color = Color(docCategory.colorHex),
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -557,16 +556,16 @@ fun DocumentVaultScreen(
                                         }
                                         Text(
                                             "$timeFmt • ${DeviceStorageManager.formatSize(pdfFile.length())}",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF94A3B8)
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     if (expiryInfo != null) {
                                         Text(
                                             "⏳ ${expiryInfo.statusText}",
-                                            fontSize = 10.sp,
+                                            style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (expiryInfo.isExpired) Color(0xFFEF4444) else if (expiryInfo.daysRemaining <= 30) Color(0xFFF59E0B) else SuccessGreen
+                                            color = if (expiryInfo.isExpired) MaterialTheme.telefyColors.danger else if (expiryInfo.daysRemaining <= 30) MaterialTheme.telefyColors.warning else MaterialTheme.telefyColors.success
                                         )
                                     }
                                 }
@@ -581,7 +580,7 @@ fun DocumentVaultScreen(
                                     Icon(
                                         Icons.Rounded.Event,
                                         contentDescription = "Set Expiry Reminder",
-                                        tint = if (expiryInfo != null) Color(0xFFF59E0B) else Color.Gray,
+                                        tint = if (expiryInfo != null) MaterialTheme.telefyColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -591,7 +590,7 @@ fun DocumentVaultScreen(
                                     onClick = { shareTargetFile = pdfFile },
                                     modifier = Modifier.size(34.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Link, contentDescription = "Shareable Link", tint = Color(0xFF8B5CF6), modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.Link, contentDescription = "Shareable Link", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
                                 }
 
                                 // Telegram Channel Publisher Button
@@ -599,7 +598,7 @@ fun DocumentVaultScreen(
                                     onClick = { telegramPublishTargetFile = pdfFile },
                                     modifier = Modifier.size(34.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Send, contentDescription = "Publish to Telegram", tint = Color(0xFF229ED9), modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.Send, contentDescription = "Publish to Telegram", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(17.dp))
                                 }
 
                                 // Direct Wireless Print Button (WiFi / Bluetooth)
@@ -614,9 +613,9 @@ fun DocumentVaultScreen(
                                     onClick = { CamScannerEngine.sharePdfDocument(context, pdfFile) },
                                     modifier = Modifier.size(34.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Share, contentDescription = "Share PDF", tint = Color(0xFF38BDF8), modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.Share, contentDescription = "Share PDF", tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(17.dp))
                                 }
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.Gray)
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -632,10 +631,10 @@ fun DocumentVaultScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("📑", fontSize = 48.sp)
+                            Text("📑", style = MaterialTheme.typography.displayMedium)
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("Folder is Empty", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp)
-                            Text("Tap 'Scan PDF' to capture documents, or create sub-folders", color = Color.Gray, fontSize = 12.sp)
+                            Text("Folder is Empty", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                            Text("Tap 'Scan PDF' to capture documents, or create sub-folders", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }

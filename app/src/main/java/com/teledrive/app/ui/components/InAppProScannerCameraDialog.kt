@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -136,7 +137,7 @@ fun InAppProScannerCameraDialog(
                                 CamScannerEngine.applyPerspectiveWarp(oriented, corners)
                             } else oriented
                             batchBitmaps.add(resultBmp)
-                            try { cam.startPreview() } catch (_: Exception) {}
+                            try { cam.startPreview() } catch (e: Exception) { Log.w("InAppProScannerCameraDialog", "Ignored exception: ${e.message}", e) }
                         } else {
                             // Pass uncropped oriented image so ProfessionalLaserScanDialog performs auto-crop ONCE (no double-crop)
                             onCapturedBitmap(oriented)
@@ -180,7 +181,7 @@ fun InAppProScannerCameraDialog(
             try {
                 cameraRef?.stopPreview()
                 cameraRef?.release()
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("InAppProScannerCameraDialog", "Ignored exception: ${e.message}", e) }
         }
     }
 
@@ -214,7 +215,7 @@ fun InAppProScannerCameraDialog(
                                         cam.setPreviewDisplay(h)
                                         cam.startPreview()
                                         cameraRef = cam
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) { Log.w("InAppProScannerCameraDialog", "Ignored exception: ${e.message}", e) }
                                 }
                                 override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, height: Int) {}
                                 override fun surfaceDestroyed(h: SurfaceHolder) {
@@ -222,7 +223,7 @@ fun InAppProScannerCameraDialog(
                                         cameraRef?.stopPreview()
                                         cameraRef?.release()
                                         cameraRef = null
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) { Log.w("InAppProScannerCameraDialog", "Ignored exception: ${e.message}", e) }
                                 }
                             })
                         }
@@ -341,7 +342,7 @@ fun InAppProScannerCameraDialog(
                                 p.flashMode = if (isFlashOn) android.hardware.Camera.Parameters.FLASH_MODE_TORCH else android.hardware.Camera.Parameters.FLASH_MODE_OFF
                                 cam.parameters = p
                             }
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("InAppProScannerCameraDialog", "Ignored exception: ${e.message}", e) }
                     }) {
                         Icon(
                             imageVector = if (isFlashOn) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff,

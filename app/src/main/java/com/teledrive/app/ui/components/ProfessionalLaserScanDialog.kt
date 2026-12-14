@@ -316,9 +316,10 @@ fun ProfessionalLaserScanDialog(
                     // #5 Unified Pro Studio & #4 Real ML Kit OCR Quick Bar
                     var showProFilterStudio by remember { mutableStateOf(false) }
                     var realOcrText by remember { mutableStateOf<String?>(null) }
-                    if (showProFilterStudio && croppedBitmap != null) {
+                    val cropped = croppedBitmap
+                    if (showProFilterStudio && cropped != null) {
                         CamScannerFilterStageDialog(
-                            sourceBitmap = croppedBitmap!!,
+                            sourceBitmap = cropped,
                             onDismiss = { showProFilterStudio = false },
                             onFilterApplied = { editedBmp, filterKey ->
                                 processedBitmap = editedBmp
@@ -327,9 +328,10 @@ fun ProfessionalLaserScanDialog(
                             }
                         )
                     }
-                    if (realOcrText != null) {
+                    val ocrText = realOcrText
+                    if (ocrText != null) {
                         OcrResultDialog(
-                            extractedText = realOcrText!!,
+                            extractedText = ocrText,
                             title = "ML Kit Real OCR Result",
                             onDismiss = { realOcrText = null }
                         )

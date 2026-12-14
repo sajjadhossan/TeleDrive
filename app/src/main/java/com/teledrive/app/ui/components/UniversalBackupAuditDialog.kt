@@ -31,6 +31,7 @@ import com.teledrive.app.storage.FullDeviceBackupAudit
 import com.teledrive.app.storage.TransferManager
 import com.teledrive.app.ui.theme.BrandAccent
 import com.teledrive.app.ui.theme.SuccessGreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun UniversalBackupAuditDialog(
@@ -42,6 +43,8 @@ fun UniversalBackupAuditDialog(
     var selectedCategory by remember { mutableStateOf<CategoryBackupStat?>(null) }
     var searchInCategory by remember { mutableStateOf("") }
     var viewingFileDetail by remember { mutableStateOf<com.teledrive.app.model.FileItem?>(null) }
+    var confirmRebackup by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Dialog(
         onDismissRequest = {
@@ -62,8 +65,8 @@ fun UniversalBackupAuditDialog(
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.86f)
         ) {
-            if (selectedCategory != null) {
-                val cat = selectedCategory!!
+            val cat = selectedCategory
+            if (cat != null) {
                 val activeUploads by TransferManager.activeUploads.collectAsState()
                 val backedUpSet by TransferManager.backedUpSet.collectAsState()
                 val livePending = remember(cat, backedUpSet, searchInCategory) {
@@ -445,12 +448,46 @@ fun UniversalBackupAuditDialog(
                         Text("সব ফাইল ব্যাকআপ আছে — ঠিক আছে ✓", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(
+                    onClick = { confirmRebackup = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "🔄 ব্যাকআপ করা ফাইলগুলো আবার ব্যাকআপ করুন",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
             }
         }
     }
 
-    if (viewingFileDetail != null) {
-        FileDetailsDialog(file = viewingFileDetail!!, onDismiss = { viewingFileDetail = null })
+    if (confirmRebackup) {
+        AlertDialog(
+            onDismissRequest = { confirmRebackup = false },
+            title = { Text("আবার ব্যাকআপ") },
+            text = { Text("আগে ব্যাকআপ হওয়া সব ফাইল আবার ক্লাউড ভল্টে আপলোড করা হবে। ফোনের ফাইল মুছে ফেলা হবে না। চালিয়ে যাবেন?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRebackup = false
+                    scope.launch {
+                        val count = TransferManager.rebackupAllBackedUpFiles(context)
+                        Toast.makeText(context, "🔄 ${count}টি ফাইল আবার ব্যাকআপের জন্য কিউতে যোগ হয়েছে", Toast.LENGTH_LONG).show()
+                        onDismiss()
+                    }
+                }) { Text("হ্যাঁ, শুরু করুন") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRebackup = false }) { Text("বাতিল") }
+            }
+        )
+    }
+
+    val detailFile = viewingFileDetail
+    if (detailFile != null) {
+        FileDetailsDialog(file = detailFile, onDismiss = { viewingFileDetail = null })
     }
 }

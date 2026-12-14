@@ -58,8 +58,9 @@ fun IdPhotoMakerDialog(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempCameraFile != null) {
-            val bmp = CamScannerEngine.loadBitmapFromFile(tempCameraFile!!)
+        val cameraFile = tempCameraFile
+        if (success && cameraFile != null) {
+            val bmp = CamScannerEngine.loadBitmapFromFile(cameraFile)
             if (bmp != null) currentBitmap = bmp
         }
     }

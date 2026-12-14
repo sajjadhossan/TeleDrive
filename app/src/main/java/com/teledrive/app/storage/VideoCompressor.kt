@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -20,7 +21,7 @@ object VideoCompressorEngine {
         } catch (_: Exception) {
             null
         } finally {
-            try { retriever.release() } catch (_: Exception) {}
+            try { retriever.release() } catch (e: Exception) { Log.w("VideoCompressor", "Ignored exception: ${e.message}", e) }
         }
     }
 }

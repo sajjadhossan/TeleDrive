@@ -39,7 +39,10 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
         private const val TAG = "TeleDrive-TDLib"
         const val API_ID = 0
         const val API_HASH = ""
-        const val MAX_SINGLE_UPLOAD_BYTES = 1_900_000_000L // 1.9 GB safe Telegram part limit
+        // Telegram's own per-file limits: 2 GB for free accounts, 4 GB with Premium.
+        const val FREE_TIER_UPLOAD_LIMIT_BYTES = 2_000_000_000L
+        const val PREMIUM_UPLOAD_LIMIT_BYTES = 4_000_000_000L
+        private const val UPLOAD_LIMIT_SAFETY_MARGIN_BYTES = 10_000_000L
 
         @Volatile
         private var instance: TelegramManager? = null
@@ -70,6 +73,13 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
 
     private val _authState = MutableStateFlow<TelegramAuthState>(TelegramAuthState.Initial)
     val authState: StateFlow<TelegramAuthState> = _authState.asStateFlow()
+
+    private val _vaultStatusMessage = MutableStateFlow<String?>(null)
+    val vaultStatusMessage: StateFlow<String?> = _vaultStatusMessage.asStateFlow()
+
+    fun consumeVaultStatusMessage() {
+        _vaultStatusMessage.value = null
+    }
 
     private val _savedMessagesChatId = MutableStateFlow<Long?>(null)
     val savedMessagesChatId: StateFlow<Long?> = _savedMessagesChatId.asStateFlow()
@@ -312,6 +322,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                             .putLong("my_user_id", userObj.id)
                             .putString("my_phone", phone)
                             .putString("my_name", name)
+                            .putBoolean("is_premium_account", userObj.isPremium)
                             .apply()
 
                         _authState.value = TelegramAuthState.Authenticated(userObj, phone)
@@ -464,6 +475,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                 client?.send(TdApi.GetMe()) { obj ->
                     if (obj is TdApi.User) {
                         myUserId = obj.id
+                        prefs.edit().putBoolean("is_premium_account", obj.isPremium).apply()
                         val fallback = prefs.getString("my_phone", "") ?: ""
                         _authState.value = TelegramAuthState.Authenticated(obj, fallback)
                     } else if (obj is TdApi.Error) {
@@ -512,7 +524,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
             client?.send(TdApi.GetMe()) { obj ->
                 if (obj is TdApi.User) {
                     myUserId = obj.id
-                    prefs.edit().putLong("my_user_id", obj.id).apply()
+                    prefs.edit().putLong("my_user_id", obj.id).putBoolean("is_premium_account", obj.isPremium).apply()
                     client?.send(TdApi.CreatePrivateChat(obj.id, true)) { chatObj ->
                         val finalId = if (chatObj is TdApi.Chat) chatObj.id else obj.id
                         prefs.edit().putLong("saved_messages_chat_id", finalId).apply()
@@ -589,6 +601,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                 prefs.edit().putLong("teledrive_master_vault_id", vaultId).apply()
                 sendInitialVaultMessage(vaultId)
                 addChannelToTeleDriveFolder(vaultId)
+                _vaultStatusMessage.value = "☁️ Cloud Vault গ্রুপ তৈরি হয়েছে • সব ব্যাকআপ এখানেই সংরক্ষিত হবে"
                 onReady?.invoke(vaultId)
             } else {
                 val groupReq = TdApi.CreateNewSupergroupChat(
@@ -606,12 +619,14 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                         prefs.edit().putLong("teledrive_master_vault_id", vaultId).apply()
                         sendInitialVaultMessage(vaultId)
                         addChannelToTeleDriveFolder(vaultId)
+                        _vaultStatusMessage.value = "☁️ Cloud Vault সুপারগ্রুপ তৈরি হয়েছে • সব ব্যাকআপ এখানেই সংরক্ষিত হবে"
                         onReady?.invoke(vaultId)
                     } else {
                         loadSavedMessages { savedId ->
                             if (savedId != 0L) {
                                 sendInitialVaultMessage(savedId)
                                 addChannelToTeleDriveFolder(savedId)
+                                _vaultStatusMessage.value = "☁️ Vault গ্রুপ তৈরি করা যায়নি • ব্যাকআপ Saved Messages-এ চলবে"
                             }
                             onReady?.invoke(savedId)
                         }
@@ -640,6 +655,8 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
     }
 
     fun isSeparateVaultsEnabled(): Boolean = prefs.getBoolean("use_separate_vaults", false)
+
+    val masterVaultChatId: Long get() = prefs.getLong("teledrive_master_vault_id", 0L)
 
     fun setSeparateVaultsEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("use_separate_vaults", enabled).apply()
@@ -705,7 +722,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                             }
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("TelegramManager", "Ignored exception: ${e.message}", e) }
 
                 val cleanName = displayName.replace(Regex("^up_[0-9]+_"), "")
                 val outFile = File(uploadDir, cleanName)
@@ -879,7 +896,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TelegramManager", "Ignored exception: ${e.message}", e) }
 
         val p = context.getSharedPreferences("teledrive_backed_up_files", Context.MODE_PRIVATE)
         val existing = p.getStringSet("backed_up_set", emptySet()) ?: emptySet()
@@ -917,6 +934,15 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
         TransferManager.init(context)
         Log.d(TAG, "Synced from Telegram vault: ${uploadedNames.size} telegram files matched. Total backed up: $finalCount")
         onComplete?.invoke(finalCount)
+    }
+
+    /** True when the signed-in Telegram account has Premium (higher upload limits). */
+    fun isPremiumAccount(): Boolean = prefs.getBoolean("is_premium_account", false)
+
+    /** Largest single file part we will send: 2 GB free, 4 GB Premium, minus a safety margin. */
+    fun maxSingleUploadBytes(): Long {
+        val limit = if (isPremiumAccount()) PREMIUM_UPLOAD_LIMIT_BYTES else FREE_TIER_UPLOAD_LIMIT_BYTES
+        return limit - UPLOAD_LIMIT_SAFETY_MARGIN_BYTES
     }
 
     fun uploadFileToFolder(
@@ -1015,7 +1041,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                 }
                 currentClient.send(sendMessage) { result ->
                     uploadProgressListeners.remove(localFile.absolutePath)
-                    try { tempThumbFile?.delete() } catch (_: Exception) {}
+                    try { tempThumbFile?.delete() } catch (e: Exception) { Log.w("TelegramManager", "Ignored exception: ${e.message}", e) }
                     if (result is TdApi.Message) {
                         val chatTitle = if (isFallback || targetChatId == (_savedMessagesChatId.value ?: myUserId)) "Saved Messages" else "TeleDrive • $category"
                         onPartComplete(true, chatTitle)
@@ -1073,14 +1099,15 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                 val profileTag = com.teledrive.app.storage.DeviceProfileManager.getSanitizedProfileTag(context)
                 val smartTag = com.teledrive.app.storage.DeviceProfileManager.inferSmartTag(fileName)
                 val fileLen = uploadFile.length()
-                if (fileLen <= MAX_SINGLE_UPLOAD_BYTES) {
+                val maxPartBytes = maxSingleUploadBytes()
+                if (fileLen <= maxPartBytes) {
                     val caption = "📁 TeleDrive • #$category • #Profile_$profileTag • #$smartTag\n📄 $fileName"
                     sendLocalFileToChat(uploadFile, caption, targetChatId, false, onProgress, onComplete)
                 } else {
-                    // Auto-Split Upload for >1.9GB single files (streams 1 part at a time so cache stays <= 1.9GB)
+                    // Auto-Split Upload for files above the Telegram part limit (streams 1 part at a time)
                     CoroutineScope(Dispatchers.IO).launch {
                         val splitDir = File(context.cacheDir, "teledrive_split_${System.currentTimeMillis()}").apply { mkdirs() }
-                        val totalParts = ((fileLen + MAX_SINGLE_UPLOAD_BYTES - 1L) / MAX_SINGLE_UPLOAD_BYTES).toInt()
+                        val totalParts = ((fileLen + maxPartBytes - 1L) / maxPartBytes).toInt()
                         val buf = ByteArray(262144)
                         var lastTitle = "TeleDrive • $category"
                         var allOk = true
@@ -1091,7 +1118,7 @@ class TelegramManager(private val context: Context) : Client.ResultHandler {
                                 for (partIdx in 0 until totalParts) {
                                     val partNum = String.format("%03d", partIdx + 1)
                                     val partFile = File(splitDir, "$fileName.tdpart$partNum")
-                                    var remaining = MAX_SINGLE_UPLOAD_BYTES
+                                    var remaining = maxPartBytes
                                     FileOutputStream(partFile).use { fos ->
                                         while (remaining > 0L) {
                                             val toRead = minOf(buf.size.toLong(), remaining).toInt()

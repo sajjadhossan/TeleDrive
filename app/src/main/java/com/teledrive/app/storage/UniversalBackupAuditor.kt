@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.ContentUris
 import android.content.Context
 import android.os.Environment
@@ -44,6 +45,14 @@ data class FullDeviceBackupAudit(
  */
 object UniversalBackupAuditor {
 
+    /** Last completed audit, shared by every screen so backup status has a single source. */
+    val lastAudit = kotlinx.coroutines.flow.MutableStateFlow<FullDeviceBackupAudit?>(null)
+
+    suspend fun auditIfNeeded(context: Context): FullDeviceBackupAudit {
+        lastAudit.value?.let { return it }
+        return auditAllDeviceFiles(context)
+    }
+
     suspend fun auditAllDeviceFiles(context: Context): FullDeviceBackupAudit = withContext(Dispatchers.IO) {
         val backedUpSet = DeviceStorageManager.getBackedUpPaths(context)
         val seenPaths = mutableSetOf<String>()
@@ -70,7 +79,7 @@ object UniversalBackupAuditor {
                     .keys
                     .forEach { addRoot(File(it)) }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("UniversalBackupAuditor", "Ignored exception: ${e.message}", e) }
         fun inBackupScope(path: String?): Boolean {
             if (path.isNullOrBlank()) return false
             if (scopeRoots.any { path == it || path.startsWith("$it/") }) return true
@@ -112,7 +121,7 @@ object UniversalBackupAuditor {
                 )
                 buckets[FileType.IMAGE]?.add(item to backed)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("UniversalBackupAuditor", "Ignored exception: ${e.message}", e) }
 
         try {
             val videos = DeviceStorageManager.getVideos(context)
@@ -132,7 +141,7 @@ object UniversalBackupAuditor {
                 )
                 buckets[FileType.VIDEO]?.add(item to backed)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("UniversalBackupAuditor", "Ignored exception: ${e.message}", e) }
 
         // 2. Scanned Documents in TeleScan Vault
         try {
@@ -156,7 +165,7 @@ object UniversalBackupAuditor {
                         buckets[FileType.DOCUMENT]?.add(item to backed)
                     }
                 }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("UniversalBackupAuditor", "Ignored exception: ${e.message}", e) }
 
         // 3. All Other Device Files (Documents, Audio, Archives, APKs, Downloads, etc.) via MediaStore.Files
         try {
@@ -209,7 +218,7 @@ object UniversalBackupAuditor {
                     buckets[detectedType]?.add(item to backed)
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("UniversalBackupAuditor", "Ignored exception: ${e.message}", e) }
 
         val categoryMeta = mapOf(
             FileType.IMAGE to Triple("Photos", "🖼️", "Camera"),
@@ -254,7 +263,7 @@ object UniversalBackupAuditor {
             )
         }
 
-        FullDeviceBackupAudit(
+        val audit = FullDeviceBackupAudit(
             totalFiles = grandTotal,
             backedUpFiles = grandBackedUp,
             pendingFiles = (grandTotal - grandBackedUp).coerceAtLeast(0),
@@ -263,9 +272,11 @@ object UniversalBackupAuditor {
             categories = categoryStats,
             allPendingItems = allPending
         )
+        lastAudit.value = audit
+        audit
     }
 
-    private fun detectType(name: String): FileType {
+    fun detectType(name: String): FileType {
         val ext = name.substringAfterLast(".", "").lowercase()
         return when (ext) {
             "jpg", "jpeg", "png", "webp", "gif", "bmp", "heic" -> FileType.IMAGE

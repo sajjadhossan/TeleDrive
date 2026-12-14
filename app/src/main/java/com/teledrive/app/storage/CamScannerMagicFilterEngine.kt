@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.graphics.*
 import org.opencv.android.Utils
 import org.opencv.core.Core
@@ -721,7 +722,7 @@ object CamScannerMagicFilterEngine {
                 }
                 output.setPixels(pixels, 0, width, 0, y, width, 1)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("CamScannerMagicFilterEngine", "Ignored exception: ${e.message}", e) }
 
         return output
     }
@@ -918,7 +919,7 @@ object CamScannerMagicFilterEngine {
                     }
                     output.setPixels(pixels, 0, width, 0, y, width, 1)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CamScannerMagicFilterEngine", "Ignored exception: ${e.message}", e) }
         }
 
         return output

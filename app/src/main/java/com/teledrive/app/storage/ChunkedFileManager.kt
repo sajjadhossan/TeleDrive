@@ -54,7 +54,7 @@ object ChunkedFileManager {
                         }
                         val remaining = (chunkSizeBytes - bytesInCurrentPart).toInt().coerceAtLeast(1)
                         val toWrite = minOf(read - offset, remaining)
-                        currentOut!!.write(buf, offset, toWrite)
+                        currentOut.write(buf, offset, toWrite)
                         bytesInCurrentPart += toWrite
                         offset += toWrite
                     }

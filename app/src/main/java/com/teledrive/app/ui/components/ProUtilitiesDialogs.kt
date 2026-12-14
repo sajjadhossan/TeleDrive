@@ -340,8 +340,9 @@ fun MetadataBackupDialog(
                     }
                 }
 
-                if (statusMessage != null) {
-                    Text(statusMessage!!, color = Color(0xFF22C55E), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                val msg = statusMessage
+                if (msg != null) {
+                    Text(msg, color = Color(0xFF22C55E), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
 
                 Button(

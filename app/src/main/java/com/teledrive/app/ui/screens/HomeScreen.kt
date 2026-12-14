@@ -49,6 +49,9 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        com.teledrive.app.storage.UniversalBackupAuditor.auditIfNeeded(context)
+    }
     val telegramManager = remember { TelegramManager.getInstance(context) }
     val authState by telegramManager.authState.collectAsState()
 
@@ -756,6 +759,7 @@ fun HomeScreen(
             val activeProf by com.teledrive.app.storage.DeviceProfileManager.activeProfileName.collectAsState()
             val zeroLossOn by com.teledrive.app.storage.DeviceProfileManager.isAutoOffloadEnabled.collectAsState()
             val homeBackedUpSet by TransferManager.backedUpSet.collectAsState()
+            val backupSummary = com.teledrive.app.ui.components.rememberBackupStatusSummary()
             val (offCnt, offBytes) = remember(zeroLossOn) {
                 com.teledrive.app.storage.DeviceProfileManager.getOffloadedStats(context)
             }
@@ -785,6 +789,11 @@ fun HomeScreen(
                             text = "Today: +$todayCnt (${String.format("%.1f", todayBytes / (1024.0 * 1024.0))} MB) • Freed: $offCnt (${String.format("%.1f", offBytes / (1024.0 * 1024.0))} MB)",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = com.teledrive.app.ui.components.backupStatusText(backupSummary),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (backupSummary.isComplete) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Icon(

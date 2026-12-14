@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import android.util.Log
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -301,7 +302,7 @@ fun TeleScanMeScreen(
                                     context.cacheDir.deleteRecursively()
                                     refreshMetrics()
                                     Toast.makeText(context, "ক্যাশে মেমোরি সম্পূর্ণ পরিষ্কার করা হয়েছে! 🚀", Toast.LENGTH_SHORT).show()
-                                } catch (_: Exception) {}
+                                } catch (e: Exception) { Log.w("TeleScanMeScreen", "Ignored exception: ${e.message}", e) }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.danger),
                             shape = MaterialTheme.shapes.extraSmall,

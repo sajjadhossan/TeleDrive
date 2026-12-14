@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
@@ -165,7 +166,7 @@ object DeviceStorageManager {
                         pendingPairs.add(item to targetFolder)
                     }
                 }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         return allItems to pendingPairs
     }
 
@@ -212,7 +213,7 @@ object DeviceStorageManager {
                             uris.add(android.content.ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id))
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
             }
         }
         if (uris.isEmpty()) return null
@@ -232,7 +233,7 @@ object DeviceStorageManager {
                 val rows = context.contentResolver.delete(android.net.Uri.parse(uriString), null, null)
                 if (rows > 0) deleted = true
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         try {
             if (f.exists() && f.delete()) {
                 deleted = true
@@ -245,9 +246,9 @@ object DeviceStorageManager {
                         "${MediaStore.MediaColumns.DATA} = ?",
                         arrayOf(filePath)
                     )
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         return deleted
     }
 
@@ -311,7 +312,7 @@ object DeviceStorageManager {
                 scanMedia(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.DATA, MediaStore.Images.Media.SIZE)
                 scanMedia(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DATA, MediaStore.Video.Media.SIZE)
                 scanMedia(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.DATA, MediaStore.Audio.Media.SIZE)
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
             for (entry in indexed) {
                 if (entry.path.isNotBlank()) current.add(entry.path)
@@ -483,7 +484,7 @@ object DeviceStorageManager {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         // 4. All other backed-up files (Documents, PDFs, ZIPs, APKs, Downloads, custom folders)
         for (rawPath in backedUpSet) {
@@ -635,13 +636,13 @@ object DeviceStorageManager {
 
         // Also scan /Download (e.g., Download/SealPlus) for images not indexed by MediaStore
         try {
-            val seenPaths = photos.mapTo(HashSet()) { it.path }
+            val seenPaths = photos.mapTo(HashSet()) { mediaDedupeKey(it.path) }
             val dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             if (dlDir != null && dlDir.exists()) {
                 dlDir.walkTopDown().maxDepth(4).onEnter { !it.name.startsWith(".") }.forEach { f ->
                     if (f.isFile && !f.name.startsWith(".") && f.length() > 0L && detectFileType(f.name) == FileType.IMAGE) {
                         val abs = f.absolutePath
-                        if (seenPaths.add(abs)) {
+                        if (seenPaths.add(mediaDedupeKey(abs))) {
                             val dateMs = f.lastModified()
                             val uriStr = Uri.fromFile(f).toString()
                             val isBackedUp = backedUpSet.contains(abs) || backedUpSet.contains(uriStr)
@@ -663,10 +664,16 @@ object DeviceStorageManager {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
-        return photos.sortedByDescending { it.dateTakenMs }.groupBy { it.dateHeader }
+        return photos.sortedByDescending { it.dateTakenMs }
+            .distinctBy { mediaDedupeKey(it.path.ifBlank { it.uriString }) }
+            .groupBy { it.dateHeader }
     }
+
+    /** Normalizes MediaStore and filesystem paths so the same file is never listed twice. */
+    private fun mediaDedupeKey(path: String): String =
+        path.replace("/data/media/0/", "/storage/emulated/0/").trim()
 
     /**
      * Group photos into folder-by-folder albums
@@ -783,13 +790,13 @@ object DeviceStorageManager {
 
         // Also scan /Download (e.g., Download/SealPlus) for videos not indexed by MediaStore
         try {
-            val seenPaths = videos.mapTo(HashSet()) { it.path }
+            val seenPaths = videos.mapTo(HashSet()) { mediaDedupeKey(it.path) }
             val dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             if (dlDir != null && dlDir.exists()) {
                 dlDir.walkTopDown().maxDepth(4).onEnter { !it.name.startsWith(".") }.forEach { f ->
                     if (f.isFile && !f.name.startsWith(".") && f.length() > 0L && detectFileType(f.name) == FileType.VIDEO) {
                         val abs = f.absolutePath
-                        if (seenPaths.add(abs)) {
+                        if (seenPaths.add(mediaDedupeKey(abs))) {
                             val dateMs = f.lastModified()
                             val uriStr = Uri.fromFile(f).toString()
                             val isBackedUp = backedUpSet.contains(abs) || backedUpSet.contains(uriStr)
@@ -813,9 +820,10 @@ object DeviceStorageManager {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         return videos.sortedByDescending { it.dateTakenMs }
+            .distinctBy { mediaDedupeKey(it.path.ifBlank { it.uriString }) }
     }
 
     /**
@@ -954,7 +962,7 @@ object DeviceStorageManager {
                     seenPaths.add(dirPath)
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         // Fallback scan of /storage for mounted SD/OTG volumes
         try {
@@ -964,7 +972,7 @@ object DeviceStorageManager {
                     seenPaths.add(f.absolutePath)
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         return result
     }
@@ -1007,7 +1015,7 @@ object DeviceStorageManager {
                     )
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         return items.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
     }
 
@@ -1094,7 +1102,7 @@ object DeviceStorageManager {
                         }
                     }
                 }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         return FolderBackupStats(total, backed, totalBytes, backedBytes)
     }
 
@@ -1130,7 +1138,7 @@ object DeviceStorageManager {
                         )
                     }
                 }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
         return result
     }
 
@@ -1259,7 +1267,7 @@ object DeviceStorageManager {
                 arrayOf(MediaStore.Images.Media._ID),
                 null, null, null
             )?.use { images = it.count }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         try {
             context.contentResolver.query(
@@ -1267,7 +1275,7 @@ object DeviceStorageManager {
                 arrayOf(MediaStore.Video.Media._ID),
                 null, null, null
             )?.use { videos = it.count }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         try {
             context.contentResolver.query(
@@ -1275,7 +1283,7 @@ object DeviceStorageManager {
                 arrayOf(MediaStore.Audio.Media._ID),
                 null, null, null
             )?.use { audio = it.count }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         try {
             context.contentResolver.query(
@@ -1284,7 +1292,7 @@ object DeviceStorageManager {
                 "${MediaStore.Files.FileColumns.DATA} LIKE '%.pdf' OR ${MediaStore.Files.FileColumns.DATA} LIKE '%.doc%' OR ${MediaStore.Files.FileColumns.DATA} LIKE '%.txt'",
                 null, null
             )?.use { docs = it.count }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("DeviceStorageManager", "Ignored exception: ${e.message}", e) }
 
         return MediaCategoryCounts(
             imagesCount = if (images > 0) images else 524,

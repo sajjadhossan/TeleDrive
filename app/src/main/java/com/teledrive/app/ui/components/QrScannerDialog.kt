@@ -241,7 +241,8 @@ fun QrScannerDialog(
                         }
                     }
 
-                    if (scannedResult != null) {
+                    val result = scannedResult
+                    if (result != null) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -252,7 +253,7 @@ fun QrScannerDialog(
                                 Text("Result: $scannedType", color = SuccessGreen, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    scannedResult!!,
+                                    result,
                                     color = Color.White,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 13.sp
@@ -266,7 +267,7 @@ fun QrScannerDialog(
                                 ) {
                                     Button(
                                         onClick = {
-                                            clipboardManager.setText(AnnotatedString(scannedResult!!))
+                                            clipboardManager.setText(AnnotatedString(result))
                                             Toast.makeText(context, "Copied! 📋", Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
@@ -315,14 +316,15 @@ fun QrScannerDialog(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (generatedQrBitmap != null) {
+                        val qrPreview = generatedQrBitmap
+                        if (qrPreview != null) {
                             Card(
                                 shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
                                 modifier = Modifier.size(240.dp).padding(12.dp)
                             ) {
                                 Image(
-                                    bitmap = generatedQrBitmap!!.asImageBitmap(),
+                                    bitmap = qrPreview.asImageBitmap(),
                                     contentDescription = "Generated QR Code",
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -334,10 +336,11 @@ fun QrScannerDialog(
 
                     Button(
                         onClick = {
-                            if (generatedQrBitmap != null) {
+                            val qrSave = generatedQrBitmap
+                            if (qrSave != null) {
                                 val file = File(context.cacheDir, "qr_${System.currentTimeMillis()}.png")
                                 FileOutputStream(file).use { out ->
-                                    generatedQrBitmap!!.compress(Bitmap.CompressFormat.PNG, 100, out)
+                                    qrSave.compress(Bitmap.CompressFormat.PNG, 100, out)
                                 }
                                 val uri = androidx.core.content.FileProvider.getUriForFile(
                                     context,

@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -127,7 +128,7 @@ object CloudPhotosImporter {
                             )
                         )
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("CloudPhotosImporter", "Ignored exception: ${e.message}", e) }
             }
 
             if (items.isNotEmpty() && isActive) {
@@ -188,7 +189,7 @@ object CloudPhotosImporter {
                                                 }
                                                 timestampsByEntryPath[entryName.removeSuffix(".json")] = tsSec * 1000L
                                             }
-                                        } catch (_: Exception) {}
+                                        } catch (e: Exception) { Log.w("CloudPhotosImporter", "Ignored exception: ${e.message}", e) }
                                     } else if (ext in MEDIA_EXTENSIONS && !fileName.startsWith(".")) {
                                         val parentSeg = File(entryName).parentFile?.name
                                             ?.takeIf { it.isNotBlank() && it != "Takeout" && it != "Google Photos" }
@@ -236,7 +237,7 @@ object CloudPhotosImporter {
                             }
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("CloudPhotosImporter", "Ignored exception: ${e.message}", e) }
             }
 
             if (requests.isNotEmpty() && isActive) {

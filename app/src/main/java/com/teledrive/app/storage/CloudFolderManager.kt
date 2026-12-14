@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import com.teledrive.app.model.FileItem
 import com.teledrive.app.model.FileType
@@ -82,7 +83,7 @@ object CloudFolderManager {
                         )
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudFolderManager", "Ignored exception: ${e.message}", e) }
         }
 
         // Seed default root folders on first launch so user can immediately nest inside them
@@ -124,7 +125,7 @@ object CloudFolderManager {
                         )
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudFolderManager", "Ignored exception: ${e.message}", e) }
         }
         _folderFiles.value = parsedFiles
 
@@ -159,7 +160,7 @@ object CloudFolderManager {
                     }
                 }
                 _trashItems.value = parsedTrash
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudFolderManager", "Ignored exception: ${e.message}", e) }
         }
         initialized = true
     }
@@ -473,7 +474,7 @@ object CloudFolderManager {
         try {
             val outFile = java.io.File(context.filesDir, "teledrive_sync_index.json")
             outFile.writeText(exportMetadataJson(context))
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("CloudFolderManager", "Ignored exception: ${e.message}", e) }
     }
 
     fun pushSyncIndexToTelegram(context: Context, onResult: (Boolean, String) -> Unit = { _, _ -> }) {

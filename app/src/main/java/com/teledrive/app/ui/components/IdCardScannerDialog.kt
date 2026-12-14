@@ -50,8 +50,9 @@ fun IdCardScannerDialog(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempPhotoFile != null) {
-            val bmp = CamScannerEngine.loadBitmapFromFile(tempPhotoFile!!)
+        val photoFile = tempPhotoFile
+        if (success && photoFile != null) {
+            val bmp = CamScannerEngine.loadBitmapFromFile(photoFile)
             if (bmp != null) {
                 if (capturingSide == "front") {
                     frontBitmap = bmp
@@ -114,9 +115,10 @@ fun IdCardScannerDialog(
                     colors = CardDefaults.cardColors(containerColor = SurfaceDark)
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (frontBitmap != null) {
+                        val frontPreview = frontBitmap
+                        if (frontPreview != null) {
                             Image(
-                                bitmap = frontBitmap!!.asImageBitmap(),
+                                bitmap = frontPreview.asImageBitmap(),
                                 contentDescription = "Front Side",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize().padding(6.dp)
@@ -145,9 +147,10 @@ fun IdCardScannerDialog(
                     colors = CardDefaults.cardColors(containerColor = SurfaceDark)
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (backBitmap != null) {
+                        val backPreview = backBitmap
+                        if (backPreview != null) {
                             Image(
-                                bitmap = backBitmap!!.asImageBitmap(),
+                                bitmap = backPreview.asImageBitmap(),
                                 contentDescription = "Back Side",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize().padding(6.dp)
@@ -166,8 +169,10 @@ fun IdCardScannerDialog(
 
                 Button(
                     onClick = {
-                        if (frontBitmap != null && backBitmap != null) {
-                            val merged = AdvancedScannerFeatures.mergeIdCardSides(frontBitmap!!, backBitmap!!)
+                        val front = frontBitmap
+                        val back = backBitmap
+                        if (front != null && back != null) {
+                            val merged = AdvancedScannerFeatures.mergeIdCardSides(front, back)
                             Toast.makeText(context, "ID Card Merged onto 1 Page! ✨", Toast.LENGTH_SHORT).show()
                             onMergedCardReady(merged)
                             onDismiss()

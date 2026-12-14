@@ -221,9 +221,10 @@ fun SecretCloudVaultDialog(
                             color = Color(0xFF9CA3AF),
                             fontSize = 12.sp
                         )
-                        if (authError != null) {
+                        val err = authError
+                        if (err != null) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(authError!!, color = Color(0xFFEF4444), fontSize = 11.sp)
+                            Text(err, color = Color(0xFFEF4444), fontSize = 11.sp)
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
@@ -514,7 +515,7 @@ fun SecretCloudVaultDialog(
                 Button(
                     enabled = passphraseInput.isNotBlank(),
                     onClick = {
-                        val uri = pendingEncryptUri!!
+                        val uri = pendingEncryptUri ?: return@Button
                         val tempFile = File(context.cacheDir, "e2e_src_${System.currentTimeMillis()}_$pendingEncryptName")
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             FileOutputStream(tempFile).use { output -> input.copyTo(output) }

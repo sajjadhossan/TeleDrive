@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -67,7 +68,7 @@ object RealtimeFolderWatcher {
                     .filter { it.isDirectory }
                     .take(80)
                     .forEach { watchDirs.add(it) }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("RealtimeFolderWatcher", "Ignored exception: ${e.message}", e) }
         }
 
         val mask = FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO
@@ -94,7 +95,7 @@ object RealtimeFolderWatcher {
 
     fun stop() {
         observers.forEach {
-            try { it.stopWatching() } catch (_: Exception) {}
+            try { it.stopWatching() } catch (e: Exception) { Log.w("RealtimeFolderWatcher", "Ignored exception: ${e.message}", e) }
         }
         observers.clear()
         _isWatching.value = false

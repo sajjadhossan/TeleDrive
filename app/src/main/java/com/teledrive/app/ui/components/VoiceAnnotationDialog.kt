@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.os.Build
@@ -86,17 +87,17 @@ fun VoiceAnnotationDialog(
         try {
             recorder?.stop()
             recorder?.release()
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("VoiceAnnotationDialog", "Ignored exception: ${e.message}", e) }
         recorder = null
         isRecording = false
     }
 
     fun playAudio() {
-        if (recordedFile == null) return
+        val file = recordedFile ?: return
         try {
             player?.release()
             player = MediaPlayer().apply {
-                setDataSource(recordedFile!!.absolutePath)
+                setDataSource(file.absolutePath)
                 prepare()
                 start()
                 setOnCompletionListener {
@@ -111,8 +112,8 @@ fun VoiceAnnotationDialog(
 
     DisposableEffect(Unit) {
         onDispose {
-            try { recorder?.release() } catch (_: Exception) {}
-            try { player?.release() } catch (_: Exception) {}
+            try { recorder?.release() } catch (e: Exception) { Log.w("VoiceAnnotationDialog", "Ignored exception: ${e.message}", e) }
+            try { player?.release() } catch (e: Exception) { Log.w("VoiceAnnotationDialog", "Ignored exception: ${e.message}", e) }
         }
     }
 
@@ -192,7 +193,8 @@ fun VoiceAnnotationDialog(
 
                         Button(
                             onClick = {
-                                onAudioSaved(recordedFile!!)
+                                val savedFile = recordedFile ?: return@Button
+                                onAudioSaved(savedFile)
                                 Toast.makeText(context, "Voice Memo Attached to Document! 🎙️✨", Toast.LENGTH_SHORT).show()
                                 onDismiss()
                             },

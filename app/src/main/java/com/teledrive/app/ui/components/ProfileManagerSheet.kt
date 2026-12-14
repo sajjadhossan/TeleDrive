@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -56,7 +57,7 @@ fun applyProfileTheme(context: Context, profileName: String) {
     if (presetName.isBlank()) return
     try {
         ThemeManager.savePreset(context, ThemePreset.valueOf(presetName))
-    } catch (_: Exception) {}
+    } catch (e: Exception) { Log.w("ProfileManagerSheet", "Ignored exception: ${e.message}", e) }
 }
 
 @Composable

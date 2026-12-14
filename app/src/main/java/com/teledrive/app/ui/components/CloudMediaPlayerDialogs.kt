@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.graphics.Bitmap
 import android.media.MediaPlayer
 import android.net.Uri
@@ -50,9 +51,10 @@ fun RealVideoThumbnail(
         bmp = MediaThumbnailHelper.getVideoThumbnail(context, pathOrUri)
     }
 
-    if (bmp != null) {
+    val videoBmp = bmp
+    if (videoBmp != null) {
         Image(
-            bitmap = bmp!!.asImageBitmap(),
+            bitmap = videoBmp.asImageBitmap(),
             contentDescription = "Video Thumbnail",
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -98,9 +100,10 @@ fun RealAudioThumbnail(
         bmp = MediaThumbnailHelper.getAudioAlbumArt(context, pathOrUri)
     }
 
-    if (bmp != null) {
+    val audioBmp = bmp
+    if (audioBmp != null) {
         Image(
-            bitmap = bmp!!.asImageBitmap(),
+            bitmap = audioBmp.asImageBitmap(),
             contentDescription = "Audio Cover",
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -290,7 +293,7 @@ fun InAppAudioPlayerDialog(
             try {
                 if (mp.isPlaying) mp.stop()
                 mp.release()
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
         }
     }
 
@@ -298,7 +301,7 @@ fun InAppAudioPlayerDialog(
         while (isPlaying) {
             try {
                 currentPosMs = mediaPlayer?.currentPosition ?: currentPosMs
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
             delay(300)
         }
     }
@@ -399,7 +402,7 @@ fun InAppAudioPlayerDialog(
                         currentPosMs = target
                         try {
                             mediaPlayer?.seekTo(target)
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
                     },
                     colors = SliderDefaults.colors(
                         thumbColor = Color(0xFFA78BFA),
@@ -426,7 +429,7 @@ fun InAppAudioPlayerDialog(
                         onClick = {
                             val target = (currentPosMs - 10000).coerceAtLeast(0)
                             currentPosMs = target
-                            try { mediaPlayer?.seekTo(target) } catch (_: Exception) {}
+                            try { mediaPlayer?.seekTo(target) } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
                         },
                         modifier = Modifier
                             .size(44.dp)
@@ -448,7 +451,7 @@ fun InAppAudioPlayerDialog(
                                         isPlaying = true
                                     }
                                 }
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
                         },
                         modifier = Modifier
                             .size(62.dp)
@@ -466,7 +469,7 @@ fun InAppAudioPlayerDialog(
                         onClick = {
                             val target = (currentPosMs + 10000).coerceAtMost(durationMs)
                             currentPosMs = target
-                            try { mediaPlayer?.seekTo(target) } catch (_: Exception) {}
+                            try { mediaPlayer?.seekTo(target) } catch (e: Exception) { Log.w("CloudMediaPlayerDialogs", "Ignored exception: ${e.message}", e) }
                         },
                         modifier = Modifier
                             .size(44.dp)

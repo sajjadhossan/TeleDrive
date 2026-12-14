@@ -1,5 +1,6 @@
 package com.teledrive.app
 
+import android.util.Log
 import android.app.Application
 import android.os.Build
 import coil.ImageLoader
@@ -52,13 +53,13 @@ class TeleDriveApp : Application(), ImageLoaderFactory {
         // Initialize OpenCV Native Engine (non-fatal if unavailable)
         try {
             org.opencv.android.OpenCVLoader.initLocal()
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TeleDriveApp", "Ignored exception: ${e.message}", e) }
 
         // Initialize Telegram Client immediately on app startup
         try {
             val telegramManager = com.teledrive.app.telegram.TelegramManager.getInstance(this)
             telegramManager.initialize()
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TeleDriveApp", "Ignored exception: ${e.message}", e) }
     }
 
     override fun newImageLoader(): ImageLoader {

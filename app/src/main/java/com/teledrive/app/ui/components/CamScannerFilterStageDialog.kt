@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -430,7 +431,7 @@ fun CamScannerFilterStageDialog(
                                         )
                                         com.teledrive.app.storage.TransferManager.startUpload(stageCtx, fi, "Scanned_Docs")
                                         android.widget.Toast.makeText(stageCtx, "☁️ Uploading scan to Telegram Scanned_Docs!", android.widget.Toast.LENGTH_SHORT).show()
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) { Log.w("CamScannerFilterStageDialog", "Ignored exception: ${e.message}", e) }
                                     isExportingFullRes = false
                                     onFilterApplied(fullRes, selectedFilter)
                                     onDismiss()
@@ -676,7 +677,8 @@ fun CamScannerFilterStageDialog(
                             Text("ORIGINAL", color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (clippingAlert != null && !isComparingOriginal) {
+                    val alert = clippingAlert
+                    if (alert != null && !isComparingOriginal) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -684,7 +686,7 @@ fun CamScannerFilterStageDialog(
                                 .background(Color(0xCCEAB308), RoundedCornerShape(10.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Text(clippingAlert!!, color = Color(0xFF0F172A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(alert, color = Color(0xFF0F172A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Row(

@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import android.util.Log
 import androidx.compose.ui.layout.onSizeChanged
 
 import android.content.Intent
@@ -252,9 +253,9 @@ fun MediaGalleryMainContent(
         try {
             context.contentResolver.registerContentObserver(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer)
             context.contentResolver.registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, observer)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("MediaGalleryScreen", "Ignored exception: ${e.message}", e) }
         onDispose {
-            try { context.contentResolver.unregisterContentObserver(observer) } catch (_: Exception) {}
+            try { context.contentResolver.unregisterContentObserver(observer) } catch (e: Exception) { Log.w("MediaGalleryScreen", "Ignored exception: ${e.message}", e) }
         }
     }
 
@@ -596,8 +597,8 @@ fun MediaGalleryMainContent(
             when (selectedTab) {
                 0 -> {
                     // GOOGLE PHOTOS TIMELINE VIEW
-                    if (activeAlbumFilter != null) {
-                        val currentAlbum = activeAlbumFilter!!
+                    val currentAlbum = activeAlbumFilter
+                    if (currentAlbum != null) {
                         val albumTotal = currentAlbum.items.size.takeIf { it > 0 } ?: currentAlbum.photoCount
                         val albumBackedUp = remember(currentAlbum.items, backedUpSet) {
                             currentAlbum.items.count { backedUpSet.contains(it.path) || backedUpSet.contains(it.uriString) }
@@ -781,7 +782,7 @@ fun MediaGalleryMainContent(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            val currentAlbumItems = activeAlbumFilter!!.items
+                            val currentAlbumItems = currentAlbum.items
                             itemsIndexed(currentAlbumItems) { index, item ->
                                 val isSelected = selectedMediaMap.containsKey(item.id)
                                 PhotoGridItem(
@@ -2040,8 +2041,8 @@ fun MediaGalleryMainContent(
     }
 
     // 1. Confirm Backup & Delete Local Dialog
-    if (confirmBackupDeleteAlbum != null) {
-        val targetAlbum = confirmBackupDeleteAlbum!!
+    val targetAlbum = confirmBackupDeleteAlbum
+    if (targetAlbum != null) {
         val alreadyBacked = targetAlbum.items.filter { backedUpSet.contains(it.path) || backedUpSet.contains(it.uriString) }
         val notBacked = targetAlbum.items.filter { !backedUpSet.contains(it.path) && !backedUpSet.contains(it.uriString) }
         AlertDialog(
@@ -2111,8 +2112,8 @@ fun MediaGalleryMainContent(
     }
 
     // 2. Folder Backup Status Dialog (Backed Up / Pending / Failed / Uploading %)
-    if (statusModalAlbum != null) {
-        val album = statusModalAlbum!!
+    val album = statusModalAlbum
+    if (album != null) {
         var statusFilter by remember { mutableStateOf("all") } // all, done, pending, failed
         val taskByPath = remember(taskQueue) { taskQueue.associateBy { it.fileItem.path } }
 

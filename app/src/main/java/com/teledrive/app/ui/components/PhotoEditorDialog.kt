@@ -70,12 +70,13 @@ fun PhotoEditorDialog(
 
                     Button(
                         onClick = {
-                            if (currentBitmap != null) {
+                            val bmp = currentBitmap
+                            if (bmp != null) {
                                 try {
                                     val matrix = Matrix().apply { postRotate(rotationAngle) }
                                     val rotated = Bitmap.createBitmap(
-                                        currentBitmap!!, 0, 0,
-                                        currentBitmap!!.width, currentBitmap!!.height, matrix, true
+                                        bmp, 0, 0,
+                                        bmp.width, bmp.height, matrix, true
                                     )
                                     val outFile = File(filePath)
                                     FileOutputStream(outFile).use { out ->
@@ -107,9 +108,10 @@ fun PhotoEditorDialog(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (currentBitmap != null) {
+                    val previewBmp = currentBitmap
+                    if (previewBmp != null) {
                         Image(
-                            bitmap = currentBitmap!!.asImageBitmap(),
+                            bitmap = previewBmp.asImageBitmap(),
                             contentDescription = "Editing image",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
@@ -135,11 +137,12 @@ fun PhotoEditorDialog(
                         IconButton(
                             onClick = {
                                 rotationAngle = (rotationAngle + 90f) % 360f
-                                if (currentBitmap != null) {
+                                val bmpToRotate = currentBitmap
+                                if (bmpToRotate != null) {
                                     val matrix = Matrix().apply { postRotate(90f) }
                                     currentBitmap = Bitmap.createBitmap(
-                                        currentBitmap!!, 0, 0,
-                                        currentBitmap!!.width, currentBitmap!!.height, matrix, true
+                                        bmpToRotate, 0, 0,
+                                        bmpToRotate.width, bmpToRotate.height, matrix, true
                                     )
                                 }
                             },

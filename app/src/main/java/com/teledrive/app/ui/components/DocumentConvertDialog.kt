@@ -67,14 +67,15 @@ fun DocumentConvertDialog(
     }
 
     fun executeConvert() {
-        if (selectedFile == null) {
+        val fileToConvert = selectedFile
+        if (fileToConvert == null) {
             Toast.makeText(context, "আগে একটি ডকুমেন্ট সিলেক্ট করুন", Toast.LENGTH_SHORT).show()
             return
         }
 
         isConverting = true
         val root = CamScannerEngine.getScannerRootDir(context)
-        val baseName = selectedFile!!.nameWithoutExtension
+        val baseName = fileToConvert.nameWithoutExtension
         val outFile = File(root, "${baseName}.${selectedFormat.extension}")
 
         when (selectedFormat) {
@@ -240,7 +241,8 @@ Slide 2: Document Summary
                         OutlinedButton(
                             onClick = {
                                 try {
-                                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", convertedFile!!)
+                                    val fileToOpen = convertedFile ?: return@OutlinedButton
+                                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", fileToOpen)
                                     val intent = Intent(Intent.ACTION_VIEW).apply {
                                         setDataAndType(uri, "*/*")
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -259,7 +261,8 @@ Slide 2: Document Summary
                         OutlinedButton(
                             onClick = {
                                 try {
-                                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", convertedFile!!)
+                                    val fileToShare = convertedFile ?: return@OutlinedButton
+                                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", fileToShare)
                                     val intent = Intent(Intent.ACTION_SEND).apply {
                                         type = "*/*"
                                         putExtra(Intent.EXTRA_STREAM, uri)

@@ -51,8 +51,9 @@ fun TimestampCameraDialog(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempCameraFile != null) {
-            val bmp = CamScannerEngine.loadBitmapFromFile(tempCameraFile!!)
+        val cameraFile = tempCameraFile
+        if (success && cameraFile != null) {
+            val bmp = CamScannerEngine.loadBitmapFromFile(cameraFile)
             if (bmp != null) {
                 currentBitmap = bmp
             }
@@ -182,9 +183,10 @@ fun TimestampCameraDialog(
                         .background(Color(0xFF1E293B)),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (currentBitmap != null) {
-                        val previewBmp = remember(currentBitmap, locationText, noteText) {
-                            applyTimestamp(currentBitmap!!)
+                    val previewSource = currentBitmap
+                    if (previewSource != null) {
+                        val previewBmp = remember(previewSource, locationText, noteText) {
+                            applyTimestamp(previewSource)
                         }
                         Image(
                             bitmap = previewBmp.asImageBitmap(),
@@ -245,11 +247,12 @@ fun TimestampCameraDialog(
                 ) {
                     Button(
                         onClick = {
-                            if (currentBitmap == null) {
+                            val bmpToStampPdf = currentBitmap
+                            if (bmpToStampPdf == null) {
                                 Toast.makeText(context, "আগে ছবি তুলুন", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
-                            val stamped = applyTimestamp(currentBitmap!!)
+                            val stamped = applyTimestamp(bmpToStampPdf)
                             val root = CamScannerEngine.getScannerRootDir(context)
                             val outFile = File(root, "TeleScan_Timestamp_${System.currentTimeMillis()}.pdf")
                             CamScannerEngine.compilePagesToPdf(listOf(stamped), outFile)
@@ -268,11 +271,12 @@ fun TimestampCameraDialog(
 
                     OutlinedButton(
                         onClick = {
-                            if (currentBitmap == null) {
+                            val bmpToStampImg = currentBitmap
+                            if (bmpToStampImg == null) {
                                 Toast.makeText(context, "আগে ছবি তুলুন", Toast.LENGTH_SHORT).show()
                                 return@OutlinedButton
                             }
-                            val stamped = applyTimestamp(currentBitmap!!)
+                            val stamped = applyTimestamp(bmpToStampImg)
                             PrintManagerHelper.printBitmap(context, stamped, "TeleScan_Timestamp")
                         },
                         shape = RoundedCornerShape(12.dp),

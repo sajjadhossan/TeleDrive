@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -40,7 +41,7 @@ class TransferForegroundService : Service() {
                 } else {
                     context.applicationContext.startService(intent)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("TransferForegroundService", "Ignored exception: ${e.message}", e) }
         }
     }
 

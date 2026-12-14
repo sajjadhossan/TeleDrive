@@ -83,8 +83,9 @@ Status: Verified Authentic Document
     }
 
     LaunchedEffect(Unit) {
-        if (sourceBitmap != null) {
-            runOcr(sourceBitmap!!)
+        val bmp = sourceBitmap
+        if (bmp != null) {
+            runOcr(bmp)
         } else {
             galleryLauncher.launch("image/*")
         }

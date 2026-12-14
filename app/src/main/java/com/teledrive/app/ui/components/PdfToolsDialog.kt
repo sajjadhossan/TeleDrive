@@ -273,12 +273,13 @@ fun PdfToolsDialog(
 
                     Button(
                         onClick = {
-                            if (selectedFileForSplit != null) {
+                            val splitFile = selectedFileForSplit
+                            if (splitFile != null) {
                                 val s = splitStartPage.toIntOrNull() ?: 1
                                 val e = splitEndPage.toIntOrNull() ?: 2
                                 val root = CamScannerEngine.getScannerRootDir(context)
                                 val target = File(root, "Split_P${s}_to_P${e}_${System.currentTimeMillis()}.pdf")
-                                val success = PdfToolsManager.splitPdf(selectedFileForSplit!!, s, e, target)
+                                val success = PdfToolsManager.splitPdf(splitFile, s, e, target)
                                 if (success) {
                                     Toast.makeText(context, "Page Range Extracted! ✂️📄", Toast.LENGTH_SHORT).show()
                                     onPdfCreated()
@@ -357,12 +358,13 @@ fun PdfToolsDialog(
 
                     Button(
                         onClick = {
-                            if (selectedFileForCompress != null) {
+                            val compressFile = selectedFileForCompress
+                            if (compressFile != null) {
                                 isProcessing = true
                                 val root = CamScannerEngine.getScannerRootDir(context)
-                                val target = File(root, "Compressed_${selectedFileForCompress!!.name}")
+                                val target = File(root, "Compressed_${compressFile.name}")
                                 val (success, savedBytes) = PdfToolsManager.compressPdf(
-                                    selectedFileForCompress!!,
+                                    compressFile,
                                     target,
                                     compressionLevel
                                 )

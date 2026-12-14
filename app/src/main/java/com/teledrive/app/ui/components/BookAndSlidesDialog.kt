@@ -55,8 +55,9 @@ fun BookAndSlidesDialog(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempCameraFile != null) {
-            val bmp = CamScannerEngine.loadBitmapFromFile(tempCameraFile!!)
+        val cameraFile = tempCameraFile
+        if (success && cameraFile != null) {
+            val bmp = CamScannerEngine.loadBitmapFromFile(cameraFile)
             if (bmp != null) sourceBitmap = bmp
         }
     }
@@ -243,11 +244,12 @@ fun BookAndSlidesDialog(
                 // Save PDF
                 Button(
                     onClick = {
-                        if (sourceBitmap == null) {
+                        val source = sourceBitmap
+                        if (source == null) {
                             Toast.makeText(context, "আগে ছবি তুলুন", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
-                        val pages = processSpecial(sourceBitmap!!)
+                        val pages = processSpecial(source)
                         val root = CamScannerEngine.getScannerRootDir(context)
                         val outFile = File(root, "TeleScan_${scanMode.name}_${System.currentTimeMillis()}.pdf")
                         CamScannerEngine.compilePagesToPdf(pages, outFile)

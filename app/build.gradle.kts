@@ -11,8 +11,8 @@ android {
         applicationId = "com.teledrive.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 185
-        versionName = "12.55.10"
+        versionCode = 186
+        versionName = "12.55.11"
         ndk {
             abiFilters.clear()
             abiFilters += listOf("arm64-v8a")

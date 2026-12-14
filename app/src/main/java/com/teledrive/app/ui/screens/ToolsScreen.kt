@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import com.teledrive.app.ui.theme.telefyColors
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,8 +29,6 @@ import com.teledrive.app.ui.components.RecycleBinDialog
 import com.teledrive.app.ui.components.StorageCleanerDialog
 import com.teledrive.app.ui.components.WebCompanionDialog
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
-import com.teledrive.app.ui.theme.SuccessGreen
 import com.teledrive.app.ui.theme.ThemeManager
 
 @Composable
@@ -108,7 +107,7 @@ fun ToolsScreen(
             onDismissRequest = { activeTool = null },
             confirmButton = {
                 TextButton(onClick = { activeTool = null }) {
-                    Text("Close", color = BrandAccent)
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             },
             title = {
@@ -132,22 +131,22 @@ fun ToolsScreen(
                 when (activeTool) {
                     "storage_analyzer" -> {
                         Column {
-                            Text("Total Storage: ${storageStats.formattedTotal}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("Used Space: ${storageStats.formattedUsed} (${(storageStats.progress * 100).toInt()}%)", color = BrandAccent, fontSize = 13.sp)
-                            Text("Free Space: ${DeviceStorageManager.formatSize(storageStats.freeBytes)}", color = SuccessGreen, fontSize = 13.sp)
+                            Text("Total Storage: ${storageStats.formattedTotal}", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Used Space: ${storageStats.formattedUsed} (${(storageStats.progress * 100).toInt()}%)", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+                            Text("Free Space: ${DeviceStorageManager.formatSize(storageStats.freeBytes)}", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.bodyMedium)
                             Spacer(modifier = Modifier.height(14.dp))
                             LinearProgressIndicator(
                                 progress = { storageStats.progress },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(10.dp)
-                                    .clip(RoundedCornerShape(5.dp)),
-                                color = Color(0xFF1E2028),
+                                    .clip(MaterialTheme.shapes.extraSmall),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                             )
                             Spacer(modifier = Modifier.height(14.dp))
-                            Text("• Telegram Cloud: Unlimited Zero-Cost Storage", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), fontSize = 12.sp)
-                            Text("• Cloud Auto-Backup: Active for Camera & Media", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), fontSize = 12.sp)
+                            Text("• Telegram Cloud: Unlimited Zero-Cost Storage", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), style = MaterialTheme.typography.labelMedium)
+                            Text("• Cloud Auto-Backup: Active for Camera & Media", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                     "large_files", "duplicates" -> {
@@ -155,7 +154,7 @@ fun ToolsScreen(
                             Text("No files over 50 MB found on this device.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                         } else {
                             Column(modifier = Modifier.heightIn(max = 350.dp)) {
-                                Text("Found ${largeFilesList.size} large files:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("Found ${largeFilesList.size} large files:", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                                 Spacer(modifier = Modifier.height(8.dp))
                                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     items(largeFilesList) { file ->
@@ -176,7 +175,7 @@ fun ToolsScreen(
                     }
                     "compress" -> {
                         Column {
-                            Text("ZIP compression engine ready.", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("ZIP compression engine ready.", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                             Spacer(modifier = Modifier.height(10.dp))
                             Button(
                                 onClick = {
@@ -193,7 +192,7 @@ fun ToolsScreen(
                                     }
                                     activeTool = null
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Create ZIP in Downloads 📦")
@@ -202,14 +201,14 @@ fun ToolsScreen(
                     }
                     "extract" -> {
                         Column {
-                            Text("Archive extraction engine ready.", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Archive extraction engine ready.", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                             Spacer(modifier = Modifier.height(10.dp))
                             Button(
                                 onClick = {
                                     Toast.makeText(context, "Archive extractor ready for ZIP/RAR/TAR", Toast.LENGTH_SHORT).show()
                                     activeTool = null
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = BrandAccent),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Select & Extract ZIP 📂")
@@ -224,7 +223,7 @@ fun ToolsScreen(
                     }
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = MaterialTheme.shapes.large
         )
     }
 
@@ -243,13 +242,13 @@ fun ToolsScreen(
             Column(modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     text = "Tools",
-                    fontSize = 28.sp,
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Free up space and manage your files",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -263,9 +262,9 @@ fun ToolsScreen(
                     .fillMaxWidth()
                     .bounceClick()
                     .clickable { activeTool = "storage_analyzer" },
-                shape = RoundedCornerShape(22.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (ThemeManager.isDarkMode) Color(0xFF16181F) else Color(0xFF1E2028)
+                    containerColor = if (ThemeManager.isDarkMode) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
@@ -276,15 +275,15 @@ fun ToolsScreen(
                     ) {
                         Text(
                             text = "${storageStats.formattedUsed} of ${storageStats.formattedTotal} used",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.titleMedium
                         )
                         Text(
                             text = "${(storageStats.progress * 100).toInt()}%",
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
 
@@ -295,9 +294,9 @@ fun ToolsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = Color.White,
-                        trackColor = Color.White.copy(alpha = 0.22f)
+                            .clip(MaterialTheme.shapes.extraSmall),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
                     )
                 }
             }
@@ -308,15 +307,15 @@ fun ToolsScreen(
             Column {
                 Text(
                     text = "TeleDrive Pro Suite",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = BrandAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     )
@@ -442,7 +441,7 @@ fun ToolsScreen(
             Column {
                 Text(
                     text = "Clean up",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
@@ -450,7 +449,7 @@ fun ToolsScreen(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                     )
@@ -498,7 +497,7 @@ fun ToolsScreen(
             Column {
                 Text(
                     text = "Files",
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
@@ -506,7 +505,7 @@ fun ToolsScreen(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                     )
@@ -612,12 +611,12 @@ private fun ToolRowItem(
             Text(
                 text = title,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = subtitle,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
             )
         }

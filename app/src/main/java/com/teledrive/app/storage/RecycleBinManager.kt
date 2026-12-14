@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.media.MediaScannerConnection
 import com.teledrive.app.model.FileItem
@@ -63,7 +64,7 @@ object RecycleBinManager {
                     )
                 )
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
         return list
     }
 
@@ -82,7 +83,7 @@ object RecycleBinManager {
                 )
             }
             getManifestFile(context).writeText(arr.toString())
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
     }
 
     /** Moves a file to the Bin. Returns true when the file was trashed. */
@@ -125,7 +126,7 @@ object RecycleBinManager {
                 )
             )
             writeManifest(context, items)
-            try { MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null) } catch (_: Exception) {}
+            try { MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null) } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
             true
         } catch (_: Exception) {
             false
@@ -193,7 +194,7 @@ object RecycleBinManager {
                 if (restored) {
                     items.removeAll { it.trashedPath == entry.trashedPath }
                     writeManifest(context, items)
-                    try { MediaScannerConnection.scanFile(context, arrayOf(dest.absolutePath), null, null) } catch (_: Exception) {}
+                    try { MediaScannerConnection.scanFile(context, arrayOf(dest.absolutePath), null, null) } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
                 }
                 restored
             } else {
@@ -232,7 +233,7 @@ object RecycleBinManager {
             val legacy = File(context.filesDir, LEGACY_TRASH_FOLDER)
             legacy.listFiles()?.forEach { it.delete() }
             if (legacy.listFiles()?.isEmpty() != false) legacy.delete()
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
         return true
     }
 
@@ -257,7 +258,7 @@ object RecycleBinManager {
                 val stamp = f.name.substringBefore("_", "").toLongOrNull() ?: f.lastModified()
                 if (stamp in 1 until cutoffMs) f.delete()
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
     }
 
     /** Removes the hidden Bin folder once its last item is gone. */
@@ -265,6 +266,6 @@ object RecycleBinManager {
         try {
             val parent = File(trashedPath).parentFile ?: return
             if (parent.name == BIN_DIR_NAME && parent.listFiles()?.isEmpty() != false) parent.delete()
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("RecycleBinManager", "Ignored exception: ${e.message}", e) }
     }
 }

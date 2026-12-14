@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.theme
 
+import android.util.Log
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -49,7 +50,7 @@ object ThemeManager {
             try {
                 currentPreset = ThemePreset.valueOf(savedPreset)
                 isDarkMode = currentPreset != ThemePreset.TELEFY_MODERN
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("ThemeManager", "Ignored exception: ${e.message}", e) }
         }
         val argb = prefs.getInt(KEY_ACCENT_ARGB, 0)
         customAccentColor = if (argb != 0) Color(argb) else null

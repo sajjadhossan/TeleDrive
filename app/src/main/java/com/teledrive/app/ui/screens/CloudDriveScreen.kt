@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.layout.onSizeChanged
 
@@ -163,7 +164,7 @@ fun CloudDriveScreen(
                         if (sIdx >= 0) sizeBytes = c.getLong(sIdx)
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("CloudDriveScreen", "Ignored exception: ${e.message}", e) }
 
             val fItem = FileItem(
                 id = uri.toString(),
@@ -250,16 +251,18 @@ fun CloudDriveScreen(
         }
     }
 
-    if (streamingVideoFile != null) {
+    val videoFile = streamingVideoFile
+    if (videoFile != null) {
         com.teledrive.app.ui.components.InAppVideoPlayerDialog(
-            file = streamingVideoFile!!,
+            file = videoFile,
             onDismiss = { streamingVideoFile = null }
         )
     }
 
-    if (playingAudioFile != null) {
+    val audioFile = playingAudioFile
+    if (audioFile != null) {
         com.teledrive.app.ui.components.InAppAudioPlayerDialog(
-            file = playingAudioFile!!,
+            file = audioFile,
             onDismiss = { playingAudioFile = null }
         )
     }
@@ -273,9 +276,11 @@ fun CloudDriveScreen(
     }
 
     // Fullscreen Interactive Photo Viewer with HorizontalPager (Swipe Next / Previous)
-    if (selectedCloudAlbum != null && activeViewerIndex != null) {
-        val album = selectedCloudAlbum!!
-        val initialPage = activeViewerIndex!!.coerceIn(0, (album.items.size - 1).coerceAtLeast(0))
+    val viewerAlbum = selectedCloudAlbum
+    val viewerIndex = activeViewerIndex
+    if (viewerAlbum != null && viewerIndex != null) {
+        val album = viewerAlbum
+        val initialPage = viewerIndex.coerceIn(0, (album.items.size - 1).coerceAtLeast(0))
         val pagerState = rememberPagerState(initialPage = initialPage) {
             album.items.size
         }
@@ -508,8 +513,8 @@ fun CloudDriveScreen(
     }
 
     // Detail Album View with Clean Backed Up vs Pending Indicators
-    if (selectedCloudAlbum != null) {
-        val album = selectedCloudAlbum!!
+    val album = selectedCloudAlbum
+    if (album != null) {
         val backedUpCount = remember(album.items, backedUpSet) {
             album.items.count { backedUpSet.contains(it.path) || backedUpSet.contains(it.uriString) }
         }
@@ -728,9 +733,10 @@ fun CloudDriveScreen(
         return
     }
 
-    if (showAuditDialog && backupAudit != null) {
+    val auditForDialog = backupAudit
+    if (showAuditDialog && auditForDialog != null) {
         UniversalBackupAuditDialog(
-            audit = backupAudit!!,
+            audit = auditForDialog,
             onRefreshAudit = { runAllFilesAudit() },
             onDismiss = { showAuditDialog = false }
         )
@@ -796,8 +802,8 @@ fun CloudDriveScreen(
         )
     }
 
-    if (folderToDelete != null) {
-        val fDel = folderToDelete!!
+    val fDel = folderToDelete
+    if (fDel != null) {
         AlertDialog(
             onDismissRequest = { folderToDelete = null },
             title = { Text("ফোল্ডার ডিলিট করবেন?", fontWeight = FontWeight.Bold) },
@@ -828,8 +834,8 @@ fun CloudDriveScreen(
         )
     }
 
-    if (folderToRename != null) {
-        val fRen = folderToRename!!
+    val fRen = folderToRename
+    if (fRen != null) {
         AlertDialog(
             onDismissRequest = { folderToRename = null },
             title = { Text("ফোল্ডারের নাম পরিবর্তন", fontWeight = FontWeight.Bold) },

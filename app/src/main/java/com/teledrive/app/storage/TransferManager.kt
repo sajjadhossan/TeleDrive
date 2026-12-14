@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -53,7 +54,9 @@ data class TransferTask(
     val speedBps: Long = 0L,
     val formattedSpeed: String = "",
     val error: String? = null,
-    val retryCount: Int = 0
+    val retryCount: Int = 0,
+    /** Keep the local file even when auto-offload / delete-after-backup is enabled. */
+    val keepLocalCopy: Boolean = false
 )
 
 data class BundleDownloadState(
@@ -146,7 +149,7 @@ object TransferManager {
                     }
                 }
             })
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
     }
 
     fun retryFailedTasks(context: Context) {
@@ -301,13 +304,15 @@ object TransferManager {
                 val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
                 vibrator?.vibrate(VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE))
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
     }
 
     /**
-     * Enqueue multiple files with custom target folders in sequence with Pending state and live % updates
+     * Enqueue multiple files with custom target folders in sequence with Pending state and live % updates.
+     * When [forceReupload] is true the backed-up / duplicate checks are skipped, so files that are
+     * already in the vault are uploaded again (used by "Force re-backup").
      */
-    fun enqueueBatchUploadRequests(context: Context, requests: List<Pair<FileItem, String>>) {
+    fun enqueueBatchUploadRequests(context: Context, requests: List<Pair<FileItem, String>>, forceReupload: Boolean = false) {
         CoroutineScope(Dispatchers.IO).launch {
             val backedUp = _backedUpSet.value
             val dedupEnabled = DeviceStorageManager.isDuplicatePreventionEnabled(context)
@@ -321,9 +326,9 @@ object TransferManager {
             val newTasks = requests.filter { (item, folder) ->
                 val p = item.path.ifBlank { item.id }
                 val isExcluded = excludedTerms.any { term -> p.contains(term, ignoreCase = true) }
-                if (isExcluded || backedUp.contains(p) || existingInQueue.contains(p) || isUploading(p)) {
+                if (isExcluded || (!forceReupload && backedUp.contains(p)) || existingInQueue.contains(p) || isUploading(p)) {
                     false
-                } else if (dedupEnabled && DeviceStorageManager.isDuplicateAlreadyBackedUp(context, p)) {
+                } else if (!forceReupload && dedupEnabled && DeviceStorageManager.isDuplicateAlreadyBackedUp(context, p)) {
                     DeviceStorageManager.markFileBackedUp(context, p)
                     if (DeviceStorageManager.isDeleteAfterBackupFolderEnabled(context, folder, p)) {
                         val delOk = DeviceStorageManager.deleteLocalMediaFile(context, p)
@@ -341,7 +346,8 @@ object TransferManager {
                     fileItem = item,
                     targetFolderName = folder,
                     totalBytes = item.sizeBytes,
-                    state = TransferState.PENDING
+                    state = TransferState.PENDING,
+                    keepLocalCopy = forceReupload
                 )
             }
             if (skippedDupCount > 0) {
@@ -363,6 +369,34 @@ object TransferManager {
      */
     fun enqueueBatchUpload(context: Context, items: List<FileItem>, targetFolderName: String = "Documents") {
         enqueueBatchUploadRequests(context, items.map { it to targetFolderName })
+    }
+
+    /**
+     * Re-uploads every file that is already marked as backed up, ignoring the backed-up dedup
+     * check. Local files are never deleted by this pass. Returns how many files were queued.
+     */
+    suspend fun rebackupAllBackedUpFiles(context: Context): Int = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val known = _backedUpSet.value.ifEmpty { DeviceStorageManager.getBackedUpPaths(context) }
+        val requests = known.asSequence()
+            .filter { !it.startsWith("content://") }
+            .distinct()
+            .mapNotNull { path ->
+                val file = File(path)
+                if (!file.isFile) return@mapNotNull null
+                val item = FileItem(
+                    id = path,
+                    name = file.name,
+                    path = path,
+                    sizeBytes = file.length(),
+                    lastModified = file.lastModified(),
+                    isDirectory = false,
+                    type = UniversalBackupAuditor.detectType(file.name)
+                )
+                item to (file.parentFile?.name ?: "Documents")
+            }
+            .toList()
+        if (requests.isNotEmpty()) enqueueBatchUploadRequests(context, requests, forceReupload = true)
+        requests.size
     }
 
     private fun processNextInQueue(context: Context) {
@@ -591,7 +625,7 @@ object TransferManager {
                 if (limitKbps > 0 && task.totalBytes > 0) {
                     val targetMs = (task.totalBytes / (limitKbps * 1024.0) * 1000.0).toLong().coerceAtMost(4000L)
                     if (targetMs > 100L) {
-                        try { Thread.sleep(targetMs) } catch (_: Exception) {}
+                        try { Thread.sleep(targetMs) } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                     }
                 }
                 DeviceProfileManager.recordDailyBackup(context, task.totalBytes)
@@ -612,13 +646,13 @@ object TransferManager {
                             task.targetFolderName
                         }
                     )
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                 triggerSuccessHaptic(context)
                 if (DeviceStorageManager.isUploadChimeEnabled(context) && pendingQueue.isEmpty()) {
                     try {
                         val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 55)
                         tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120)
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                 }
 
                 updateTaskInList(path) {
@@ -631,7 +665,7 @@ object TransferManager {
                     folderPolicy == DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE ||
                     (folderPolicy == DeviceProfileManager.FolderBackupPolicy.KEEP_BOTH &&
                         (DeviceProfileManager.isAutoOffloadEnabled(context) || DeviceStorageManager.isDeleteAfterBackupEnabled(context)))
-                if (shouldDelete) {
+                if (shouldDelete && !task.keepLocalCopy) {
                     val graceHours = DeviceProfileManager.getOffloadGraceHours(context)
                     val fileAgeMs = System.currentTimeMillis() - java.io.File(path).lastModified()
                     val graceOk = deleteForThisFolder || folderPolicy == DeviceProfileManager.FolderBackupPolicy.BACKUP_AND_FREE || graceHours == 0 || fileAgeMs >= graceHours * 3600_000L
@@ -732,7 +766,7 @@ object TransferManager {
                     try {
                         val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 55)
                         tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120)
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                 }
                         // #7 Auto-Merge if downloaded part is from a split >1.9GB file (.tdpart001 / .part001)
                         val basePartMatch = Regex("^(.+)\\.(?:tdpart|part)(\\d+)$").find(outFile.name)
@@ -968,7 +1002,7 @@ object TransferManager {
                     try {
                         val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 55)
                         tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120)
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                 }
                         Toast.makeText(
                             context,
@@ -978,7 +1012,7 @@ object TransferManager {
                     }
                 }
             } catch (e: Exception) {
-                try { currentZos.close() } catch (_: Exception) {}
+                try { currentZos.close() } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
                 stagingDir.deleteRecursively()
                 _bundleDownloadState.value = _bundleDownloadState.value.copy(
                     isRunning = false,
@@ -1008,7 +1042,7 @@ object TransferManager {
                 if (allowedList.isNotEmpty() && (currentSsid.isBlank() || currentSsid == "<unknown ssid>" || allowedList.none { it.equals(currentSsid, ignoreCase = true) })) {
                     return false
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
         }
 
         if (DeviceStorageManager.isChargingOnlyBackup(context)) {
@@ -1028,7 +1062,7 @@ object TransferManager {
             val level = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
             val isChargingNow = bm?.isCharging == true
             if (level in 1..14 && !isChargingNow) return false
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("TransferManager", "Ignored exception: ${e.message}", e) }
 
         // #10 Scheduled Daily Backup Window (1=Night 0..6, 2=Morning 6..12)
         val winPreset = DeviceStorageManager.getBackupWindowPreset(context)

@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.graphics.Bitmap
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -306,7 +307,7 @@ fun FileDetailsDialog(
                         val resStr = if (!w.isNullOrBlank() && !h.isNullOrBlank()) "${w}×${h}" else null
                         listOfNotNull(resStr, durStr).joinToString(" • ").ifBlank { null }
                     } finally {
-                        try { r.release() } catch (_: Exception) {}
+                        try { r.release() } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
                     }
                 } else null
             } catch (_: Exception) { null }
@@ -324,8 +325,9 @@ fun FileDetailsDialog(
                 DetailRow("ফরম্যাট (Format)", "$ext (${file.type.name})")
                 DetailRow("সাইজ (Size)", "${file.formattedSize} (${java.text.NumberFormat.getInstance().format(sizeBytes)} bytes)")
                 DetailRow("তারিখ (Date)", fullDate)
-                if (!mediaExtra.isNullOrBlank()) {
-                    DetailRow("রেজোলিউশন / সময়", mediaExtra!!)
+                val extra = mediaExtra
+                if (!extra.isNullOrBlank()) {
+                    DetailRow("রেজোলিউশন / সময়", extra)
                 }
                 DetailRow("স্টোরেজ (Location)", if (file.isCloud) "Telegram Cloud ☁️" else "Device Storage 📱")
                 DetailRow("পাথ (Path)", file.path.ifBlank { file.id })
@@ -346,8 +348,9 @@ fun FileDetailsDialog(
                         }
                     }
                 }
-                if (sha256Hash != null) {
-                    DetailRow("SHA-256 Checksum", sha256Hash!!)
+                val hash = sha256Hash
+                if (hash != null) {
+                    DetailRow("SHA-256 Checksum", hash)
                 } else if (localFile.exists()) {
                     TextButton(onClick = { computeSha = true }) {
                         Text("🔐 Verify SHA-256 Checksum", fontSize = 11.sp, color = Color(0xFF38BDF8))
@@ -634,7 +637,7 @@ fun InAppPdfViewer(file: FileItem) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text("PDF Preview", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(errorMessage!!, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                errorMessage?.let { msg -> Text(msg, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             }
         } else {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -995,7 +998,7 @@ fun InAppAudioPlayer(file: FileItem) {
             } else {
                 nm.cancel(9402)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
     }
 
     DisposableEffect(file.path) {
@@ -1028,7 +1031,7 @@ fun InAppAudioPlayer(file: FileItem) {
                         }
                     }
                     "com.teledrive.app.AUDIO_STOP" -> {
-                        try { mp.pause(); mp.seekTo(0) } catch (_: Exception) {}
+                        try { mp.pause(); mp.seekTo(0) } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
                         isPlaying = false
                     }
                 }
@@ -1044,13 +1047,13 @@ fun InAppAudioPlayer(file: FileItem) {
             } else {
                 context.registerReceiver(receiver, filter)
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
 
         onDispose {
-            try { context.unregisterReceiver(receiver) } catch (_: Exception) {}
+            try { context.unregisterReceiver(receiver) } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
             try {
                 (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(9402)
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
             mp.stop()
             mp.release()
         }
@@ -1206,7 +1209,7 @@ fun InAppAudioPlayer(file: FileItem) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             try {
                                 mediaPlayer?.let { it.playbackParams = it.playbackParams.setSpeed(spd) }
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
                         }
                     }
                 ) {
@@ -1275,7 +1278,7 @@ fun InAppAudioPlayer(file: FileItem) {
                                     eq.setBandLevel(b.toShort(), lvl)
                                 }
                             }
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("InAppMediaViewer", "Ignored exception: ${e.message}", e) }
                     }
                 ) {
                     Text(
@@ -1627,7 +1630,7 @@ fun InAppSpreadsheetViewer(file: FileItem) {
         if (isLoading) {
             CircularProgressIndicator(color = BrandAccent)
         } else if (errorMessage != null && rows.isEmpty()) {
-            InAppOfficeFallbackCard(file, errorMessage!!)
+            errorMessage?.let { InAppOfficeFallbackCard(file, it) }
         } else {
             Card(
                 shape = RoundedCornerShape(14.dp),
@@ -1836,12 +1839,14 @@ fun InAppOfficeDocViewer(file: FileItem) {
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    Text(
-                        text = textSnippet!!,
-                        color = Color(0xFFE2E8F0),
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp
-                    )
+                    textSnippet?.let { snippet ->
+                        Text(
+                            text = snippet,
+                            color = Color(0xFFE2E8F0),
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp
+                        )
+                    }
                 }
             }
         }

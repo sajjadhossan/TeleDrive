@@ -66,8 +66,8 @@ fun SmartEraseDialog(
     }
 
     fun renderErasedBitmap(): Bitmap? {
-        if (sourceBitmap == null) return null
-        val mutable = sourceBitmap!!.copy(Bitmap.Config.ARGB_8888, true)
+        val source = sourceBitmap ?: return null
+        val mutable = source.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(mutable)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE
@@ -133,7 +133,8 @@ fun SmartEraseDialog(
                         .background(Color(0xFF1E293B)),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (sourceBitmap != null) {
+                    val srcBmp = sourceBitmap
+                    if (srcBmp != null) {
                         var boxWidth by remember { mutableStateOf(1f) }
                         var boxHeight by remember { mutableStateOf(1f) }
 
@@ -170,7 +171,7 @@ fun SmartEraseDialog(
 
                             // Draw original image scaled
                             drawImage(
-                                image = sourceBitmap!!.asImageBitmap(),
+                                image = srcBmp.asImageBitmap(),
                                 dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
                             )
 

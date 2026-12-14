@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -36,10 +37,9 @@ object PdfToolsManager {
                 page.close()
                 bitmaps.add(bmp)
             }
-        } catch (_: Exception) {
-        } finally {
-            try { renderer?.close() } catch (_: Exception) {}
-            try { pfd?.close() } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("PdfToolsManager", "Ignored exception: ${e.message}", e) } finally {
+            try { renderer?.close() } catch (e: Exception) { Log.w("PdfToolsManager", "Ignored exception: ${e.message}", e) }
+            try { pfd?.close() } catch (e: Exception) { Log.w("PdfToolsManager", "Ignored exception: ${e.message}", e) }
         }
         return bitmaps
     }

@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.components
 
+import android.util.Log
 import android.content.Intent
 import android.provider.MediaStore
 import androidx.compose.foundation.background
@@ -76,7 +77,7 @@ fun CloudSearchWidgetCard(
                         try {
                             val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
                             context.startActivity(intent)
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("CloudSearchWidgetCard", "Ignored exception: ${e.message}", e) }
                     },
                     modifier = Modifier
                         .size(36.dp)

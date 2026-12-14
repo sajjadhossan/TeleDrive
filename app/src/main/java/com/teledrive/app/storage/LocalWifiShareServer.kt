@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.os.Environment
 import kotlinx.coroutines.CoroutineScope
@@ -59,7 +60,7 @@ object LocalWifiShareServer {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("LocalWifiShareServer", "Ignored exception: ${e.message}", e) }
         return "127.0.0.1"
     }
 
@@ -97,7 +98,7 @@ object LocalWifiShareServer {
     fun stop() {
         _isRunning.value = false
         _serverUrl.value = null
-        try { serverSocket?.close() } catch (_: Exception) {}
+        try { serverSocket?.close() } catch (e: Exception) { Log.w("LocalWifiShareServer", "Ignored exception: ${e.message}", e) }
         serverSocket = null
         acceptJob?.cancel()
         acceptJob = null
@@ -180,7 +181,7 @@ object LocalWifiShareServer {
                         sendTextResponse(output, 200, "text/html; charset=utf-8", buildHtmlPage(uploaded))
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("LocalWifiShareServer", "Ignored exception: ${e.message}", e) }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import com.teledrive.app.ui.theme.telefyColors
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -10,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -40,9 +40,7 @@ import com.teledrive.app.storage.TransferManager
 import com.teledrive.app.telegram.TelegramAuthState
 import com.teledrive.app.telegram.TelegramManager
 import com.teledrive.app.ui.components.bounceClick
-import com.teledrive.app.ui.theme.BrandAccent
 import com.teledrive.app.ui.theme.DangerRed
-import com.teledrive.app.ui.theme.SuccessGreen
 import com.teledrive.app.ui.theme.ThemeManager
 import com.teledrive.app.ui.theme.ThemePreset
 
@@ -53,8 +51,12 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { com.teledrive.app.storage.UniversalBackupAuditor.auditIfNeeded(context) }
     val telegramManager = remember { TelegramManager.getInstance(context) }
     val authState by telegramManager.authState.collectAsState()
+    var masterVaultId by remember { mutableStateOf(telegramManager.masterVaultChatId) }
+    LaunchedEffect(authState) { masterVaultId = telegramManager.masterVaultChatId }
+    val separateVaults = remember { telegramManager.isSeparateVaultsEnabled() }
 
     var phoneInput by remember { mutableStateOf("") }
     var codeInput by remember { mutableStateOf("") }
@@ -90,8 +92,9 @@ fun SettingsScreen(
     }
 
     val userPhone = if (isConnected) {
-        if (!authUser?.phoneNumber.isNullOrBlank()) {
-            val p = authUser.phoneNumber!!
+        val phone = authUser?.phoneNumber
+        if (!phone.isNullOrBlank()) {
+            val p = phone
             if (p.startsWith("+")) p else "+$p"
         } else {
             savedPhone
@@ -117,13 +120,13 @@ fun SettingsScreen(
     }
 
     // Colors matching TDrive aesthetic
-    val darkCardBg = Color(0xFF14171D)
-    val dividerColor = Color.White.copy(alpha = 0.05f)
+    val darkCardBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val dividerColor = MaterialTheme.telefyColors.glassBorder
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF0C0E12))
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(
                 start = 16.dp,
@@ -146,15 +149,15 @@ fun SettingsScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Settings",
                 fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                color = Color.White
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -171,13 +174,13 @@ fun SettingsScreen(
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF4A72E6)),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = avatarLetter,
-                    color = Color.White,
-                    fontSize = 38.sp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -187,8 +190,8 @@ fun SettingsScreen(
             val isStealth = remember { DeviceStorageManager.isStealthMinimalMode(context) }
             Text(
                 text = if (isStealth) "TeleDrive User" else userDisplayName,
-                color = Color.White,
-                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
 
@@ -196,31 +199,40 @@ fun SettingsScreen(
 
             Text(
                 text = if (isConnected) "${if (isStealth) "•••• ••••" else formattedPhone} • Telegram connected" else "Telegram not connected",
-                color = if (isConnected) Color(0xFF9E9E9E) else DangerRed,
-                fontSize = 13.sp
+                color = if (isConnected) MaterialTheme.colorScheme.onSurfaceVariant else DangerRed,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "☁️ Cloud Vault: " + (if (masterVaultId != 0L) "গ্রুপ #${masterVaultId}" else "এখনো তৈরি হয়নি") +
+                    " • " + (if (separateVaults) "প্রতি ফোল্ডারে আলাদা Vault" else "একটি গ্রুপে সব ব্যাকআপ"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall
             )
 
             // #6 Backup Health Score & Telegram Diagnostics Card
             Spacer(modifier = Modifier.height(14.dp))
             val cacheMb = remember { com.teledrive.app.TeleDriveApp.getCacheSizeBytes() / (1024.0 * 1024.0) }
-            val backedCount = com.teledrive.app.storage.TransferManager.backedUpSet.collectAsState().value.size
+            val backupSummary = com.teledrive.app.ui.components.rememberBackupStatusSummary()
             val e2eOn = remember { com.teledrive.app.security.CloudCryptoManager.isE2EEncryptionEnabled(context) }
             val wifiOnlyOn = remember { DeviceStorageManager.isWifiOnlyBackup(context) }
-            val healthScore = remember(isConnected, backedCount, e2eOn, wifiOnlyOn) {
-                var s = 25
-                if (isConnected) s += 35
-                if (backedCount > 0) s += 20
+            val healthScore = remember(isConnected, backupSummary, e2eOn, wifiOnlyOn) {
+                var s = 10
+                if (isConnected) s += 30
+                if (backupSummary.isComplete) s += 40 else if (backupSummary.auditReady) s += 10
                 if (e2eOn) s += 10
                 if (wifiOnlyOn) s += 10
                 s.coerceIn(0, 100)
             }
             val scoreColor = when {
-                healthScore >= 80 -> Color(0xFF22C55E)
-                healthScore >= 50 -> Color(0xFFF59E0B)
+                healthScore >= 80 -> MaterialTheme.telefyColors.success
+                healthScore >= 50 -> MaterialTheme.telefyColors.warning
                 else -> DangerRed
             }
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 border = androidx.compose.foundation.BorderStroke(1.dp, scoreColor.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth()
@@ -235,30 +247,30 @@ fun SettingsScreen(
                             text = "🩺 Backup Health & Diagnostics",
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
                             text = "$healthScore%",
                             color = scoreColor,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { healthScore / 100f },
                         color = scoreColor,
-                        trackColor = Color.White.copy(alpha = 0.12f),
+                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
+                            .clip(MaterialTheme.shapes.extraSmall)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Telegram: ${if (isConnected) "Online" else "Offline"} • Backups: $backedCount • Cache: ${String.format(java.util.Locale.US, "%.1f", cacheMb)} MB",
+                        text = "Telegram: ${if (isConnected) "Online" else "Offline"} • ${com.teledrive.app.ui.components.backupStatusText(backupSummary)} • Cache: ${String.format(java.util.Locale.US, "%.1f", cacheMb)} MB",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp
+                        style = MaterialTheme.typography.labelSmall
                     )
                     // #8 Telegram Latency Ping Test
                     var pingResultMs by remember { mutableStateOf<String?>(null) }
@@ -279,8 +291,8 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = if (pingResultMs != null) "📡 Telegram Ping: $pingResultMs" else "📡 Run Ping Test",
-                        color = Color(0xFF38BDF8),
-                        fontSize = 11.sp,
+                        color = MaterialTheme.telefyColors.cloud,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable { triggerPing = true }
                     )
@@ -290,12 +302,12 @@ fun SettingsScreen(
                             if (!wifiOnlyOn) {
                                 Text(
                                     text = "⚡ Enable Wi-Fi Only",
-                                    color = Color(0xFF38BDF8),
-                                    fontSize = 10.sp,
+                                    color = MaterialTheme.telefyColors.cloud,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF38BDF8).copy(alpha = 0.16f))
+                                        .clip(MaterialTheme.shapes.extraSmall)
+                                        .background(MaterialTheme.telefyColors.cloud.copy(alpha = 0.16f))
                                         .clickable {
                                             DeviceStorageManager.setWifiOnlyBackup(context, true)
                                             Toast.makeText(context, "✅ Wi-Fi Only Backup enabled!", Toast.LENGTH_SHORT).show()
@@ -306,12 +318,12 @@ fun SettingsScreen(
                             if (!e2eOn) {
                                 Text(
                                     text = "🔐 Enable E2E",
-                                    color = Color(0xFF10B981),
-                                    fontSize = 10.sp,
+                                    color = MaterialTheme.telefyColors.success,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF10B981).copy(alpha = 0.16f))
+                                        .clip(MaterialTheme.shapes.extraSmall)
+                                        .background(MaterialTheme.telefyColors.success.copy(alpha = 0.16f))
                                         .clickable {
                                             com.teledrive.app.security.CloudCryptoManager.setE2EEncryptionEnabled(context, true)
                                             Toast.makeText(context, "🔐 E2E Encryption enabled!", Toast.LENGTH_SHORT).show()
@@ -333,8 +345,8 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E232F))
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(
@@ -346,15 +358,15 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.CloudQueue,
                                 contentDescription = null,
-                                tint = Color(0xFF38BDF8),
+                                tint = MaterialTheme.telefyColors.cloud,
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Telegram Cloud Login",
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
                         
@@ -367,14 +379,14 @@ fun SettingsScreen(
                             else -> "Action Required"
                         }
                         val badgeColor = when (authState) {
-                            is TelegramAuthState.Initializing -> Color(0xFF38BDF8)
-                            is TelegramAuthState.EnterCode -> SuccessGreen
-                            is TelegramAuthState.EnterPassword -> Color(0xFFE89624)
+                            is TelegramAuthState.Initializing -> MaterialTheme.telefyColors.cloud
+                            is TelegramAuthState.EnterCode -> MaterialTheme.telefyColors.success
+                            is TelegramAuthState.EnterPassword -> MaterialTheme.telefyColors.warning
                             is TelegramAuthState.Error -> DangerRed
-                            else -> Color(0xFFE89624)
+                            else -> MaterialTheme.telefyColors.warning
                         }
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = badgeColor.copy(alpha = 0.15f)
                         ) {
                             Row(
@@ -392,7 +404,7 @@ fun SettingsScreen(
                                 Text(
                                     text = badgeText,
                                     color = badgeColor,
-                                    fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -405,7 +417,7 @@ fun SettingsScreen(
                     if (authState is TelegramAuthState.Error) {
                         val errMsg = (authState as TelegramAuthState.Error).message
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.small,
                             color = DangerRed.copy(alpha = 0.15f),
                             border = androidx.compose.foundation.BorderStroke(1.dp, DangerRed.copy(alpha = 0.4f)),
                             modifier = Modifier
@@ -425,8 +437,8 @@ fun SettingsScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = errMsg,
-                                    color = Color(0xFFFFB4AB),
-                                    fontSize = 12.sp,
+                                    color = MaterialTheme.telefyColors.onDangerContainer,
+                                    style = MaterialTheme.typography.labelMedium,
                                     lineHeight = 16.sp
                                 )
                             }
@@ -438,13 +450,13 @@ fun SettingsScreen(
                             Text(
                                 text = "আপনার Telegram অ্যাপে অথবা SMS-এ পাঠানো ভেরিফিকেশন কোডটি দিন:",
                                 color = Color.LightGray,
-                                fontSize = 12.sp
+                                style = MaterialTheme.typography.labelMedium
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             OutlinedTextField(
                                 value = codeInput,
                                 onValueChange = { codeInput = it },
-                                placeholder = { Text("5-digit Telegram Code", color = Color.Gray) },
+                                placeholder = { Text("5-digit Telegram Code", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -456,9 +468,9 @@ fun SettingsScreen(
                                         telegramManager.submitCode(codeInput.trim())
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.success),
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text("Verify & Connect", fontWeight = FontWeight.Bold)
                             }
@@ -469,20 +481,20 @@ fun SettingsScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Change Phone Number / Resend", color = Color(0xFF38BDF8), fontSize = 12.sp)
+                                Text("Change Phone Number / Resend", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         is TelegramAuthState.EnterPassword -> {
                             Text(
                                 text = "টু-স্টেপ ভেরিফিকেশন (2FA) ক্লাউড পাসওয়ার্ড প্রয়োজন:",
                                 color = Color.LightGray,
-                                fontSize = 12.sp
+                                style = MaterialTheme.typography.labelMedium
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             OutlinedTextField(
                                 value = passwordInput,
                                 onValueChange = { passwordInput = it },
-                                placeholder = { Text("Telegram 2FA Password", color = Color.Gray) },
+                                placeholder = { Text("Telegram 2FA Password", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                                 singleLine = true,
@@ -495,9 +507,9 @@ fun SettingsScreen(
                                         telegramManager.submitPassword(passwordInput.trim())
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A72E6)),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text("Unlock Telegram Vault", fontWeight = FontWeight.Bold)
                             }
@@ -508,7 +520,7 @@ fun SettingsScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Back to Phone Login", color = Color(0xFF38BDF8), fontSize = 12.sp)
+                                Text("Back to Phone Login", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         else -> {
@@ -517,13 +529,13 @@ fun SettingsScreen(
                             Text(
                                 text = "টেলিগ্রাম ফোন নম্বর লিখুন (দেশের কোড সহ, যেমন +88017xxxxxxxx) আনলিমিটেড ক্লাউড স্টোরেজ ব্যবহারের জন্য:",
                                 color = Color.LightGray,
-                                fontSize = 12.sp
+                                style = MaterialTheme.typography.labelMedium
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             OutlinedTextField(
                                 value = phoneInput,
                                 onValueChange = { phoneInput = it },
-                                placeholder = { Text("+8801xxxxxxxxx", color = Color.Gray) },
+                                placeholder = { Text("+8801xxxxxxxxx", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -536,9 +548,9 @@ fun SettingsScreen(
                                     }
                                 },
                                 enabled = phoneInput.trim().length >= 8,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A72E6)),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text("Send Login Code", fontWeight = FontWeight.Bold)
                             }
@@ -556,11 +568,11 @@ fun SettingsScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
                                         contentDescription = null,
-                                        tint = Color(0xFF38BDF8),
+                                        tint = MaterialTheme.telefyColors.cloud,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Reset & Clean Engine Cache", color = Color(0xFF38BDF8), fontSize = 11.sp)
+                                    Text("Reset & Clean Engine Cache", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -575,7 +587,7 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .bounceClick()
                 .clickable { showProDialog = true },
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = CardDefaults.cardColors(containerColor = darkCardBg)
         ) {
             Row(
@@ -587,14 +599,14 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFE89624)),
+                        .clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.telefyColors.warning),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.WorkspacePremium,
                         contentDescription = "Pro",
-                        tint = Color.White,
+                        tint = MaterialTheme.telefyColors.onWarning,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -604,21 +616,21 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "TDrive Pro",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        style = MaterialTheme.typography.titleMedium
                     )
                     Text(
                         text = "Video, cleanup, files over 2 GB",
-                        color = Color(0xFF8E95A2),
-                        fontSize = 12.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
 
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = Color(0xFF6B7280),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -629,14 +641,14 @@ fun SettingsScreen(
         // Section 2: Core Pro Features Group (Auto-backup, Cleanup center, Rules)
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = CardDefaults.cardColors(containerColor = darkCardBg)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // Item: Auto-backup
                 TDriveSettingsRow(
                     icon = Icons.Rounded.CloudUpload,
-                    iconBgColor = Color(0xFF3892F3),
+                    iconBgColor = MaterialTheme.colorScheme.primary,
                     title = "Auto-backup",
                     proBadge = true,
                     subtitleValue = "Off",
@@ -648,7 +660,7 @@ fun SettingsScreen(
                 // Item: Cleanup center
                 TDriveSettingsRow(
                     icon = Icons.Rounded.CleaningServices,
-                    iconBgColor = Color(0xFFF59E0B),
+                    iconBgColor = MaterialTheme.telefyColors.warning,
                     title = "Cleanup center",
                     proBadge = true,
                     onClick = { showCleanupDialog = true }
@@ -659,7 +671,7 @@ fun SettingsScreen(
                 // Item: Rules
                 TDriveSettingsRow(
                     icon = Icons.AutoMirrored.Rounded.Rule,
-                    iconBgColor = Color(0xFF6366F1),
+                    iconBgColor = MaterialTheme.colorScheme.primary,
                     title = "Rules",
                     proBadge = true,
                     onClick = { showRulesDialog = true }
@@ -672,14 +684,14 @@ fun SettingsScreen(
         // Section 3: App Controls Group (Security, Language, Appearance, Advanced)
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = CardDefaults.cardColors(containerColor = darkCardBg)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // Security
                 TDriveSettingsRow(
                     icon = Icons.Rounded.Shield,
-                    iconBgColor = Color(0xFF22C55E),
+                    iconBgColor = MaterialTheme.telefyColors.success,
                     title = "Security",
                     onClick = { showSecurityDialog = true }
                 )
@@ -689,7 +701,7 @@ fun SettingsScreen(
                 // Language
                 TDriveSettingsRow(
                     icon = Icons.Rounded.Language,
-                    iconBgColor = Color(0xFFA855F7),
+                    iconBgColor = MaterialTheme.colorScheme.tertiary,
                     title = "Language",
                     subtitleValue = "System language",
                     onClick = { showLanguageDialog = true }
@@ -700,7 +712,7 @@ fun SettingsScreen(
                 // Appearance
                 TDriveSettingsRow(
                     icon = Icons.Rounded.DarkMode,
-                    iconBgColor = Color(0xFF06B6D4),
+                    iconBgColor = MaterialTheme.telefyColors.info,
                     title = "Appearance",
                     subtitleValue = ThemeManager.currentPreset.displayName,
                     onClick = { showThemeDialog = true }
@@ -711,7 +723,7 @@ fun SettingsScreen(
                 // Advanced
                 TDriveSettingsRow(
                     icon = Icons.Rounded.Tune,
-                    iconBgColor = Color(0xFF64748B),
+                    iconBgColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     title = "Advanced",
                     onClick = { showAdvancedDialog = true }
                 )
@@ -723,13 +735,13 @@ fun SettingsScreen(
         // Section 4: Support & Logout
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = CardDefaults.cardColors(containerColor = darkCardBg)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 TDriveSettingsRow(
                     icon = Icons.Rounded.SupportAgent,
-                    iconBgColor = Color(0xFFEF4444),
+                    iconBgColor = MaterialTheme.telefyColors.danger,
                     title = "Contact support",
                     onClick = { showSupportDialog = true }
                 )
@@ -738,7 +750,7 @@ fun SettingsScreen(
                     HorizontalDivider(color = dividerColor, thickness = 1.dp, modifier = Modifier.padding(start = 68.dp))
                     TDriveSettingsRow(
                         icon = Icons.Rounded.SwapHoriz,
-                        iconBgColor = Color(0xFF38BDF8),
+                        iconBgColor = MaterialTheme.telefyColors.cloud,
                         title = "Switch Telegram Account",
                         onClick = {
                             telegramManager.logOut()
@@ -767,21 +779,21 @@ fun SettingsScreen(
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
-            title = { Text("Appearance & Theme", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Appearance & Theme", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // #6 Custom Accent Color Picker
-                    Text("Accent Color", color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Accent Color", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         listOf(
-                            null to Color(0xFF2563EB),
-                            Color(0xFF38BDF8) to Color(0xFF38BDF8),
-                            Color(0xFF10B981) to Color(0xFF10B981),
-                            Color(0xFFA855F7) to Color(0xFFA855F7),
-                            Color(0xFFF59E0B) to Color(0xFFF59E0B)
+                            null to MaterialTheme.colorScheme.primary,
+                            MaterialTheme.telefyColors.cloud to MaterialTheme.telefyColors.cloud,
+                            MaterialTheme.telefyColors.success to MaterialTheme.telefyColors.success,
+                            MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.telefyColors.warning to MaterialTheme.telefyColors.warning
                         ).forEach { (accentVal, swatchCol) ->
                             val isSel = ThemeManager.customAccentColor == accentVal
                             Box(
@@ -789,7 +801,7 @@ fun SettingsScreen(
                                     .size(28.dp)
                                     .clip(CircleShape)
                                     .background(swatchCol)
-                                    .border(if (isSel) 2.5.dp else 0.dp, Color.White, CircleShape)
+                                    .border(if (isSel) 2.5.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                                     .clickable { ThemeManager.saveCustomAccent(context, accentVal) }
                             )
                         }
@@ -799,8 +811,8 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) Color(0xFF4A72E6).copy(alpha = 0.2f) else Color.Transparent)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent)
                                 .clickable {
                                     ThemeManager.savePreset(context, preset)
                                     showThemeDialog = false
@@ -808,16 +820,16 @@ fun SettingsScreen(
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(preset.icon, fontSize = 20.sp)
+                            Text(preset.icon, style = MaterialTheme.typography.titleLarge)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     preset.displayName,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 13.sp,
-                                    color = if (isSelected) Color(0xFF3892F3) else Color.White
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
-                                Text(preset.description, color = Color.Gray, fontSize = 11.sp)
+                                Text(preset.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                             // #10 Theme Live Preview Swatches
                             val previewScheme = ThemeManager.getColorScheme(preset)
@@ -827,7 +839,7 @@ fun SettingsScreen(
                                 Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(previewScheme.primary))
                             }
                             if (isSelected) {
-                                Text("✓", color = Color(0xFF3892F3), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }
@@ -835,11 +847,11 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showThemeDialog = false }) {
-                    Text("Close", color = Color(0xFF3892F3))
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -856,7 +868,7 @@ fun SettingsScreen(
 
         AlertDialog(
             onDismissRequest = { showAutoBackupDialog = false },
-            title = { Text("Auto-backup Folders", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Auto-backup Folders", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val folderIcons = mapOf(
@@ -877,9 +889,9 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(folderIcons[folderName] ?: "📁", fontSize = 16.sp)
+                                Text(folderIcons[folderName] ?: "📁", style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(folderName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(folderName, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             }
                             Switch(
                                 checked = isChecked,
@@ -902,23 +914,23 @@ fun SettingsScreen(
                             Toast.makeText(context, "$queued টি পেন্ডিং ফাইল ব্যাকআপ কিউতে যুক্ত হয়েছে! ☁️⚡", Toast.LENGTH_SHORT).show()
                             showAutoBackupDialog = false
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3892F3)),
-                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Trigger Auto-Backup Now ⚡", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Trigger Auto-Backup Now ⚡", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showAutoBackupDialog = false }) {
-                    Text("Done", color = Color(0xFF3892F3))
+                    Text("Done", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -927,11 +939,11 @@ fun SettingsScreen(
         var cacheSizeBytes by remember { mutableLongStateOf(TeleDriveApp.getCacheSizeBytes()) }
         AlertDialog(
             onDismissRequest = { showCleanupDialog = false },
-            title = { Text("Cleanup Center", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Cleanup Center", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Temporary disk & memory cache:", color = Color.LightGray, fontSize = 13.sp)
-                    Text("${(cacheSizeBytes / (1024 * 1024)).coerceAtLeast(0)} MB used", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Temporary disk & memory cache:", color = Color.LightGray, style = MaterialTheme.typography.bodyMedium)
+                    Text("${(cacheSizeBytes / (1024 * 1024)).coerceAtLeast(0)} MB used", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(4.dp))
                     Button(
                         onClick = {
@@ -940,7 +952,7 @@ fun SettingsScreen(
                             Toast.makeText(context, "ক্যাশ খালি করা হয়েছে! 🧹", Toast.LENGTH_SHORT).show()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = DangerRed),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Clear Cache Now", fontWeight = FontWeight.Bold)
@@ -949,11 +961,11 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showCleanupDialog = false }) {
-                    Text("Close", color = Color(0xFF3892F3))
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -978,7 +990,7 @@ fun SettingsScreen(
 
         AlertDialog(
             onDismissRequest = { showSecurityDialog = false },
-            title = { Text("Privacy & Security", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Privacy & Security", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -987,8 +999,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Biometric App Lock", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("Require Fingerprint/Face Unlock", color = Color.Gray, fontSize = 11.sp)
+                            Text("Biometric App Lock", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Require Fingerprint/Face Unlock", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isBiometricEnabled,
@@ -1005,12 +1017,12 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Auto-Lock:", color = Color.Gray, fontSize = 11.sp)
+                            Text("Auto-Lock:", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             listOf(0 to "Now", 30 to "30s", 60 to "1m", 300 to "5m").forEach { (sec, lbl) ->
                                 val isSel = lockTimeoutSec == sec
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (isSel) Color(0xFF38BDF8) else Color(0xFF242B3A),
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = if (isSel) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.clickable {
                                         lockTimeoutSec = sec
                                         BiometricLockManager.setAutoLockTimeoutSec(context, sec)
@@ -1018,8 +1030,8 @@ fun SettingsScreen(
                                 ) {
                                     Text(
                                         text = lbl,
-                                        color = Color.White,
-                                        fontSize = 10.5.sp,
+                                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
@@ -1034,8 +1046,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("App-Switch Privacy Blur", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("FLAG_SECURE + blur screen in Recents", color = Color.Gray, fontSize = 11.sp)
+                            Text("App-Switch Privacy Blur", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("FLAG_SECURE + blur screen in Recents", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isPrivacyBlurEnabled,
@@ -1052,8 +1064,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("E2E AES-256 Upload Mode", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                            Text("Encrypt files locally before Telegram upload", color = Color.Gray, fontSize = 11.sp)
+                            Text("E2E AES-256 Upload Mode", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Encrypt files locally before Telegram upload", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isE2EEnabled,
@@ -1069,22 +1081,22 @@ fun SettingsScreen(
                             e2ePassphrase = it
                             com.teledrive.app.security.CloudCryptoManager.setDefaultE2EPassphrase(context, it)
                         },
-                        label = { Text("E2E Encryption Key / Password", fontSize = 11.sp) },
+                        label = { Text("E2E Encryption Key / Password", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF38BDF8),
-                            unfocusedBorderColor = Color(0xFF374151)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.telefyColors.cloud,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     HorizontalDivider(color = dividerColor)
                     Text(
                         text = if (isVaultPinSet) "Secret Cloud Vault PIN: Enabled 🔒" else "Set Secret Cloud Vault PIN",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1094,14 +1106,14 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = vaultPinInput,
                             onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) vaultPinInput = it },
-                            placeholder = { Text("4-6 digit PIN", fontSize = 11.sp) },
+                            placeholder = { Text("4-6 digit PIN", style = MaterialTheme.typography.labelSmall) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedBorderColor = Color(0xFF38BDF8),
-                                unfocusedBorderColor = Color(0xFF374151)
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = MaterialTheme.telefyColors.cloud,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline
                             )
                         )
                         Button(
@@ -1115,19 +1127,19 @@ fun SettingsScreen(
                             enabled = vaultPinInput.length >= 4,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text(if (isVaultPinSet) "Update" else "Set PIN", fontSize = 12.sp)
+                            Text(if (isVaultPinSet) "Update" else "Set PIN", style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    Text("Encryption: PBKDF2 + AES-256-GCM Engine Active 🔒", color = Color(0xFF22C55E), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text("Encryption: PBKDF2 + AES-256-GCM Engine Active 🔒", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showSecurityDialog = false }) {
-                    Text("Done", color = Color(0xFF3892F3))
+                    Text("Done", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -1153,7 +1165,7 @@ fun SettingsScreen(
 
         AlertDialog(
             onDismissRequest = { showRulesDialog = false },
-            title = { Text("Backup Rules & Device Profile", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Backup Rules & Device Profile", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -1162,14 +1174,14 @@ fun SettingsScreen(
                             deviceProfileName = it
                             com.teledrive.app.storage.DeviceProfileManager.setProfileName(context, it)
                         },
-                        label = { Text("This Phone Profile Name (e.g. Phone 1)", fontSize = 11.sp) },
+                        label = { Text("This Phone Profile Name (e.g. Phone 1)", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF10B981),
-                            unfocusedBorderColor = Color(0xFF374151)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.telefyColors.success,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     Row(
@@ -1178,8 +1190,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Zero Local Storage (Auto-Offload) 🗑️", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Auto-delete from phone after verified cloud upload", color = Color.Gray, fontSize = 11.sp)
+                            Text("Zero Local Storage (Auto-Offload) 🗑️", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Auto-delete from phone after verified cloud upload", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = autoOffloadEnabled,
@@ -1199,8 +1211,8 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = if (graceHours == 0) "Offload Timing: Instant (0h)" else "Offload Timing: After 24h",
-                                color = Color(0xFF10B981),
-                                fontSize = 11.5.sp,
+                                color = MaterialTheme.telefyColors.success,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             TextButton(
@@ -1211,15 +1223,15 @@ fun SettingsScreen(
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
-                                Text("Switch", color = Color(0xFF38BDF8), fontSize = 11.5.sp)
+                                Text("Switch", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
                     if (offloadedCount > 0) {
                         Text(
                             text = "Freed: $offloadedCount files (${String.format("%.1f", offloadedBytes / (1024.0 * 1024.0))} MB) ✓",
-                            color = Color(0xFF38BDF8),
-                            fontSize = 11.sp
+                            color = MaterialTheme.telefyColors.cloud,
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     Row(
@@ -1228,8 +1240,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Isolate Device Profile Data", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Keep each phone's folders separate in Cloud", color = Color.Gray, fontSize = 11.sp)
+                            Text("Isolate Device Profile Data", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Keep each phone's folders separate in Cloud", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = strictIsolation,
@@ -1249,9 +1261,9 @@ fun SettingsScreen(
                             ).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
-                        Text("⚡ Apply Recommended Space Saver Preset", color = Color(0xFF10B981), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("⚡ Apply Recommended Space Saver Preset", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                     HorizontalDivider(color = dividerColor)
                     Row(
@@ -1260,8 +1272,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Real-Time Folder Sync Watcher ⚡", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Instant upload via FileObserver on new photos", color = Color.Gray, fontSize = 11.sp)
+                            Text("Real-Time Folder Sync Watcher ⚡", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Instant upload via FileObserver on new photos", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = realtimeWatcher,
@@ -1277,14 +1289,14 @@ fun SettingsScreen(
                             channelPoolCsv = it
                             telegramManager.setBalancedChannelPoolCsv(it)
                         },
-                        label = { Text("Load-Balance Channel Pool IDs (comma)", fontSize = 11.sp) },
+                        label = { Text("Load-Balance Channel Pool IDs (comma)", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF38BDF8),
-                            unfocusedBorderColor = Color(0xFF374151)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.telefyColors.cloud,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     OutlinedTextField(
@@ -1293,14 +1305,14 @@ fun SettingsScreen(
                             allowedWifiSsid = it
                             DeviceStorageManager.setAllowedWifiSsid(context, it)
                         },
-                        label = { Text("Home Wi-Fi SSID Whitelist (optional)", fontSize = 11.sp) },
+                        label = { Text("Home Wi-Fi SSID Whitelist (optional)", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF10B981),
-                            unfocusedBorderColor = Color(0xFF374151)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.telefyColors.success,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     // #10 Profile & Rules JSON Export / Import Transfer + #1 QR Card
@@ -1316,17 +1328,17 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Upload Speed Limit:", color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text("Upload Speed Limit:", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
                         listOf(0 to "Max", 512 to "512K", 1024 to "1M", 2048 to "2M").forEach { (kbps, lbl) ->
                             val active = uploadLimitKbps == kbps
                             Text(
                                 text = lbl,
-                                color = if (active) Color(0xFF021627) else Color.White,
-                                fontSize = 10.sp,
+                                color = if (active) MaterialTheme.telefyColors.onCloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (active) Color(0xFF38BDF8) else Color(0xFF1F2937))
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(if (active) MaterialTheme.telefyColors.cloud else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         uploadLimitKbps = kbps
                                         DeviceStorageManager.setUploadSpeedLimitKbps(context, kbps)
@@ -1340,7 +1352,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Weekly Duplicate Clean Reminder", color = Color.White, fontSize = 12.sp)
+                        Text("Weekly Duplicate Clean Reminder", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                         Switch(checked = dupReminder, onCheckedChange = {
                             dupReminder = it
                             DeviceStorageManager.setDuplicateReminderEnabled(context, it)
@@ -1351,7 +1363,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Scheduled Cloud Backup Reminder", color = Color.White, fontSize = 12.sp)
+                        Text("Scheduled Cloud Backup Reminder", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                         Switch(checked = backupReminder, onCheckedChange = {
                             backupReminder = it
                             DeviceStorageManager.setBackupReminderEnabled(context, it)
@@ -1365,7 +1377,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🕶️ Stealth Minimal Mode", color = Color.White, fontSize = 12.sp)
+                        Text("🕶️ Stealth Minimal Mode", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                         Switch(checked = stealthMode, onCheckedChange = {
                             stealthMode = it
                             context.getSharedPreferences("teledrive_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("stealth_minimal_mode", it).apply()
@@ -1377,7 +1389,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🔔 Upload Completion Chime", color = Color.White, fontSize = 12.sp)
+                        Text("🔔 Upload Completion Chime", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                         Switch(checked = uploadChime, onCheckedChange = {
                             uploadChime = it
                             DeviceStorageManager.setUploadChimeEnabled(context, it)
@@ -1390,14 +1402,14 @@ fun SettingsScreen(
                             excludedFoldersCsv = it
                             DeviceStorageManager.setExcludedFoldersCsv(context, it)
                         },
-                        label = { Text("Excluded Folders (comma separated)", fontSize = 11.sp) },
+                        label = { Text("Excluded Folders (comma separated)", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFFF59E0B),
-                            unfocusedBorderColor = Color(0xFF374151)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.telefyColors.warning,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     var autoCleanSs7d by remember { mutableStateOf(DeviceStorageManager.isAutoCleanScreenshots7dEnabled(context)) }
@@ -1406,7 +1418,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Auto-Clean Screenshots (7 Days)", color = Color.White, fontSize = 12.sp)
+                        Text("Auto-Clean Screenshots (7 Days)", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
                         Switch(checked = autoCleanSs7d, onCheckedChange = {
                             autoCleanSs7d = it
                             DeviceStorageManager.setAutoCleanScreenshots7dEnabled(context, it)
@@ -1419,17 +1431,17 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Schedule:", color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text("Schedule:", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
                         listOf(0 to "Anytime", 1 to "Night", 2 to "Morning").forEach { (idx, lbl) ->
                             val active = backupWinPreset == idx
                             Text(
                                 text = lbl,
-                                color = if (active) Color(0xFF021627) else Color.White,
-                                fontSize = 10.sp,
+                                color = if (active) MaterialTheme.telefyColors.onCloud else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (active) Color(0xFF10B981) else Color(0xFF1F2937))
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .background(if (active) MaterialTheme.telefyColors.success else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable {
                                         backupWinPreset = idx
                                         DeviceStorageManager.setBackupWindowPreset(context, idx)
@@ -1440,7 +1452,7 @@ fun SettingsScreen(
                     }
                     var glassAlphaVal by remember { mutableFloatStateOf(com.teledrive.app.ui.theme.ThemeManager.glassAlpha) }
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text("Glass Card Opacity (${(glassAlphaVal * 100).toInt()}%)", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Glass Card Opacity (${(glassAlphaVal * 100).toInt()}%)", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         Slider(
                             value = glassAlphaVal,
                             onValueChange = {
@@ -1454,9 +1466,9 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = { showChangelog = true },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
-                        Text("📜 What's New (v12.31 Changelog)", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("📜 What's New (v12.31 Changelog)", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
                         onClick = {
@@ -1479,27 +1491,27 @@ fun SettingsScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
-                        Text("📦 Export Full App Settings Backup", color = Color(0xFF10B981), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("📦 Export Full App Settings Backup", color = MaterialTheme.telefyColors.success, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                     if (showChangelog) {
                         AlertDialog(
                             onDismissRequest = { showChangelog = false },
-                            containerColor = Color(0xFF141824),
-                            title = { Text("TeleDrive v12.28 Changelog", color = Color.White, fontWeight = FontWeight.Bold) },
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            title = { Text("TeleDrive v12.28 Changelog", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                             text = {
                                 Text(
                                     "• v12.28: Video Duration Overlay, File SHA-256 Verifier, Audio Speed, Export Failed Log, Glass Opacity Slider\n" +
                                     "• v12.27: Stealth Mode Masking, Upload Chime, Duplicate Size Filter, Vault Intruder Log\n" +
                                     "• v12.26: Cloud Gallery Zoom + Swipe Fix, Audio Sleep Timer, Video Frame Capture, Queue Search\n" +
                                     "• v12.22–25: iPhone Liquid Glass Theme, Cloud Trash (30d), Photo Collage, Decoy PIN",
-                                    color = Color(0xFFE2E8F0),
-                                    fontSize = 12.sp
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelMedium
                                 )
                             },
                             confirmButton = {
-                                TextButton(onClick = { showChangelog = false }) { Text("Close", color = Color(0xFF38BDF8)) }
+                                TextButton(onClick = { showChangelog = false }) { Text("Close", color = MaterialTheme.telefyColors.cloud) }
                             }
                         )
                     }
@@ -1510,9 +1522,9 @@ fun SettingsScreen(
                         OutlinedButton(
                             onClick = { showQrMatrixDialog = !showQrMatrixDialog },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
-                            Text("📲 QR", fontSize = 11.sp, color = Color(0xFF38BDF8), maxLines = 1)
+                            Text("📲 QR", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.telefyColors.cloud, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = {
@@ -1529,16 +1541,16 @@ fun SettingsScreen(
                                 android.widget.Toast.makeText(context, "📋 Profile & Rules JSON copied to clipboard!", android.widget.Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
-                            Text("📤 Export Rules", fontSize = 11.sp, color = Color(0xFF38BDF8), maxLines = 1)
+                            Text("📤 Export Rules", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.telefyColors.cloud, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = { showTransferJson = !showTransferJson },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
-                            Text("📥 Import", fontSize = 11.sp, color = Color(0xFF10B981), maxLines = 1)
+                            Text("📥 Import", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.telefyColors.success, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = {
@@ -1557,9 +1569,9 @@ fun SettingsScreen(
                                 context.startActivity(android.content.Intent.createChooser(shareIntent, "Share TeleDrive Profile Rules"))
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
-                            Text("📲 Share", fontSize = 11.sp, color = Color(0xFFF59E0B), maxLines = 1)
+                            Text("📲 Share", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.telefyColors.warning, maxLines = 1)
                         }
                     }
                     if (showQrMatrixDialog) {
@@ -1567,7 +1579,7 @@ fun SettingsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White, RoundedCornerShape(12.dp))
+                                .background(Color.White, MaterialTheme.shapes.small)
                                 .padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -1580,6 +1592,7 @@ fun SettingsScreen(
                                         val bit = isFinder || (((qrSeed xor (r * 31 + c * 17)) and 1) == 0)
                                         if (bit) {
                                             drawRect(
+                                                // QR modules must stay dark on the white card for scannability.
                                                 color = Color(0xFF0F172A),
                                                 topLeft = androidx.compose.ui.geometry.Offset(c * cell, r * cell),
                                                 size = androidx.compose.ui.geometry.Size(cell, cell)
@@ -1589,19 +1602,19 @@ fun SettingsScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Profile: $deviceProfileName", color = Color(0xFF0F172A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Profile: $deviceProfileName", color = MaterialTheme.colorScheme.surfaceContainerHigh, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (showTransferJson) {
                         OutlinedTextField(
                             value = importJsonText,
                             onValueChange = { importJsonText = it },
-                            label = { Text("Paste Profile Rules JSON", fontSize = 11.sp) },
+                            label = { Text("Paste Profile Rules JSON", style = MaterialTheme.typography.labelSmall) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                         Button(
@@ -1635,9 +1648,9 @@ fun SettingsScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.telefyColors.success)
                         ) {
-                            Text("Apply Imported Rules", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Apply Imported Rules", color = MaterialTheme.telefyColors.onSuccess, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                     HorizontalDivider(color = dividerColor)
@@ -1647,8 +1660,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Wi-Fi Only Backup", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Save cellular mobile data", color = Color.Gray, fontSize = 11.sp)
+                            Text("Wi-Fi Only Backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Save cellular mobile data", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isWifiOnly,
@@ -1667,8 +1680,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Charging Only Backup", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Save battery power", color = Color.Gray, fontSize = 11.sp)
+                            Text("Charging Only Backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Save battery power", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = isChargingOnly,
@@ -1687,8 +1700,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("SHA-256 Duplicate Prevention", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Skip identical files already in cloud", color = Color.Gray, fontSize = 11.sp)
+                            Text("SHA-256 Duplicate Prevention", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Skip identical files already in cloud", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = dedupEnabled,
@@ -1707,8 +1720,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Multi-Channel Category Vaults", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Separate Telegram channels for Photos/Videos/Docs", color = Color.Gray, fontSize = 11.sp)
+                            Text("Multi-Channel Category Vaults", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Separate Telegram channels for Photos/Videos/Docs", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = separateVaults,
@@ -1727,8 +1740,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Scheduled Backup Window", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Run only at ${startHour}:00 – ${endHour}:00 (Charging + Wi-Fi)", color = Color.Gray, fontSize = 11.sp)
+                            Text("Scheduled Backup Window", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Run only at ${startHour}:00 – ${endHour}:00 (Charging + Wi-Fi)", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = nightScheduleEnabled,
@@ -1752,7 +1765,7 @@ fun SettingsScreen(
                                         endHour = e
                                         com.teledrive.app.storage.NightOwlScheduler.setScheduleWindow(context, s, e)
                                     },
-                                    label = { Text(lbl, fontSize = 10.sp) }
+                                    label = { Text(lbl, style = MaterialTheme.typography.labelSmall) }
                                 )
                             }
                         }
@@ -1761,11 +1774,11 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showRulesDialog = false }) {
-                    Text("Done", color = Color(0xFF3892F3))
+                    Text("Done", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -1778,7 +1791,7 @@ fun SettingsScreen(
 
         AlertDialog(
             onDismissRequest = { showAdvancedDialog = false },
-            title = { Text("Advanced Cloud Options", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Advanced Cloud Options", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
@@ -1787,8 +1800,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Delete local file after backup", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Free up phone space automatically", color = Color.Gray, fontSize = 11.sp)
+                            Text("Delete local file after backup", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Free up phone space automatically", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = deleteAfterBackup,
@@ -1811,16 +1824,16 @@ fun SettingsScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
                         if (isReindexing) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color(0xFF38BDF8), strokeWidth = 2.dp)
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.telefyColors.cloud, strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Re-indexing Telegram Vault...", color = Color(0xFF38BDF8), fontSize = 12.sp)
+                            Text("Re-indexing Telegram Vault...", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
                         } else {
-                            Icon(Icons.Rounded.Sync, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Sync, contentDescription = null, tint = MaterialTheme.telefyColors.cloud, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Re-index Full Cloud Vault (Fix Counts)", color = Color(0xFF38BDF8), fontSize = 12.sp)
+                            Text("Re-index Full Cloud Vault (Fix Counts)", color = MaterialTheme.telefyColors.cloud, style = MaterialTheme.typography.labelMedium)
                         }
                     }
 
@@ -1831,21 +1844,21 @@ fun SettingsScreen(
                             Toast.makeText(context, "ইঞ্জিন ক্যাশ ক্লিন ও রিসেট করা হয়েছে! 🧹", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, tint = MaterialTheme.telefyColors.warning, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Reset TDLib Engine Database", color = Color(0xFFF59E0B), fontSize = 12.sp)
+                        Text("Reset TDLib Engine Database", color = MaterialTheme.telefyColors.warning, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showAdvancedDialog = false }) {
-                    Text("Done", color = Color(0xFF3892F3))
+                    Text("Done", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -1859,9 +1872,9 @@ fun SettingsScreen(
             onDismissRequest = { showProDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("👑", fontSize = 22.sp)
+                    Text("👑", style = MaterialTheme.typography.headlineSmall)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("TeleDrive Pro Active", color = Color(0xFFE89624), fontWeight = FontWeight.Bold)
+                    Text("TeleDrive Pro Active", color = MaterialTheme.telefyColors.warning, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
@@ -1869,7 +1882,7 @@ fun SettingsScreen(
                     Text(
                         text = "Lifetime VIP Cloud Status Enabled • Unlimited Storage (2000+ GB)",
                         color = Color.LightGray,
-                        fontSize = 12.sp
+                        style = MaterialTheme.typography.labelMedium
                     )
                     HorizontalDivider(color = dividerColor)
 
@@ -1879,8 +1892,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Files over 2 GB Support", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Upload up to 4GB files per item", color = Color.Gray, fontSize = 11.sp)
+                            Text("Files over 2 GB Support", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Upload up to 4GB files per item", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = filesOver2Gb,
@@ -1897,8 +1910,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Turbo Parallel Uploads (4x Streams)", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Maximum bandwidth utilization", color = Color.Gray, fontSize = 11.sp)
+                            Text("Turbo Parallel Uploads (4x Streams)", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Maximum bandwidth utilization", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Switch(
                             checked = turboUpload,
@@ -1912,11 +1925,11 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showProDialog = false }) {
-                    Text("Save & Close", color = Color(0xFFE89624))
+                    Text("Save & Close", color = MaterialTheme.telefyColors.warning)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -1924,21 +1937,21 @@ fun SettingsScreen(
     if (showSupportDialog) {
         AlertDialog(
             onDismissRequest = { showSupportDialog = false },
-            title = { Text("Contact Support", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Contact Support", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
                     text = "TeleDrive Support Team\nTelegram: @teledrive_support\nVersion: 8.7 Enterprise Edition",
                     color = Color.LightGray,
-                    fontSize = 13.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showSupportDialog = false }) {
-                    Text("Close", color = Color(0xFF3892F3))
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 
@@ -1946,19 +1959,19 @@ fun SettingsScreen(
     if (showLanguageDialog) {
         AlertDialog(
             onDismissRequest = { showLanguageDialog = false },
-            title = { Text("Language Selection", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Language Selection", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("✓ System default (English / Bengali)", color = Color(0xFF3892F3), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("✓ System default (English / Bengali)", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showLanguageDialog = false }) {
-                    Text("Done", color = Color(0xFF3892F3))
+                    Text("Done", color = MaterialTheme.colorScheme.primary)
                 }
             },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = Color(0xFF1A1D24)
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
     }
 }
@@ -1968,7 +1981,7 @@ private fun TDriveSettingsRow(
     icon: ImageVector,
     iconBgColor: Color,
     title: String,
-    titleColor: Color = Color.White,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
     proBadge: Boolean = false,
     subtitleValue: String? = null,
     onClick: () -> Unit
@@ -1983,14 +1996,14 @@ private fun TDriveSettingsRow(
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(iconBgColor),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -2000,20 +2013,20 @@ private fun TDriveSettingsRow(
         Text(
             text = title,
             color = titleColor,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
 
         if (proBadge) {
             Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = Color(0xFF26324D)
+                shape = MaterialTheme.shapes.extraSmall,
+                color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
                     text = "PRO",
-                    color = Color(0xFF6B93F3),
-                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                 )
@@ -2024,8 +2037,8 @@ private fun TDriveSettingsRow(
         if (subtitleValue != null) {
             Text(
                 text = subtitleValue,
-                color = Color(0xFF757D8A),
-                fontSize = 13.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.width(6.dp))
         }
@@ -2033,7 +2046,7 @@ private fun TDriveSettingsRow(
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color(0xFF6B7280),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
     }

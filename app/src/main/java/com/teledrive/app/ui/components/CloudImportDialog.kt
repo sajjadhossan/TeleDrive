@@ -71,8 +71,8 @@ fun CloudImportDialog(
         }
     }
 
-    if (webBridgeUrl != null) {
-        val activeUrl = webBridgeUrl!!
+    val activeUrl = webBridgeUrl
+    if (activeUrl != null) {
         val targetFolder = if (activeUrl.contains("icloud", ignoreCase = true)) "iCloud_Web_Import" else "Google_Photos_Web"
         var webViewRef by remember { mutableStateOf<WebView?>(null) }
         var currentPageUrl by remember { mutableStateOf(activeUrl) }

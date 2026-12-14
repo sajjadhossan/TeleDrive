@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -64,7 +65,7 @@ object AutoSyncEngine {
             cr.registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer)
             cr.registerContentObserver(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, observer)
             cr.registerContentObserver(MediaStore.Files.getContentUri("external"), true, observer)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
     }
 
     private fun observeUploadNotifications(context: Context) {
@@ -117,7 +118,7 @@ object AutoSyncEngine {
                 if (ssDir.exists() && ssDir.isDirectory) {
                     ssDir.listFiles()?.forEach { f ->
                         if (f.isFile && f.lastModified() < cutoffMs && backedUp.contains(f.absolutePath)) {
-                            try { f.delete() } catch (_: Exception) {}
+                            try { f.delete() } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
                         }
                     }
                 }
@@ -154,7 +155,7 @@ object AutoSyncEngine {
                                         newBatchRequests.add(fi to targetFolder)
                                     }
                                 }
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
                         }
 
                         // 0.5 Per-folder Media Album Auto-Backup
@@ -183,7 +184,7 @@ object AutoSyncEngine {
                                     }
                                 }
                             }
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
 
                         if (autoSyncPhotos) {
                             val timelinePhotos = DeviceStorageManager.getTimelinePhotos(context)
@@ -276,7 +277,7 @@ object AutoSyncEngine {
                                         }
                                     }
                                 }
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
                         }
 
                         // Auto-Sync Scanned Documents Vault
@@ -297,7 +298,7 @@ object AutoSyncEngine {
                                     newBatchRequests.add(fileItem to "Documents")
                                 }
                             }
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
 
                         // Full-Device Automatic Folder-by-Folder Scan (Videos, Photos, Audio, PDFs, Excel, APK, ZIP, Docs)
                         if (autoSyncAllDevice) {
@@ -334,14 +335,14 @@ object AutoSyncEngine {
                                             }
                                         }
                                 }
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
                         }
 
                         if (newBatchRequests.isNotEmpty()) {
                             TransferManager.enqueueBatchUploadRequests(context, newBatchRequests)
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { Log.w("AutoSyncWorker", "Ignored exception: ${e.message}", e) }
     }
 
     private fun createNotificationChannel(context: Context) {

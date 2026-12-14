@@ -113,8 +113,9 @@ fun CamScannerStudioDialog(
     val cameraCaptureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempCameraFile != null) {
-            val hdBitmap = CamScannerEngine.loadBitmapFromFile(tempCameraFile!!)
+        val cameraFile = tempCameraFile
+        if (success && cameraFile != null) {
+            val hdBitmap = CamScannerEngine.loadBitmapFromFile(cameraFile)
             if (hdBitmap != null) {
                 // Launch CamScanner 8-Point Crop immediately upon photo capture!
                 pendingCropBitmap = hdBitmap
@@ -150,9 +151,10 @@ fun CamScannerStudioDialog(
     }
 
     // Photo Editor Integration
-    if (showPhotoEditor && editingTempPath != null) {
+    val editorPath = editingTempPath
+    if (showPhotoEditor && editorPath != null) {
         PhotoEditorDialog(
-            filePath = editingTempPath!!,
+            filePath = editorPath,
             onDismiss = {
                 showPhotoEditor = false
                 editingTempPath = null
@@ -242,9 +244,10 @@ fun CamScannerStudioDialog(
     }
 
     // CamScanner Authentic 8-Point Crop Dialog for Captured/Imported Page
-    if (pendingCropBitmap != null) {
+    val cropBmp = pendingCropBitmap
+    if (cropBmp != null) {
         CamScannerEightPointCropDialog(
-            sourceBitmap = pendingCropBitmap!!,
+            sourceBitmap = cropBmp,
             onDismiss = { pendingCropBitmap = null },
             onCropped = { croppedBmp ->
                 pendingCropBitmap = null
@@ -255,9 +258,10 @@ fun CamScannerStudioDialog(
     }
 
     // CamScanner Stage 2: Authentic Filter Selection Screen (Magic Color, B&W 2, etc.)
-    if (pendingFilterBitmap != null) {
+    val filterBmp = pendingFilterBitmap
+    if (filterBmp != null) {
         CamScannerFilterStageDialog(
-            sourceBitmap = pendingFilterBitmap!!,
+            sourceBitmap = filterBmp,
             initialFilter = activeFilter,
             pageCount = pagesList.size + 1,
             onApplyToAllPages = { batchParams, filterUsed ->
@@ -275,8 +279,9 @@ fun CamScannerStudioDialog(
             },
             onDismiss = { pendingFilterBitmap = null },
             onFilterApplied = { finalBmp, filterUsed ->
+                val rawBmp = pendingFilterBitmap ?: return@CamScannerFilterStageDialog
                 val newPage = ScannerPageModel(
-                    rawBitmap = pendingFilterBitmap!!,
+                    rawBitmap = rawBmp,
                     filteredBitmap = finalBmp,
                     appliedFilter = filterUsed
                 )

@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import android.util.Log
 import android.os.Build
 import android.os.Environment
 import android.widget.Toast
@@ -93,7 +94,7 @@ fun LocalFilesScreen(
                     uri,
                     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("LocalFilesScreen", "Ignored exception: ${e.message}", e) }
             safTreeUri = uri
         }
     }
@@ -124,8 +125,9 @@ fun LocalFilesScreen(
         if (hasPermission) {
             filesList = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 val direct = DeviceStorageManager.listDirectory(currentPath, includeHidden = showHiddenFolders)
-                if (direct.isEmpty() && safTreeUri != null && (currentPath.endsWith("/Android/data") || currentPath.endsWith("/Android/obb"))) {
-                    DeviceStorageManager.listSafTree(context, safTreeUri!!)
+                val treeUri = safTreeUri
+                if (direct.isEmpty() && treeUri != null && (currentPath.endsWith("/Android/data") || currentPath.endsWith("/Android/obb"))) {
+                    DeviceStorageManager.listSafTree(context, treeUri)
                 } else {
                     direct
                 }
@@ -180,9 +182,10 @@ fun LocalFilesScreen(
         }
     }
 
-    if (showAuditDialog && deviceAudit != null) {
+    val audit = deviceAudit
+    if (showAuditDialog && audit != null) {
         UniversalBackupAuditDialog(
-            audit = deviceAudit!!,
+            audit = audit,
             onRefreshAudit = {
                 coroutineScope.launch {
                     deviceAudit = UniversalBackupAuditor.auditAllDeviceFiles(context)
@@ -298,11 +301,12 @@ fun LocalFilesScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(MaterialTheme.spacing.xs))
+                                val audit = deviceAudit
                                 Text(
                                     text = when {
-                                        deviceAudit == null -> "Audit"
-                                        deviceAudit!!.isAllBackedUp -> "All Synced"
-                                        else -> "${deviceAudit!!.pendingFiles} Pending"
+                                        audit == null -> "Audit"
+                                        audit.isAllBackedUp -> "All Synced"
+                                        else -> "${audit.pendingFiles} Pending"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -1172,7 +1176,7 @@ fun LocalFilesScreen(
                                             renamedCount++
                                         }
                                     }
-                                } catch (_: Exception) {}
+                                } catch (e: Exception) { Log.w("LocalFilesScreen", "Ignored exception: ${e.message}", e) }
                             }
                             selectedFilesMap.clear()
                             showBatchRenameDialog = false

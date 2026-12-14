@@ -1,5 +1,6 @@
 package com.teledrive.app.ui.screens
 
+import android.util.Log
 import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
@@ -87,8 +88,9 @@ fun TeleScanHomeScreen(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success && tempCameraFile != null && tempCameraFile!!.exists()) {
-            val bmp = CamScannerEngine.loadBitmapFromFile(tempCameraFile!!)
+        val cameraFile = tempCameraFile
+        if (success && cameraFile != null && cameraFile.exists()) {
+            val bmp = CamScannerEngine.loadBitmapFromFile(cameraFile)
             if (bmp != null) {
                 laserScanBitmap = bmp
             }
@@ -157,7 +159,7 @@ fun TeleScanHomeScreen(
                             type = com.teledrive.app.model.FileType.DOCUMENT
                         )
                         TransferManager.startUpload(context, fi, "Documents")
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("TeleScanHomeScreen", "Ignored exception: ${e.message}", e) }
                 }
                 scanResult.pages?.forEachIndexed { idx, page ->
                     try {
@@ -165,7 +167,7 @@ fun TeleScanHomeScreen(
                         context.contentResolver.openInputStream(page.imageUri)?.use { inp ->
                             outImg.outputStream().use { out -> inp.copyTo(out) }
                         }
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { Log.w("TeleScanHomeScreen", "Ignored exception: ${e.message}", e) }
                 }
                 Toast.makeText(context, "✅ AI Scan Saved & Queued to Telegram!", Toast.LENGTH_LONG).show()
             }
@@ -268,9 +270,10 @@ fun TeleScanHomeScreen(
     }
 
     // Professional Laser Scan Dialog (Live Laser HUD + CamScanner Filters + Async zero-freeze)
-    if (laserScanBitmap != null) {
+    val laserBitmap = laserScanBitmap
+    if (laserBitmap != null) {
         ProfessionalLaserScanDialog(
-            sourceBitmap = laserScanBitmap!!,
+            sourceBitmap = laserBitmap,
             autoCropEnabled = autoCropEnabled,
             onDismiss = { laserScanBitmap = null },
             onPdfSaved = {

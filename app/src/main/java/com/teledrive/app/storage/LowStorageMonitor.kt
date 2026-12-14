@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -57,6 +58,6 @@ object LowStorageMonitor {
                 .build()
 
             nm.notify(NOTIF_ID, notif)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("LowStorageMonitor", "Ignored exception: ${e.message}", e) }
     }
 }

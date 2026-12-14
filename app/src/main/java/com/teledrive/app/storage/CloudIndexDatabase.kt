@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -70,7 +71,7 @@ class CloudIndexDatabase private constructor(context: Context) :
                 put("is_backed_up", if (isBackedUp) 1 else 0)
             }
             writableDatabase.insertWithOnConflict("cloud_index", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("CloudIndexDatabase", "Ignored exception: ${e.message}", e) }
     }
 
     fun getVideoMetadata(path: String): Pair<Long, String?>? {
@@ -111,7 +112,7 @@ class CloudIndexDatabase private constructor(context: Context) :
                     )
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("CloudIndexDatabase", "Ignored exception: ${e.message}", e) }
         return out
     }
 
@@ -136,7 +137,7 @@ class CloudIndexDatabase private constructor(context: Context) :
                     )
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { Log.w("CloudIndexDatabase", "Ignored exception: ${e.message}", e) }
         return out
     }
 

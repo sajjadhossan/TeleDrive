@@ -1,5 +1,6 @@
 package com.teledrive.app.storage
 
+import android.util.Log
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Build
@@ -153,7 +154,7 @@ object DeviceProfileManager {
                         themePreset = o.optString("themePreset", "")
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("DeviceProfileManager", "Ignored exception: ${e.message}", e) }
         }
         return map
     }
@@ -406,7 +407,7 @@ object DeviceProfileManager {
             // Clean Android MediaStore ghost entries
             try {
                 MediaScannerConnection.scanFile(context, arrayOf(filePath), null, null)
-            } catch (_: Exception) {}
+            } catch (e: Exception) { Log.w("DeviceProfileManager", "Ignored exception: ${e.message}", e) }
 
             val profile = getProfileName(context)
             ProfileSettingsStore.putInt(
